@@ -6,6 +6,7 @@ A decision names who took it: jeverley, whose project this is, or Achim, who is 
 
 ## Project and working rules
 
+- News from the original project comes as an issue (jeverley, 2026-12-31): once a week, its new commits on `main` and its releases, in one issue that takes later news until it is closed. No pull request is made from it, as we port by hand ("A standalone project", 2026-12-31). `build.md`, "News from the original project".
 - Decisions name the person, jeverley or Achim (jeverley, 2026-12-31), in place of "fork owner" and "owner", in the notes. "The owner" is left for whoever has the bridge at home, and in the rules of `CLAUDE.md`, also where a note repeats them, for who runs the project, so that they hold for anyone.
 - A board knows nothing of Matter (jeverley, 2026-12-31): `protocols/matter/` has its link to the framework and to lwIP, which both boards have, so there is no network layer of our own. The calls that a board makes on a protocol are the framework's (`bridge_protocol.h`). What the machine offers whatever runs on it is in `board_system.h`, for protocols too, and the rest of `board_interface.h` is for the framework alone. HomeKit and the server follow later. `bridge-interfaces.md`, "The board".
 - The framework stays in this repository (jeverley, 2026-12-31): `bridge/` is no longer to become a repository of its own. It still needs nothing outside itself, so that any board can use it. `bridge-framework.md`, "Steps".

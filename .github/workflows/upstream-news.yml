@@ -1,0 +1,29 @@
+name: upstream-news
+
+# Once a week, and by hand from the Actions tab: an issue here, or a comment on the
+# open one, if the original project has new commits or releases. It reads that public
+# repository, runs nothing from it, and writes only issues here.
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-news
+
+jobs:
+  tell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Look for news and tell it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/upstream-news.sh
