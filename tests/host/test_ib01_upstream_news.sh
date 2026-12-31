@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Host test of tools/upstream-news.sh on two made-up repositories, with a fake gh that
+# Host test of tools/ib01-upstream-news.sh on two made-up repositories, with a fake gh that
 # keeps the issue in files.
-# Usage: test_upstream_news.sh <scratch dir>
+# Usage: test_ib01_upstream_news.sh <scratch dir>
 set -euo pipefail
 T="$(realpath -m "$1")"
-NEWS="$(cd "$(dirname "$0")/../../tools" && pwd)/upstream-news.sh"
-command -v jq > /dev/null || { echo "test_upstream_news: skipped, no jq"; exit 0; }
+NEWS="$(cd "$(dirname "$0")/../../tools" && pwd)/ib01-upstream-news.sh"
+command -v jq > /dev/null || { echo "test_ib01_upstream_news: skipped, no jq"; exit 0; }
 rm -rf "$T"
 mkdir -p "$T/bin" "$T/up/src" "$T/up/docs"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
@@ -41,7 +41,7 @@ esac
 GH
 chmod +x "$T/bin/gh"
 checks=0 fails=0
-fail() { fails=$((fails + 1)); echo "FAIL test_upstream_news: $1"; }
+fail() { fails=$((fails + 1)); echo "FAIL test_ib01_upstream_news: $1"; }
 run() { # <what> <the calls that change something, joined by commas> [argument]
     checks=$((checks + 1))
     : > "$T/calls"; : > "$T/last"
@@ -75,6 +75,7 @@ echo n > "$T/up/docs/n.md"; up "a note"
 run "a dry run" "" --dry-run
 run "the first news" "$open"
 has "2 commit(s)"
+has "IB01"
 has "\`fix 'it' for @someone, closes #1\`"
 has '`src/radio.c`: here `radio/radio.c`'
 has '`src/gone.c`: no direct match here'
@@ -122,5 +123,5 @@ git -C "$T/up" branch -qM main
 run "their history rewritten" "$more"
 has '`rewritten`'
 
-echo "test_upstream_news: $checks checks, $fails failed"
+echo "test_ib01_upstream_news: $checks checks, $fails failed"
 [[ $fails == 0 ]]

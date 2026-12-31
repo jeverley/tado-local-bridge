@@ -1,7 +1,8 @@
-name: upstream-news
+name: ib01-upstream-news
 
 # Once a week, and by hand from the Actions tab: an issue here, or a comment on the
-# open one, if the original project has new commits or releases. It reads that public
+# open one, if the original project has new commits or releases. That project is the
+# firmware of the IB01 alone: no other board's code comes from it. This reads that public
 # repository, runs nothing from it, and writes only issues here.
 
 on:
@@ -14,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: upstream-news
+  group: ib01-upstream-news
 
 jobs:
   tell:
@@ -26,4 +27,4 @@ jobs:
       - name: Look for news and tell it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/upstream-news.sh
+        run: tools/ib01-upstream-news.sh

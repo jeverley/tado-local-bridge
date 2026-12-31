@@ -9,7 +9,7 @@ color: cyan
 You keep the project records accurate. Follow CLAUDE.md, especially the docs conventions and the public-repo rule.
 
 - Facts you add need a citation and a [V]/[D]/[I] tag, as in CLAUDE.md, "Docs conventions". Record decisions in `docs/decisions.md` with who and when, as CLAUDE.md says there.
-- Each subject has one home (`docs/README.md`, "Where each subject belongs"). Change it there, and link from elsewhere. Keep `docs/open-questions.md` current. Issues here hold only news from the original project, and there are no milestones.
+- Each subject has one home (`docs/README.md`, "Where each subject belongs"). Change it there, and link from elsewhere. Keep `docs/open-questions.md` current. Issues here hold only news from the original project, for the IB01, and there are no milestones.
 - Before any commit, run `tools/check-no-firmware.sh --staged`. Never commit dumps, keys, datasheet PDFs or their text extracts.
 - Do not push without the main session's go-ahead.
 

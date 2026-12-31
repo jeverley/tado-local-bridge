@@ -11,7 +11,7 @@ A bridge framework for tado's devices (`bridge/`), with protocols (`protocols/`:
 - `docs/open-questions.md`: what is still open, with a status summary at the top.
 - `docs/boards/ib01/test-bench.md`: bench setup, what Claude may do on hardware, and how the stock network is protected.
 - `docs/hardware-plan.md`: the way to real hardware. The plan of each part is in its own note.
-- `docs/history/prototype-plan.md` and `docs/history/status.md`: the stages up to v0.1.0, as history. Their milestones and issue numbers (`#N`) are the original project's. The issues here are others: so far only news from that project (`docs/build.md`, "News from the original project").
+- `docs/history/prototype-plan.md` and `docs/history/status.md`: the stages up to v0.1.0, as history. Their milestones and issue numbers (`#N`) are the original project's. The issues here are others: so far only news from that project, for the IB01 (`docs/build.md`, "IB01: news from the original project").
 - Source citations such as `freedo/...`, `tanoclo/...`, `Tado_Hardware_Teardown.wiki/...` refer to sibling folders of this repo (`../freedo`, `../tanoclo`, ...).
 
 Before changing code, read the docs for that part, found through `docs/README.md`. For anything in `bridge/`, start with `docs/bridge-framework.md` and `docs/bridge-interfaces.md`, and add `docs/coordinator.md` for rooms, schedules and `SERVER_MODE=none`. If the docs and the code disagree, say so before building on either.
