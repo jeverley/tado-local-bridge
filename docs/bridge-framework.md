@@ -10,7 +10,7 @@ Marks as in the other notes: **[D]** documented in a reference repository, **[I]
 - A board provides the functions of one header, `board_interface.h`. An image needs only those of the parts that it has (`bridge-interfaces.md`, "The board", counts them).
 - A board calls the framework through one header as well, in the same way with a server and without.
 - A server's connection plugs in at a header of its own, and the framework relays its messages.
-- The folder becomes a repository of its own, used as a git submodule, once a second firmware needs it. Until then one commit can change both sides.
+- The folder stays in this repository, so one commit can change both sides (jeverley, 2026-12-31).
 
 ```mermaid
 flowchart TB
@@ -54,7 +54,6 @@ flowchart TB
 ```text
 bridge/
   CMakeLists.txt        a component under ESP-IDF
-  LICENSE, NOTICE       step 5
   include/
     bridge.h            what HomeKit, Matter or a page uses
     bridge_network.h    what the firmware calls
@@ -94,8 +93,6 @@ bridge/
     records             a local protocol's records, only with BRIDGE_RECORDS=1
   status/               status_page, beside a server
   config/               the config page, with no server only
-  tests/                step 5: the host tests, with a board made of plain RAM
-  docs/                 step 5: bridge.md, schedules.md, the shared part of coordinator.md
 ```
 
 The folder says what kind of work it is, and the file says what it is about. The core is in every image. The model, messaging and storage come with `BRIDGE_MODEL=1`, but for the weekly schedules, which only an image with no server has. None of them uses the coordinator. `tests/host/check_layers.sh` checks that.
@@ -295,8 +292,8 @@ This repository's MIT licence and copyright notice go with the files. `bridge/mo
 1. **Narrow the port, in place. Built 2026-12-22 [V host].** The 13 functions and `bridge_network.h`, with the files still where they were. The host tests' own checks are unchanged, apart from two lines of the status page's text, and `tests/host/test_bridge.c` runs the framework as a whole on a board of plain RAM. Not run on hardware.
 2. **Move the files. Built 2026-12-22 [V host].** Into `bridge/` as renames, with only the includes and the build files changed, so that the history follows them. The firmware's include path has only `bridge/include/`, so it cannot use what is behind it. The framework builds without `src/`. Not run on hardware.
 3. **Relay through the framework. Built 2026-12-22 [V host].** At first in images that had the framework, since 2026-12-23 in every image ("A server"). Not run on hardware.
-4. **Build it under ESP-IDF. Built 2026-12-23, run in an emulator only.** `bridge/CMakeLists.txt` makes it a component, and `boards/esp32s3/` is a first board, with real storage and at that time no radio. No file of the framework had to change. Its own test, `test_bridge.c`, passes on the ESP32-S3's processor with a server and without. The tests stay in `tests/host/` until step 5.
-5. **Split it off** with its history when an ESP32 has exchanged a message with a device, and use it here as a submodule.
+4. **Build it under ESP-IDF. Built 2026-12-23, run in an emulator only.** `bridge/CMakeLists.txt` makes it a component, and `boards/esp32s3/` is a first board, with real storage and at that time no radio. No file of the framework had to change. Its own test, `test_bridge.c`, passes on the ESP32-S3's processor with a server and without. The tests stay in `tests/host/`.
+5. **Split it off** into a repository of its own. **Dropped 2026-12-31 (jeverley):** the framework stays here.
 
 After step 2 the files were sorted into the layout above, with no change in what they do or keep (2026-12-22) **[V host]**. A second review compared the code before and after and found the same three images safe to flash. The whole then took the name "bridge framework", before that "local framework", as names only.
 
