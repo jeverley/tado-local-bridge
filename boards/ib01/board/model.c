@@ -7,7 +7,7 @@
 #include "devlist.h"
 #include "fwupd.h"
 #include "rng.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 
 #include "FreeRTOS.h"
 #include "mbedtls/sha256.h"

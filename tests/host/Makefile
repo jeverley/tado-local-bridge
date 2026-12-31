@@ -189,7 +189,7 @@ test_cc110l_off_DEPS := $(ROOT)/radio/cc110l.c $(ROOT)/radio/txrules.c cc110l_mo
 # the variant it tests has, 1 unless test_<name>_TX says otherwise.
 test_cc110l_off_TX := 0
 
-# The server mode (cmake option SERVER_MODE, boards/ib01/server_mode.h): every
+# The server mode (cmake option SERVER_MODE, protocols/server/server_mode.h): every
 # program is compiled as the tanoclo (default) build, SERVER_MODE_TADO=0,
 # unless test_<name>_MODE says 1 (tado).
 
@@ -646,7 +646,7 @@ HK_CFLAGS   := -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-reco
                -I$(HK_ADK) -I$(HK_ADK)/HAP -I$(HK_ADK)/PAL -I$(HK_ADK)/PAL/Mock \
                -I$(HK_ADK)/PAL/Crypto/MbedTLS -I$(HK_ADK)/External/HTTP \
                -I$(HK_ADK)/External/JSON -I$(HK_ADK)/External/Base64 \
-               -DMBEDTLS_CONFIG_FILE='"homekit_mbedtls_config.h"'
+               -DMBEDTLS_CONFIG_FILE='"homekit_mbedtls_config.h"' -DBOARD_MBEDTLS_CONFIG='"tado_mbedtls_config.h"'
 $(OUT)/hk:
 	mkdir -p $@
 $(OUT)/hk/mbedtls_%.o: $(MBEDTLS)/library/%.c $(ROOT)/protocols/homekit/homekit_mbedtls_config.h $(SRC)/tado_mbedtls_config.h | $(OUT)/hk

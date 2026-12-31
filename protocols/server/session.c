@@ -27,7 +27,7 @@
  * among them (#59, protocols/server/report.h, protocols/server/config_get.h). The config's TLVs are
  * only logged: nothing here or below acts on them (never a channel from 0x016a).
  *
- * Tado mode (SERVER_MODE=tado, P8.1 stage 2, #46; boards/ib01/server_mode.h): the
+ * Tado mode (SERVER_MODE=tado, P8.1 stage 2, #46; protocols/server/server_mode.h): the
  * same session with tado's cloud, plus what tanoclo or its proxy did for
  * the bridge (protocols/server/cloud_guard.h): firmware messages get no action in either
  * direction and b/fw is not built in, so only OpenOCD or a tanoclo-mode

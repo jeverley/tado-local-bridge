@@ -11,7 +11,7 @@
 #include "log.h"
 #include "psa.h"
 #include "radio.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 #include "spi1.h"
 #include "timebase.h"
 #include "txrules.h"

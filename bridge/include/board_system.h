@@ -37,6 +37,10 @@ void  board_memory_give_back(void *p);
 void board_lock(void);
 void board_unlock(void);
 
+/* Any task: give the protocol its turn (protocol_poll()) soon, as work for it
+ * was queued. Does nothing before the first turn. */
+void board_wake(void);
+
 /* Only with no server. */
 void board_sha256_get(const uint8_t *p, size_t n, uint8_t out[32]);
 

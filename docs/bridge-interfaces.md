@@ -204,7 +204,7 @@ An image with no server has none of these.
 
 ### The board: `board_interface.h`
 
-"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Eight of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest.
+"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Nine of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, and any other file of a board's but `store_layout.h`.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |

@@ -42,6 +42,15 @@ found=$(grep -nE '^[[:space:]]*#[[:space:]]*include' "$root"/protocols/matter/ma
 [ -z "$found" ] || { echo "check_layers: Matter may use only the framework and lwIP:"; echo "$found"; fail=1; }
 # Of a board, a protocol uses only what the machine offers (board_system.h).
 refuse "a protocol may use a board only through board_system.h" "$root/protocols" 'board_interface\.h'
+# So none names a file of a board's, but the storage layout that every board has.
+found=$(cd "$root" && grep -rHoE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[^"]+"' protocols \
+    | sed 's/"$//; s/:.*"/ /' | while read -r file name; do
+        [ "$name" = store_layout.h ] && continue
+        [ -f "$(dirname "$file")/$name" ] || [ -f "protocols/$name" ] || [ -f "radio/$name" ] \
+            || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
+            || [ -z "$(find boards -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
+    done)
+[ -z "$found" ] || { echo "check_layers: a protocol may not name a board's file:"; echo "$found"; fail=1; }
 # What an image has is chosen by which files are built (cmake/CMakeLists.txt),
 # so the framework and the server's connection never ask.
 found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*(el)?if.*(BRIDGE_MODEL|STATUS_PAGE([^_]|$))' \

@@ -22,7 +22,7 @@ set(MBEDTLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/mbedtls")
 # by stage 0 (direct-cloud-plan.md, "Stage 0 result, rerun with the stock
 # login"). A tado build needs tado's root CA as SERVER_CA_PEM, checked
 # below. Passed to every application source as SERVER_MODE_TADO=0 or 1
-# (boards/ib01/server_mode.h). `none` is no server at all: the bridge runs its
+# (protocols/server/server_mode.h). `none` is no server at all: the bridge runs its
 # network itself (docs/coordinator.md, SERVER_MODE_NONE=1), which needs
 # BRIDGE_MODEL=1. From the top-level Makefile: `make SERVER_MODE=tado
 # SERVER_CA_PEM=<root>` (docs/build.md "Build options").
@@ -745,6 +745,7 @@ if(HOMEKIT_DEF)
     target_compile_definitions(${BINARY} PRIVATE HAP_IP=1 HAP_BLE=0 HAP_LOG_LEVEL=0
         HK_IP_SESSIONS=${HK_SESSIONS}u)
     set(MBEDTLS_CONFIG "homekit_mbedtls_config.h")
+    target_compile_definitions(${BINARY} PRIVATE BOARD_MBEDTLS_CONFIG="tado_mbedtls_config.h")
 else()
     set(MBEDTLS_CONFIG "tado_mbedtls_config.h")
 endif()

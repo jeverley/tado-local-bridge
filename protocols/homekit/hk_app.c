@@ -18,11 +18,11 @@
 #include "HAP.h"
 #include "HAPAccessorySetup.h"
 
+#include "board_system.h"
 #include "crc32.h"
 #include "devlist.h"
 #include "log.h"
 #include "lwip/netif.h"
-#include "net.h"
 #include "server/tls.h"
 #include "watchdog.h"
 
@@ -392,7 +392,7 @@ void protocol_reset_request(bool everything) {
         BRIDGE_KVS_DOMAIN_FRAMEWORK, /* last: only with everything */
     };
     bridge_kvs_reset_request(drop, everything ? sizeof drop : sizeof drop - 1u);
-    net_wake();
+    board_wake();
 }
 
 bool protocol_poll(uint32_t now_ms, bool has_address) {
