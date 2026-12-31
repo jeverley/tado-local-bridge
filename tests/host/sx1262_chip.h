@@ -1,6 +1,7 @@
 /* A simulated SX1262, as strict as Semtech's datasheet, revision 1.2 ("DS"): it notes every command
  * that comes while BUSY is high, with a wrong length, in a wrong mode or that it does not know. A
- * frame on the air is only heard by a chip that is set up exactly for tado's radio. */
+ * frame on the air is only heard by a chip that is set up exactly for tado's radio. What it sends is
+ * kept in model_out, and no antenna is asked for: that is the test's. */
 #ifndef SX1262_CHIP_H
 #define SX1262_CHIP_H
 
@@ -30,7 +31,23 @@ static struct {
     unsigned seen[256]; /* commands */
     unsigned misuse, sent;
     uint64_t tx_from, tx_longest;
+    uint8_t  tx_base, rest; /* of the buffer, and what it does after a frame: 0 as after a reset */
+    uint32_t tx_limit_us;   /* 0: none */
+    bool     dio2_switches;
 } chip;
+
+/* A reset does not take these. */
+static struct {
+    uint8_t  b[256], len, power;
+    uint32_t freq;
+    uint64_t asked_us, begin_us, end_us; /* "send", its first bit, and its end */
+    unsigned n, whole;                   /* begun, and come to their end */
+    unsigned clock_stops;                /* it went to rest where its clock is off */
+    unsigned not_tados;                  /* begun with another set-up than tado's radio */
+} model_out;
+static uint8_t  model_rx_start = 200; /* so that the buffer goes round early */
+static bool     model_hangs;          /* it sends and never says that it is done */
+#define TX_START_US 145u /* 105 for the switch, 40 for the power to rise (DS p. 53) */
 
 static uint64_t model_now_us;
 
@@ -63,34 +80,68 @@ static void irq_set(uint16_t bits) {
     }
 }
 
+/* All but the frequency and the length, which a frame of ours has of its own. */
+static bool is_tados(void) {
+    static const uint8_t mod[8] = {0x00, 0x50, 0x04, 0x09, 0x1A, 0x00, 0x67, 0xFF};
+    static const uint8_t pkt[9] = {0x00, 0x20, 0x05, 0x20, 0x00, 0x01, 0x80, 0x02, 0x00};
+    return chip.type == 0 && chip.calibrated && memcmp(chip.image, "\xD7\xDB", 2) == 0
+           && memcmp(chip.mod, mod, 8) == 0 && memcmp(chip.pkt, pkt, 6) == 0
+           && memcmp(chip.pkt + 7, pkt + 7, 2) == 0
+           && memcmp(chip.reg + 0x6C0, "\xD3\x91\xD3\x91\0\0\0\0", 8) == 0
+           && memcmp(chip.reg + 0x6BC, "\xFF\xFF\x80\x05", 4) == 0;
+}
+
 static void mode_set(unsigned mode) {
     if (chip.mode == M_TX && mode != M_TX) {
         const uint64_t us = model_now_us - chip.tx_from;
         chip.tx_longest   = us > chip.tx_longest ? us : chip.tx_longest;
     }
+    if (chip.mode == M_TX && mode != M_TX) {
+        model_out.end_us = model_now_us;
+    }
     if (mode == M_TX && chip.mode != M_TX) {
         chip.tx_from = model_now_us;
         chip.sent++;
+        model_out.n++;
+        model_out.not_tados += !is_tados();
+        model_out.asked_us = model_now_us;
+        model_out.begin_us = model_now_us + TX_START_US;
+        model_out.end_us   = NEVER;
+        model_out.len      = chip.pkt[6];
+        model_out.power    = chip.power[0];
+        model_out.freq     = chip.freq;
+        for (unsigned i = 0; i < chip.pkt[6]; i++) {
+            model_out.b[i] = chip.buf[(chip.tx_base + i) & 0xFFu];
+        }
     }
+    model_out.clock_stops += mode == M_STBY && chip.mode != M_STBY && chip.mode != M_SLEEP;
     chip.mode    = mode;
     chip.hearing = false;
 }
 
 static bool is_tuned(void) {
-    static const uint8_t mod[8] = {0x00, 0x50, 0x04, 0x09, 0x1A, 0x00, 0x67, 0xFF};
-    static const uint8_t pkt[9] = {0x00, 0x20, 0x05, 0x20, 0x00, 0x01, 0x80, 0x02, 0x00};
-    const int64_t        hz     = (int64_t)chip.freq * 32000000 / (1 << 25);
-    return chip.type == 0 && chip.calibrated && memcmp(chip.image, "\xD7\xDB", 2) == 0
-           && memcmp(chip.mod, mod, 8) == 0 && memcmp(chip.pkt, pkt, 9) == 0
-           && memcmp(chip.reg + 0x6C0, "\xD3\x91\xD3\x91\0\0\0\0", 8) == 0
-           && memcmp(chip.reg + 0x6BC, "\xFF\xFF\x80\x05", 4) == 0 && hz - (int64_t)air.hz <= 1
+    const int64_t hz = (int64_t)chip.freq * 32000000 / (1 << 25);
+    return is_tados() && chip.pkt[6] == 0x80 && hz - (int64_t)air.hz <= 1
            && (int64_t)air.hz - hz <= 1;
 }
 
+static uint64_t tx_end(void) {
+    return chip.tx_from + TX_START_US + (model_out.len + 11u) * 160u;
+}
+static uint64_t tx_cut(void) {
+    return chip.tx_limit_us != 0 ? chip.tx_from + chip.tx_limit_us : NEVER;
+}
+static uint64_t tx_next(void) {
+    const uint64_t end = model_hangs ? NEVER : tx_end();
+    return chip.mode != M_TX ? NEVER : end < tx_cut() ? end : tx_cut();
+}
+
 static void air_step(void) {
-    if (chip.mode == M_TX && model_now_us - chip.tx_from >= (128u + 11u) * 160u) {
-        mode_set(M_STBY);
-        irq_set(1);
+    if (model_now_us >= tx_next()) {
+        const bool whole = !model_hangs && tx_end() <= tx_cut();
+        model_out.whole += whole;
+        mode_set(chip.rest == 0x30 ? M_XOSC : M_STBY);
+        irq_set(whole ? 1 : 0x200);
     }
     if (!air.synced && model_now_us >= air.sync_us + late_sync_us) {
         air.synced = true;
@@ -121,9 +172,10 @@ static void air_step(void) {
 }
 /* The next moment at which something happens by itself. */
 static uint64_t air_next(void) {
-    return air.sync_us == NEVER ? NEVER
-           : !air.synced        ? air.sync_us + late_sync_us
-                                : air.end_us + late_end_us;
+    const uint64_t in = air.sync_us == NEVER ? NEVER
+                        : !air.synced        ? air.sync_us + late_sync_us
+                                             : air.end_us + late_end_us;
+    return in < tx_next() ? in : tx_next();
 }
 static void model_wait(uint64_t us) {
     const uint64_t until = model_now_us + us;
@@ -161,7 +213,7 @@ static void model_reset(bool on) {
         chip.type       = 1; /* LoRa */
         chip.errors     = ERR_CLOCK;
         chip.reg[0x8AC] = 0x94;
-        chip.next       = 200; /* so that the buffer goes round early */
+        chip.next       = model_rx_start;
         busy(3500);
     }
 }
@@ -236,15 +288,35 @@ static void model_deselect(void) {
             break;
         case 0x82:
             want(n == 4 && chip.type == 0 && memcmp(p, "\xFF\xFF\xFF", 3) == 0);
+            busy(chip.has_clock && chip.mode == M_STBY ? 5100 : 100);
             mode_set(M_RX);
-            chip.next = 200;
-            busy(chip.has_clock ? 5100 : 100);
+            chip.next = model_rx_start;
             break;
         case 0x83:
-        case 0xD1:
-        case 0xD2:
+            chip.tx_limit_us =
+                (uint32_t)(((uint32_t)p[0] << 16 | (uint32_t)p[1] << 8 | p[2]) * 125ull / 8u);
             mode_set(M_TX);
             busy(130);
+            break;
+        case 0xD1:
+        case 0xD2:
+            chip.tx_limit_us = 0;
+            mode_set(M_TX);
+            busy(130);
+            break;
+        case 0x93:
+            want(n == 2);
+            chip.rest = p[0];
+            break;
+        case 0x9D:
+            want(n == 2 && p[0] <= 1);
+            chip.dio2_switches = p[0] == 1;
+            break;
+        case 0x0E:
+            want(n > 2);
+            for (unsigned i = 2; i < n; i++) {
+                chip.buf[(p[0] + i - 2u) & 0xFFu] = chip.cmd[i];
+            }
             break;
         case 0x84:
             mode_set(M_SLEEP);
@@ -282,7 +354,8 @@ static void model_deselect(void) {
             memcpy(chip.power, p, 2);
             break;
         case 0x8F:
-            want(n == 3);
+            want(n == 3 && p[1] == 0);
+            chip.tx_base = p[0];
             break;
         case 0x95:
             want(n == 5 && p[0] <= 4 && p[1] <= 7 && p[2] == 0 && p[3] == 1);

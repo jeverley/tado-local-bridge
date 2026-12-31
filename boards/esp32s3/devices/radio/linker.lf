@@ -19,6 +19,12 @@ entries:
         heltec_v4 (noflash)
         xiao_sx1262 (noflash)
         sx1262 (noflash)
+        radio_sx1262 (noflash)
+        radio_rx (noflash)
+        txrules (noflash)
+        airtime (noflash)
+        cca (noflash)
+        txgate (noflash)
         sx126x (noflash)
     else:
         * (default)

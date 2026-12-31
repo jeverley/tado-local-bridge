@@ -29,7 +29,7 @@ Three workflows in `.github/workflows/` check the code, since 2026-12-31 (jeverl
 | Workflow | Runs on | What it does |
 | :--- | :--- | :--- |
 | `quick.yml` | A push to a branch with no open pull request | Compiles all seven images, and checks the framework's layers and parts |
-| `build.yml` | A pull request, drafts too, merged with `main`; `main`; a `v*` tag | All seven images and the Enhanced ACK's path, all host tests, the three ESP32-S3 images. On a tag it then drafts a release |
+| `build.yml` | A pull request, drafts too, merged with `main`; `main`; a `v*` tag | All seven images and the Enhanced ACK's path, all host tests, the four ESP32-S3 images. On a tag it then drafts a release |
 | `no-firmware.yml` | Every push, and pull requests from forks | `tools/check-no-firmware.sh`: a branch's own commits, or the whole history on `main` and tags |
 
 - **`full` is the check to require on `main`.** It passes only if everything that was due did. The others can be skipped, which GitHub takes for passed.

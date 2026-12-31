@@ -50,7 +50,7 @@ Three levels (jeverley, 2026-12-31). CI does the full round, so a branch may be 
 | :--- | :--- |
 | **Push to a branch** | The tests of the changed files, such as `make -C tests/host run-test_store`, and `tools/check-no-firmware.sh --new`. For notes alone, only the second |
 | **Merge to `main`** | CI's `full` check has passed on the pull request. If `protocols/matter/` or what it shows has changed, also the runs below |
-| **Before flashing** | `tools/check-all.sh` with ESP-IDF loaded, which adds the emulator test, the three ESP32-S3 builds (CI has them, or `boards/esp32s3/README.md`), and the `fw-reviewer` verdict |
+| **Before flashing** | `tools/check-all.sh` with ESP-IDF loaded, which adds the emulator test, the four ESP32-S3 builds (CI has them, or `boards/esp32s3/README.md`), and the `fw-reviewer` verdict |
 
 - **Add a test for each change of behaviour.**
 - **Bootloader, storage format, or code that sends or acknowledges on the radio:** before the merge, also break the new code on purpose, and get one `fw-reviewer` review when the feature is finished. After a fix, it reviews only the difference. Other code needs neither until it is flashed.

@@ -9,6 +9,6 @@ enum bridge_identity_state board_identity_get(const struct store_id **out) {
 bool board_identity_generate(void) {
     return false;
 }
-void devices_identity_get(struct bridge_info *out) {
+void devices_info_get(struct bridge_info *out) {
     (void)out; /* all of it is 0 */
 }

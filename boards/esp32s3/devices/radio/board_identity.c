@@ -37,11 +37,12 @@ static bool can_generate(void) {
     return board_devices_is_ready() && identity_is_blank();
 }
 
-void devices_identity_get(struct bridge_info *out) {
+void devices_info_get(struct bridge_info *out) {
     const struct store_id *id = identity();
     snprintf(out->serial, sizeof out->serial, "%s", id != NULL ? id->serial : "");
-    out->is_generated = id != NULL && id->is_generated;
-    out->can_generate = can_generate();
+    out->is_generated  = id != NULL && id->is_generated;
+    out->can_generate  = can_generate();
+    out->receives_only = !RADIO_TX_ALLOWED;
 }
 
 bool board_identity_generate(void) {

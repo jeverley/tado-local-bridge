@@ -12,10 +12,10 @@ menu "Bridge's devices"
                 can be lost then: see sdkconfig.psram.
 
         config BRIDGE_DEVICES_SX1262
-            bool "An SX1262 radio, for the listener alone"
+            bool "An SX1262 radio"
             help
-                Never run on a real board yet (docs/boards/esp32s3/sx1262.md). The bridge
-                reaches no device with it.
+                Never run on a real board yet (docs/boards/esp32s3/sx1262.md). It only
+                listens, unless BRIDGE_RADIO_SENDS is on.
 
         config BRIDGE_DEVICES_PRETEND
             bool "Pretend devices, for the emulator"
@@ -43,6 +43,32 @@ menu "Bridge's devices"
             bool "Seeed's XIAO ESP32S3 with the Wio-SX1262"
     endchoice
 
+    config BRIDGE_RADIO_SENDS
+        bool "It may send"
+        depends on BRIDGE_DEVICES_SX1262 && SPIRAM_XIP_FROM_PSRAM
+        default n
+        help
+            An image that answers tado devices and sends to them
+            (docs/boards/esp32s3/sx1262-sending.md). Not to be flashed before its
+            safety review. Off: the image has no way to send.
+
+    config BRIDGE_RADIO_CHANNEL
+        int "The channel of a new network"
+        depends on BRIDGE_RADIO_SENDS
+        range 0 49
+        default 16
+        help
+            A network keeps the channel that it began with. 16 is for tests, as
+            tado's own bridges use 26.
+
+    config BRIDGE_RADIO_POWER
+        int "What the chip sends with, in dBm"
+        depends on BRIDGE_RADIO_SENDS
+        range -9 -3
+        default -9
+        help
+            On Heltec's V4, version 4.3, the amplifier adds about 13 dB.
+
     config BRIDGE_LISTEN_CHANNEL
         int "The channel to listen on"
         depends on BRIDGE_DEVICES_CC1101 || BRIDGE_DEVICES_SX1262 || BRIDGE_DEVICES_PRETEND_CHIP
@@ -55,6 +81,7 @@ menu "Bridge's devices"
     config BRIDGE_LISTEN_FIRST
         bool "Listen until told otherwise"
         depends on BRIDGE_DEVICES_CC1101 || BRIDGE_DEVICES_SX1262 || BRIDGE_DEVICES_PRETEND_CHIP
+        default n if BRIDGE_RADIO_SENDS
         default y if BRIDGE_DEVICES_SX1262
         default n
         help

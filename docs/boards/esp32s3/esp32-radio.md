@@ -155,7 +155,7 @@ If it is late once, no harm is done: the device sends again.
 
 Normally the ESP32-S3 stops **both** cores from running code out of flash while it erases or writes. Only interrupts in internal RAM go on **[D]**. An erase takes tens of milliseconds or more, and the radio chip holds just 10 ms of a frame. So a write at the wrong moment would lose frames.
 
-**Recommended: run the program from PSRAM.** ESP-IDF copies it there at the start (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), and flash work then no longer stops the cores **[D]**. This is why a board that sends needs PSRAM. Step 2 measures that it holds.
+**Recommended: run the program from PSRAM.** ESP-IDF copies it there at the start (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), and flash work then no longer stops the cores **[D]**. This is why a board that sends needs PSRAM. Step 2 measures that it holds. The radio task would still wait for its own writes, so a task on the other core does those (`devices/radio/storage_helper.c`, [`sx1262-sending.md`](sx1262-sending.md), "While the flash is written").
 
 **A board without PSRAM can listen** (jeverley, 2026-12-28), as a frame lost during flash work does no harm there. The radio's interrupt then waits for the flash, and `devices/radio/start.c` refuses to build an image that may send. The listener takes 48 KB of the internal memory for its queue and log. What is left with Wi-Fi is to be seen on a real board: the "memory:" line in its log, each minute (`main/main.c`). The listener's own figure at the start is from before Wi-Fi.
 

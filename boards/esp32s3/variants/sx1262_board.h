@@ -17,10 +17,14 @@
 #error "no board with an SX1262 is chosen"
 #endif
 
-/* In the board's file, in internal RAM. The first comes once, before the other, while the chip is
- * in reset, and leaves the receiver without the antenna. The other joins it while the chip is out
- * of reset. Neither may let a transmission out. */
+/* In the board's file, in internal RAM. The first comes once, before the others, while the chip is
+ * in reset, and leaves the receiver without the antenna. The second joins it while the chip is out
+ * of reset. Neither may let a transmission out: that is for the third alone, which an image that
+ * only listens does not have. It is on from just before the chip sends until the frame is out. */
 void board_antenna_start(void);
 void board_antenna_receives(bool on);
+#if RADIO_TX_ALLOWED
+void board_antenna_sends(bool on);
+#endif
 
 #endif

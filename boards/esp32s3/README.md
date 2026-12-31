@@ -1,6 +1,6 @@
 # The bridge on an ESP32-S3
 
-A first step: the bridge framework (`bridge/`) runs on an ESP32-S3, so far only in Espressif's emulator. Every image has Wi-Fi and a radio, a CC1101 or an SX1262, which **only listens**, so no tado device can use it yet. Nothing here has run on a real board.
+A first step: the bridge framework (`bridge/`) runs on an ESP32-S3, so far only in Espressif's emulator. Every image has Wi-Fi and a radio, a CC1101 or an SX1262, which **only listens**, so no tado device can use it yet. An image that may send is built too ("An image that may send"), and is not to be flashed yet. Nothing here has run on a real board.
 
 | Part | State |
 | :--- | :--- |
@@ -109,7 +109,7 @@ It receives on its network's channel, or without one on 26, a new network's. As 
 
 ### With an SX1262
 
-For two boards ([`docs/boards/esp32s3/sx1262.md`](../../docs/boards/esp32s3/sx1262.md#hardware)): Heltec's WiFi LoRa 32 V4, version 4.2 or 4.3, and Seeed's XIAO ESP32S3 & Wio-SX1262 kit, which nobody here has. **Attach the antenna before power.** **It is the listener alone,** on tado's channel 26, and cannot send. It has not run on a real board or in the emulator, only the driver on a simulated chip (`tests/host/test_listen_sx1262.c`). Update the submodules first, as Semtech's driver is one.
+For two boards ([`docs/boards/esp32s3/sx1262.md`](../../docs/boards/esp32s3/sx1262.md#hardware)): Heltec's WiFi LoRa 32 V4, version 4.2 or 4.3, and Seeed's XIAO ESP32S3 & Wio-SX1262 kit, which nobody here has. **Attach the antenna before power.** **It is the listener alone,** on tado's channel 26, and cannot send. The config page says so beside the firmware. It has not run on a real board or in the emulator, only the driver on a simulated chip (`tests/host/test_listen_sx1262.c`). Update the submodules first, as Semtech's driver is one.
 
 ```sh
 # Heltec's V4
@@ -131,6 +131,21 @@ It listens from the first start. Turned off on the page, the radio is held in re
 | Screen | Yes | None |
 
 The V4's screen has the set-up's password, the board's address and what it hears, for a minute after a start or a press of PRG ([`docs/config-page.md`](../../docs/config-page.md#the-screen)).
+
+### An image that may send
+
+**Do not flash it yet.** It has passed no safety review for that, and the V4 has not been through its listening test. It answers tado devices and sends to them with an SX1262 ([`docs/boards/esp32s3/sx1262-sending.md`](../../docs/boards/esp32s3/sx1262-sending.md)). It has only run on a simulated chip (`tests/host/test_radio_sx1262.c`). Add `sdkconfig.sends` at the end:
+
+```sh
+idf.py -B build/heltec_v4_sends -DSDKCONFIG=build/heltec_v4_sends.sdkconfig \
+    "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.heltec_v4;sdkconfig.psram;sdkconfig.sends" build
+```
+
+- **Its log says** `this image MAY SEND to devices` at the start.
+- **A new network goes on channel 16** (`BRIDGE_RADIO_CHANNEL`), for tests near a tado bridge in use.
+- **It sends at the chip's lowest power** (`BRIDGE_RADIO_POWER`).
+- **It does not start as a listener.** That can be turned on from the config page.
+- **Only with an SX1262 and PSRAM.** With a CC1101 it does not build.
 
 ## Test in the emulator
 

@@ -108,6 +108,7 @@ struct bridge_info {
     uint32_t    up_s;                           /* since it last started */
     uint8_t     reset;                          /* why it did, in tado's codes */
     bool        takes_updates;                  /* this board has bridge_update_begin() */
+    bool        receives_only;                  /* this image has no way to send to a device */
     bool        on_trial; /* the running image is new, and a restart may bring the old one back */
     /* The images: the running one, the one to install, the one before. */
     bool     known;                       /* the two in flash have been read */

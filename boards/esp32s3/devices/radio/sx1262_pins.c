@@ -42,8 +42,23 @@ void sx1262_board_reset(bool on) {
         pins_start();
     }
     gpio_ll_set_level(&GPIO, PIN_RESET, on ? 0 : 1);
+#if RADIO_TX_ALLOWED
+    board_antenna_sends(false);
+#endif
     board_antenna_receives(!on);
 }
+
+#if RADIO_TX_ALLOWED
+void sx1262_board_sends(bool on) {
+    board_antenna_sends(on);
+}
+int sx1262_board_power(void) {
+    return CONFIG_BRIDGE_RADIO_POWER;
+}
+int sx1262_board_gain(void) {
+    return BOARD_GAIN_DB;
+}
+#endif
 
 bool sx1262_board_is_busy(void) {
     return gpio_ll_get_level(&GPIO, PIN_BUSY) != 0;
@@ -65,7 +80,7 @@ static void on_edge(void *arg) {
         gpio_ll_clear_intr_status_high(&GPIO, BIT(BOARD_DIO1 % 32));
     }
     edge_us = now;
-    vTaskNotifyGiveFromISR(task, &switch_now);
+    xTaskNotifyFromISR(task, 1u, eSetBits, &switch_now); /* as NOTE_GDO0, for the radio's task */
     portYIELD_FROM_ISR(switch_now);
 }
 
