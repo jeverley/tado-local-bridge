@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Host test of tools/ib01-upstream-news.sh on two made-up repositories, with a fake gh that
+# Host test of tools/ib01-upstream-changes.sh on two made-up repositories, with a fake gh that
 # keeps the issue in files.
-# Usage: test_ib01_upstream_news.sh <scratch dir>
+# Usage: test_ib01_upstream_changes.sh <scratch dir>
 set -euo pipefail
 T="$(realpath -m "$1")"
-NEWS="$(cd "$(dirname "$0")/../../tools" && pwd)/ib01-upstream-news.sh"
-command -v jq > /dev/null || { echo "test_ib01_upstream_news: skipped, no jq"; exit 0; }
+TOOL="$(cd "$(dirname "$0")/../../tools" && pwd)/ib01-upstream-changes.sh"
+command -v jq > /dev/null || { echo "test_ib01_upstream_changes: skipped, no jq"; exit 0; }
 rm -rf "$T"
 mkdir -p "$T/bin" "$T/up/src" "$T/up/docs"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
@@ -41,11 +41,11 @@ esac
 GH
 chmod +x "$T/bin/gh"
 checks=0 fails=0
-fail() { fails=$((fails + 1)); echo "FAIL test_ib01_upstream_news: $1"; }
+fail() { fails=$((fails + 1)); echo "FAIL test_ib01_upstream_changes: $1"; }
 run() { # <what> <the calls that change something, joined by commas> [argument]
     checks=$((checks + 1))
     : > "$T/calls"; : > "$T/last"
-    (cd "$T/here" && "$NEWS" ${3:+"$3"}) > "$T/out" 2>&1 || { fail "$1: failed"; cat "$T/out"; }
+    (cd "$T/here" && "$TOOL" ${3:+"$3"}) > "$T/out" 2>&1 || { fail "$1: failed"; cat "$T/out"; }
     [[ $(paste -sd, "$T/calls") == "$2" ]] || fail "$1: $(paste -sd, "$T/calls")"
 }
 has() { checks=$((checks + 1)); grep -qF -- "$1" "$T/last" || fail "no '$1'"; }
@@ -73,7 +73,7 @@ echo 0 >> "$T/up/src/radio.c"; echo 0 >> "$T/up/src/gone.c"; echo 0 >> "$T/up/Ma
 echo 0 > "$T/up/src/new.c"; up 'fix `it` for @someone, closes #1'
 echo n > "$T/up/docs/n.md"; up "a note"
 run "a dry run" "" --dry-run
-run "the first news" "$open"
+run "the first changes" "$open"
 has "2 commit(s)"
 has "IB01"
 has "\`fix 'it' for @someone, closes #1\`"
@@ -95,7 +95,7 @@ run "told in the comment" ""
 jq '.[0].state = "closed"' "$T/issues" > "$T/i"; mv "$T/i" "$T/issues"
 run "closed, nothing new" ""
 echo 2 >> "$T/up/src/radio.c"; up third
-run "news after closing" "$open"
+run "changes after closing" "$open"
 has '`third`'
 hasnt '`second`'
 
@@ -123,5 +123,5 @@ git -C "$T/up" branch -qM main
 run "their history rewritten" "$more"
 has '`rewritten`'
 
-echo "test_ib01_upstream_news: $checks checks, $fails failed"
+echo "test_ib01_upstream_changes: $checks checks, $fails failed"
 [[ $fails == 0 ]]

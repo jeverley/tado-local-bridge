@@ -24,7 +24,7 @@
 
 ## CI
 
-Three workflows in `.github/workflows/` check the code, since 2026-12-31 (jeverley; `../CLAUDE.md`, "How much to check"). A fourth looks for news, see "IB01: news from the original project".
+Three workflows in `.github/workflows/` check the code, since 2026-12-31 (jeverley; `../CLAUDE.md`, "How much to check"). A fourth looks for upstream changes, see "IB01: upstream changes".
 
 | Workflow | Runs on | What it does |
 | :--- | :--- | :--- |
@@ -39,16 +39,16 @@ Three workflows in `.github/workflows/` check the code, since 2026-12-31 (jeverl
 - **A pull request that conflicts with `main`** gets only the firmware scan until that is resolved, as GitHub has nothing merged to check.
 - **Not in CI:** the emulator test, the fuzzer and the runs with real apps.
 
-### IB01: news from the original project
+### IB01: upstream changes
 
-That project is firmware for the IB01 alone, so this is news for that board, and for the others only where a change is to code they share, such as `radio/`. `ib01-upstream-news.yml` runs `tools/ib01-upstream-news.sh` every Monday, and by hand from the Actions tab. If aavdiere/tado-bridge-firmware has new commits on `main` or a new release, it opens an issue here that lists them, with where each touched file is in this repository. It changes no code: a useful fix is ported by hand (`decisions.md`, "A standalone project").
+That project is firmware for the IB01 alone, so its changes matter to that board, and to the others only where they are in shared code, such as `radio/`. `ib01-upstream-changes.yml` runs `tools/ib01-upstream-changes.sh` every Monday, and by hand from the Actions tab. If aavdiere/tado-bridge-firmware has new commits on `main` or a new release, it opens an issue here that lists them, with where each touched file is in this repository. It changes no code: a useful fix is ported by hand (`decisions.md`, "A standalone project").
 
-- **Close the issue when it has been dealt with.** While it is open, later news comes as a comment on it. After that, later news opens a new one.
+- **Close the issue when it has been dealt with.** While it is open, later changes come as a comment on it. After that, they open a new one.
 - **Leave the hidden mark in the issue's text.** It holds the last commit and release told. With the issue deleted, everything that is not in our history is listed again.
 - **Where a file is here is a guess,** by git's likeness of the two (40 %) **[I]**. A file that was split or rewritten shows as "no direct match here".
 - **A fix that was ported by hand is still listed,** as its commit is another one. Our own commits that were merged there are not.
 - **GitHub stops a timed workflow after 60 days without activity** in a public repository **[D]** (GitHub's docs, "Disabling and enabling a workflow"). The Actions tab turns it on again.
-- **To try it:** `tools/ib01-upstream-news.sh --dry-run` prints the text and writes nothing.
+- **To try it:** `tools/ib01-upstream-changes.sh --dry-run` prints the text and writes nothing.
 
 ## P1: FreeRTOS, LEDs, buttons, watchdog (#8)
 

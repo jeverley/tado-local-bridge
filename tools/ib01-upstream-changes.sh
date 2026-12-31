@@ -2,10 +2,10 @@
 # Tell the owner what is new in the original project, the firmware of the IB01 alone, in
 # an issue of this repository: its new commits on main, where the files they touch are
 # here, and its new releases.
-# An open issue gets a comment. A closed one has been dealt with, so later news opens
+# An open issue gets a comment. A closed one has been dealt with, so later changes open
 # another. The last commit and release told are in a hidden mark in the issue.
-#   tools/ib01-upstream-news.sh [--dry-run]    --dry-run prints the text and changes nothing
-# For .github/workflows/ib01-upstream-news.yml: only issues opened by its token count, as
+#   tools/ib01-upstream-changes.sh [--dry-run]    --dry-run prints the text and changes nothing
+# For .github/workflows/ib01-upstream-changes.yml: only issues opened by its token count, as
 # anyone can open one here and write a mark in it. Needs gh, jq and the whole history.
 # Environment: GITHUB_REPOSITORY, UPSTREAM (owner/name), UPSTREAM_URL (to fetch from).
 set -euo pipefail
@@ -22,25 +22,25 @@ repo=${GITHUB_REPOSITORY:-jeverley/tado-local-bridge}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-git fetch -q --no-tags "$url" "+refs/heads/main:refs/ib01-upstream-news/main" \
-    "+refs/tags/*:refs/ib01-upstream-news/tags/*"
-new=$(git rev-parse refs/ib01-upstream-news/main)
+git fetch -q --no-tags "$url" "+refs/heads/main:refs/ib01-upstream-changes/main" \
+    "+refs/tags/*:refs/ib01-upstream-changes/tags/*"
+new=$(git rev-parse refs/ib01-upstream-changes/main)
 base=$(git merge-base HEAD "$new")
 
 # The newest issue with a mark says how far we are.
 gh api -X GET "repos/$repo/issues" -f creator='github-actions[bot]' -f state=all \
     -f sort=created -f direction=desc -f per_page=100 > "$tmp/issues"
-jq '[.[] | select((.pull_request | not) and ((.body // "") | contains("<!-- ib01-upstream-news:")))][0]
+jq '[.[] | select((.pull_request | not) and ((.body // "") | contains("<!-- ib01-upstream-changes:")))][0]
     // empty' "$tmp/issues" > "$tmp/issue"
 number='' state='' seen='' told=''
 if [[ -s $tmp/issue ]]; then
     number=$(jq -r .number "$tmp/issue") state=$(jq -r .state "$tmp/issue")
-    mark=$(jq -r .body "$tmp/issue" | grep -oE '<!-- ib01-upstream-news: [0-9a-f]{40} [0-9TZ:-]+ -->' | tail -n 1) \
-        || { echo "ib01-upstream-news: the mark in #$number is damaged" >&2; exit 1; }
+    mark=$(jq -r .body "$tmp/issue" | grep -oE '<!-- ib01-upstream-changes: [0-9a-f]{40} [0-9TZ:-]+ -->' | tail -n 1) \
+        || { echo "ib01-upstream-changes: the mark in #$number is damaged" >&2; exit 1; }
     read -r _ _ seen told _ <<< "$mark"
 fi
 
-# What we have already is no news, such as a pull request of ours merged there. If
+# What we have already is not listed, such as a pull request of ours merged there. If
 # their history was rewritten, the last commit told may be gone: then all is listed.
 range=("$new" "^HEAD")
 if [[ -n $seen ]] && git cat-file -e "$seen^{commit}" 2> /dev/null; then range+=("^$seen"); fi
@@ -88,12 +88,12 @@ while IFS=$'\t' read -r at tag; do
     [[ -n $at && ! $at < $newest ]] || continue
     [[ $at != "$told" ]] || continue
     newest=$at
-    git merge-base --is-ancestor "refs/ib01-upstream-news/tags/$tag" HEAD 2> /dev/null && continue
+    git merge-base --is-ancestor "refs/ib01-upstream-changes/tags/$tag" HEAD 2> /dev/null && continue
     echo "- $at [release](https://github.com/$upstream/releases) \`${tag//\`/}\`" >> "$tmp/new-releases"
 done < <(jq -r '[.[] | select(.published_at)] | sort_by(.published_at)[] | [.published_at, .tag_name] | @tsv' "$tmp/releases")
 
 if [[ $commits == 0 && ! -s $tmp/new-releases ]]; then
-    echo "ib01-upstream-news: nothing new"
+    echo "ib01-upstream-changes: nothing new"
     exit 0
 fi
 
@@ -106,27 +106,27 @@ fi
         printf '\n<details><summary>Notes alone</summary>\n\n'; cat "$tmp/notes"; printf '\n</details>\n'
     fi
 } > "$tmp/text"
-mark="<!-- ib01-upstream-news: $new ${newest:-1970-01-01T00:00:00Z} -->"
+mark="<!-- ib01-upstream-changes: $new ${newest:-1970-01-01T00:00:00Z} -->"
 
 if [[ $state == open ]]; then
-    # The comment first: if the second call fails, news comes twice and is not lost.
-    jq -r .body "$tmp/issue" | sed -E "s/<!-- ib01-upstream-news: .* -->/$mark/" > "$tmp/body"
+    # The comment first: if the second call fails, changes are told twice and not lost.
+    jq -r .body "$tmp/issue" | sed -E "s/<!-- ib01-upstream-changes: .* -->/$mark/" > "$tmp/body"
     what="a comment on #$number"
 else
     {
         cat "$tmp/text"
-        printf '\nThat project is firmware for the tado Internet Bridge (IB01) alone. A change to its radio or other code that is in a shared folder here can matter to other boards too.\n\nNothing is merged from there: a useful fix is ported by hand (`docs/decisions.md`, "A standalone project"). Where a file is here is a guess by likeness. Later news comes as a comment until this is closed.\n\n%s\n' "$mark"
+        printf '\nThat project is firmware for the tado Internet Bridge (IB01) alone. A change to its radio or other code that is in a shared folder here can matter to other boards too.\n\nNothing is merged from there: a useful fix is ported by hand (`docs/decisions.md`, "A standalone project"). Where a file is here is a guess by likeness. Later changes come as a comment until this is closed.\n\n%s\n' "$mark"
     } > "$tmp/body"
     what="a new issue"
 fi
 if [[ $dry == 1 ]]; then
-    echo "ib01-upstream-news: would write $what:"
+    echo "ib01-upstream-changes: would write $what:"
     if [[ $state == open ]]; then cat "$tmp/text"; else cat "$tmp/body"; fi
 elif [[ $state == open ]]; then
     gh api -X POST "repos/$repo/issues/$number/comments" -F body=@"$tmp/text" > /dev/null
     gh api -X PATCH "repos/$repo/issues/$number" -F body=@"$tmp/body" > /dev/null
 else
-    gh api -X POST "repos/$repo/issues" -f title="IB01: new in the original project, $(date -u +%F)" \
+    gh api -X POST "repos/$repo/issues" -f title="IB01: upstream changes, $(date -u +%F)" \
         -F body=@"$tmp/body" > /dev/null
 fi
-[[ $dry == 1 ]] || echo "ib01-upstream-news: wrote $what"
+[[ $dry == 1 ]] || echo "ib01-upstream-changes: wrote $what"

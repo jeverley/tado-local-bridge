@@ -1,4 +1,4 @@
-name: ib01-upstream-news
+name: ib01-upstream-changes
 
 # Once a week, and by hand from the Actions tab: an issue here, or a comment on the
 # open one, if the original project has new commits or releases. That project is the
@@ -15,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: ib01-upstream-news
+  group: ib01-upstream-changes
 
 jobs:
   tell:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Look for news and tell it
+      - name: Look for upstream changes and list them
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/ib01-upstream-news.sh
+        run: tools/ib01-upstream-changes.sh
