@@ -76,7 +76,7 @@ flowchart TD
 
 ### Measured by
 
-A list on each zone, with the zone's devices that measure. **What a change costs:** every device of the zone gets new documents, one device a minute, and each valve homes its motor, which takes battery and makes noise ([`coordinator.md`](coordinator.md), "Telling them"). Until they have read them, the old device goes on measuring. So it is a setting, and nothing to change by the time of day.
+A list on each zone, with the zone's devices that measure. **What a change costs:** every device of the zone gets new documents, and each valve homes its motor, which takes battery and makes noise ([`coordinator.md`](coordinator.md), "Telling them"). Until they have read them, the old device goes on measuring. So it is a setting, and nothing to change by the time of day.
 
 | Point | Proposed |
 | :--- | :--- |

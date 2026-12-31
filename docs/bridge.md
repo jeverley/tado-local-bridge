@@ -96,6 +96,36 @@ The core (`boards/ib01/net.c`, `protocols/server/session.c`, `radio/radio.c`, `b
 
 A local protocol provides the calls in `bridge_protocol.h`, in place of `no_protocol.c`. Both boards make these calls, the ESP32-S3 with `no_protocol.c` alone so far. A protocol uses `bridge.h` and the headers beside it, and of the board only `board_system.h`. HomeKit and the server also call FreeRTOS, and lwIP in a way that needs the IB01's one network task, so they run on that board alone. A new board implements `board_interface.h` and calls `bridge_network.h`.
 
+## As an ESPHome component
+
+**A trial, not decided on, and run in an emulator only** ([`esphome.md`](esphome.md)). ESPHome then takes the place of the ESP32-S3's own firmware, and the framework is the same.
+
+```mermaid
+flowchart TB
+  HA["Home Assistant"] <-->|"ESPHome's protocol, encrypted"| ES
+  PG["Browser"] <--> CP["Config page"]
+  subgraph image["One image for an ESP32-S3"]
+    ES["ESPHome<br/>network, updates, log, time"]
+    TC["Component tado<br/>esphome/components/tado"]
+    CP
+    FW["Bridge framework<br/>bridge/, unchanged"]
+    BF["Board files shared with our own firmware<br/>storage, the page's socket"]
+    RA["Radio<br/>not built for it, a pretend valve so far"]
+    ES <--> TC
+    TC <-->|bridge.h| FW
+    CP -->|bridge.h| FW
+    FW <-->|board_interface.h| TC
+    FW <-->|board_interface.h| BF
+    FW <-.->|board_interface.h| RA
+  end
+  RA <-.-> DE["tado devices"]
+```
+
+- **The component has two sides.** Above the framework it is a protocol, as Matter is: it reads and commands through `bridge.h`. Below, it provides those parts of the board that ESPHome runs itself, such as the log and the clock.
+- **Home Assistant gets daily control:** zones as thermostats so far. The hot water, "Measured by" and the devices' sensors are planned.
+- **The set-up stays in the framework,** with its config page, storage and schedules, so a device is told of a change in the same way as in our own firmware.
+- **The IB01 cannot have it,** as ESPHome does not run on its processor.
+
 ## Zones and devices
 
 - **One copy of each value.** The model keeps each device's temperature, humidity, battery and valve, each zone's name, setpoint, mode and heating (any valve open), and the hot water's state. A protocol reads the model, and each change sets a bit for it to take, so a value cannot go stale behind a copy. A command sets the zone's value at once and goes out through a port; the next report confirms or corrects it.
