@@ -16,3 +16,10 @@ void board_antenna_start(void) {
 void board_antenna_receives(bool on) {
     gpio_ll_set_level(&GPIO, PIN_RECEIVE, on ? 1 : 0);
 }
+
+#if RADIO_TX_ALLOWED
+/* The chip's own pin DIO2 joins the antenna to the transmitter. */
+void board_antenna_sends(bool on) {
+    gpio_ll_set_level(&GPIO, PIN_RECEIVE, on ? 0 : 1);
+}
+#endif

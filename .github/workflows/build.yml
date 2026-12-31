@@ -135,6 +135,7 @@ jobs:
         include:
           - { board: cc1101, psram: sdkconfig.psram;sdkconfig.octal_psram }
           - { board: heltec_v4, psram: sdkconfig.psram }
+          - { board: heltec_v4, psram: sdkconfig.psram;sdkconfig.sends }
           - { board: xiao_sx1262, psram: sdkconfig.psram;sdkconfig.octal_psram }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

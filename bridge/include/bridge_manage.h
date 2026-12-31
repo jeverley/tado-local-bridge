@@ -99,16 +99,19 @@ size_t bridge_update_status_get(char *out, size_t cap);
 #define BRIDGE_BUILD_LEN       7u
 #define BRIDGE_INFO_SERIAL_MAX 17u /* with its NUL */
 #define BRIDGE_IMAGE_ID_LEN    16u
+/* For a board that has images of both kinds. */
+enum bridge_sends { BRIDGE_SENDS_UNSAID, BRIDGE_SENDS_NEVER, BRIDGE_SENDS_CAN };
 struct bridge_info {
-    char        serial[BRIDGE_INFO_SERIAL_MAX]; /* "" if the bridge has no identity */
-    bool        can_generate;                   /* it has none, and can make one up */
-    bool        is_generated;                   /* the serial is one that it made up */
-    bool        can_reset;                      /* this board has bridge_factory_reset() */
-    const char *server;                         /* for people: "with no server" */
-    uint32_t    up_s;                           /* since it last started */
-    uint8_t     reset;                          /* why it did, in tado's codes */
-    bool        takes_updates;                  /* this board has bridge_update_begin() */
-    bool        on_trial; /* the running image is new, and a restart may bring the old one back */
+    char              serial[BRIDGE_INFO_SERIAL_MAX]; /* "" if the bridge has no identity */
+    bool              can_generate;                   /* it has none, and can make one up */
+    bool              is_generated;                   /* the serial is one that it made up */
+    bool              can_reset;                      /* this board has bridge_factory_reset() */
+    const char       *server;                         /* for people: "with no server" */
+    uint32_t          up_s;                           /* since it last started */
+    uint8_t           reset;                          /* why it did, in tado's codes */
+    bool              takes_updates;                  /* this board has bridge_update_begin() */
+    enum bridge_sends sends;                          /* whether this image can send to devices */
+    bool on_trial; /* the running image is new, and a restart may bring the old one back */
     /* The images: the running one, the one to install, the one before. */
     bool     known;                       /* the two in flash have been read */
     uint32_t run_ver, cand_ver, prev_ver; /* 0 with no state */

@@ -19,5 +19,6 @@
 #define BOARD_DIO1  39
 
 #define BOARD_STRONG_DBM (-70) /* from here on frames should be without errors */
+#define BOARD_GAIN_DB    0     /* no amplifier */
 
 #endif

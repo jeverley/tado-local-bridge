@@ -1,5 +1,5 @@
 /* The listener's receiver on an SX1262 (listener.h, radio/sx1262.h). The chip hands over whole
- * frames, and has no way to send.
+ * frames, and has no way to send: also in an image that may, as it is not set up for it here.
  *
  * It also measures what docs/boards/esp32s3/sx1262.md, "Steps", asks for before anything may send:
  * how soon after a frame an answer could go. Once a minute the log has the figures. */
@@ -103,7 +103,7 @@ static void report(void) {
 /* --- The chip --------------------------------------------------------------------------------- */
 static bool chip_start(void) {
     uint32_t set = 0, back = 0;
-    bool     ok = sx1262_start((uint32_t)PHY_CARRIER_HZ(CHANNEL));
+    bool     ok = sx1262_start((uint32_t)PHY_CARRIER_HZ(CHANNEL), false);
     begun       = false;
     if (ok) {
         const bool known = sx1262_frequency_get(&set, &back);

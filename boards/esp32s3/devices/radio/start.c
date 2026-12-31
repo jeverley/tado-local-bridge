@@ -9,22 +9,27 @@
 #include "identity.h"
 #include "link.h"
 #include "listener.h"
+#include "log.h"
 #include "radio.h"
 #include "radio_internal.h"
 #include "radio_pins.h"
 #include "spi1.h"
+#include "storage.h"
 #include "support.h"
+#if CONFIG_BRIDGE_DEVICES_SX1262
+#include "sx1262.h"
+#endif
 #if CONFIG_BRIDGE_DEVICES_PRETEND_CHIP
 #include "pretend_chip.h"
 #endif
 
 #include "esp_task_wdt.h"
 
-#if RADIO_TX_ALLOWED
-#error "this board only listens until its transmitting has had a safety review"
+#if RADIO_TX_ALLOWED && CONFIG_BRIDGE_DEVICES_CC1101
+#error "with a CC1101 this board only listens until its transmitting has had a safety review"
 #endif
 
-#if RADIO_TX_ALLOWED && CONFIG_BRIDGE_DEVICES_CC1101 && !CONFIG_SPIRAM_XIP_FROM_PSRAM
+#if RADIO_TX_ALLOWED && !CONFIG_BRIDGE_DEVICES_PRETEND_CHIP && !CONFIG_SPIRAM_XIP_FROM_PSRAM
 #error \
     "to answer in time the program has to run from PSRAM (docs/boards/esp32s3/esp32-radio.md, Flash)"
 #endif
@@ -41,11 +46,15 @@ static void radio_task(void *arg) {
 
 void devices_start(void) {
     support_start();
+#if CONFIG_BRIDGE_DEVICES_SX1262
+    sx1262_board_reset(true); /* until it is set up */
+#endif
     spi1_init();
     if (listener_start()) {
         identity_boot(flash_boot()); /* else the radio's task does */
         return;                      /* never both: only the radio's own task can send */
     }
+    storage_helper_start();
     BaseType_t ok =
         xTaskCreatePinnedToCore(radio_task, "radio", STACK_BYTES, NULL, PRIORITY, NULL, RADIO_CORE);
     configASSERT(ok == pdPASS);

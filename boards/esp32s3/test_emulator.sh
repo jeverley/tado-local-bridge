@@ -140,6 +140,7 @@ done
     save setup_saved.txt 'name=A+home&password=SECRETword'
     until_line setup.log 'setup: ends with a restart'
     stop
+    records radio # the first start may have kept the device already, and this one is to
     start radio radio.log "${radio_net[@]}"
     until_line radio.log 'air: all is received'
     get /api/status radio_status.txt $radio_page_port
@@ -300,6 +301,9 @@ want radio.log "radio: RX on channel 16 (866324156 Hz), PATABLE"
 want radio.log "switched off (receive-only image)"
 want radio.log "air: taken 2, again 1, bad crc 1, not for us 1, wrong key 1, bytes lost 0"
 want radio.log "wake train seq 04: 10 frames (10 crc ok)"
+grep -qE 'air: taken while the flash was written [1-9]' "$out/radio.log" || { echo "test_emulator: no frame was taken while the flash was written"; fail=1; }
+want radio.log "devlist: record seq 1 written: 1 devices"
+want radio.log "this image receives only, and cannot send"
 want radio.log "air: pairing refused 1"
 want radio.log "air: channel 16, transmit commands 0, bytes to send 0, misuse 0"
 want radio.log "air: device 0 is a valve, in zone 1"
@@ -351,7 +355,7 @@ done
 want listen_3.log "radio: RX on channel 26"
 grep -q 'listener: receives' "$out/listen_3.log" && { echo "test_emulator: it still listens"; fail=1; }
 want listen_state.txt '{"key":"in_use","receiving":true,"messages":3,"repeats":0,"damaged":0,"foreign":1,"incomplete":0,"lost":0,"heard_s":'
-want listen_status.txt '"updates":true,"listening":true'
+want listen_status.txt '"updates":true,"sends":false,"listening":true'
 want listen_after.txt '"listening":true'
 [ "$(grep -a '^200 [01]$' "$out/listen_kept.txt" | tr '\n' ' ')" = "200 1 200 0 200 0 200 0 200 0 " ] \
     || { echo "test_emulator: the page's connection is not kept"; fail=1; }

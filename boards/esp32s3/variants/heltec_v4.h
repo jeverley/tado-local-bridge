@@ -22,6 +22,10 @@
  * about 20. */
 #define BOARD_STRONG_DBM (-50)
 
+/* Less than either amplifier has (17 and 21), so that a busy channel is not taken for a free one.
+ */
+#define BOARD_GAIN_DB 15
+
 /* Its screen (main/screen.c). */
 #define BOARD_SCREEN_POWER 36
 #define BOARD_SCREEN_RESET 21

@@ -27,12 +27,19 @@ static bool may_write(uint32_t addr, size_t n) {
 bool store_port_read(uint32_t addr, uint8_t *dst, size_t n) {
     return is_inside(addr, n) && esp_partition_read(partition, addr, dst, n) == ESP_OK;
 }
+bool storage_do(const struct storage_work *w) {
+    return may_write(w->addr, w->n)
+           && (w->src != NULL ? esp_partition_write(partition, w->addr, w->src, w->n)
+                              : esp_partition_erase_range(partition, w->addr, w->n))
+                  == ESP_OK;
+}
+bool (*storage_way)(const struct storage_work *w) = storage_do;
+
 bool store_port_program(uint32_t addr, const uint8_t *src, size_t n) {
-    return may_write(addr, n) && esp_partition_write(partition, addr, src, n) == ESP_OK;
+    return storage_way(&(struct storage_work){.addr = addr, .src = src, .n = n});
 }
 bool store_port_erase(uint32_t addr) {
-    return may_write(addr, STORE_SECTOR)
-           && esp_partition_erase_range(partition, addr, STORE_SECTOR) == ESP_OK;
+    return storage_way(&(struct storage_work){.addr = addr, .n = STORE_SECTOR});
 }
 void devlist_port_area(bool devlist) {
     (void)devlist; /* may_write() allows every record but the identity */

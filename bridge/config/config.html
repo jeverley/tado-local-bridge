@@ -516,7 +516,7 @@ function brief() {
   const devices = [];
   if (s.incomplete) devices.push(them(s.incomplete) + (s.incomplete === 1 ? " requires" : " require") + " attention");
   if (s.due) devices.push(them(s.due) + " with an update pending");
-  const all = [["Firmware", s.firmware + (s.trial ? " (new, being checked: do not restart the bridge)" : "")], ["Uptime", runs(s.up_s)]];
+  const all = [["Firmware", s.firmware + ({false: " (receives only, does not send to devices)", true: " (can send to devices)"}[s.sends] || "") + (s.trial ? " (new, being checked: do not restart the bridge)" : "")], ["Uptime", runs(s.up_s)]];
   return listening() ? all : [...all, ["Devices", !s.devices ? "None paired" : devices.length ? devices.join(", ") : "All up to date"]];
 }
 const rows = list => list.map(([words, text]) => row(words, text));

@@ -54,7 +54,7 @@ TESTS := test_mac test_lowpan test_txgate test_csl test_relay test_link \
          test_icmp6 test_cca test_csl_psa test_cc110l_psa test_airtime_psa test_link_psa \
          test_radio_csl test_radio_csl_psa test_csl_fp test_csl_fp_psa test_radio_csl_fp \
          test_cc110l_fp_psa test_csl_nofp test_csl_nofp_psa test_radio_csl_nofp \
-         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_press test_factory_reset test_radio_rx test_radio_network \
+         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_radio_sx1262 test_storage_helper test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_press test_factory_reset test_radio_rx test_radio_network \
          test_cc110l_duty test_link_duty test_relay_duty
 
 # Protocol modules each test links.
@@ -325,6 +325,14 @@ test_listen_sx1262_DEPS := sx1262_chip.h $(OUT)/sx126x.o
 test_listen_sx1262_CFLAGS := -Iidf -I$(ROOT)/boards/esp32s3/variants -I$(ROOT)/boards/esp32s3/listener -I$(ROOT)/boards/esp32s3/listener/core \
     -I$(SX126X) -Wno-unused-parameter $(OUT)/sx126x.o
 test_listen_sx1262_TX := 0
+# The radio task's part for that chip, as an image that may send builds it: the program includes
+# radio/sx1262.c, radio/radio_sx1262.c and radio/txrules.c.
+test_radio_sx1262_SRCS := radio_rx.c txgate.c mac.c ccm.c airtime.c cca.c
+test_radio_sx1262_DEPS := sx1262_chip.h $(OUT)/sx126x.o $(ROOT)/radio/sx1262.c $(ROOT)/radio/radio_sx1262.c $(ROOT)/radio/txrules.c
+test_radio_sx1262_CFLAGS := -Ishim -I$(SX126X) -Wno-conversion -Wno-unused-parameter $(OUT)/sx126x.o
+test_radio_sx1262_TX := 1
+test_storage_helper_DEPS := $(ROOT)/boards/esp32s3/devices/radio/storage_helper.c $(ROOT)/boards/esp32s3/devices/radio/storage.h
+test_storage_helper_CFLAGS := -DCONFIG_BRIDGE_DEVICES_PRETEND_CHIP=0 -iquote $(ROOT)/boards/esp32s3/devices/radio -Ishim -Wno-conversion -Wno-unused-parameter
 test_update_esp32_DEPS := $(ROOT)/boards/esp32s3/main/update.c $(ROOT)/boards/esp32s3/main/update.h
 test_update_esp32_CFLAGS := -Iidf -I$(ROOT)/boards/esp32s3/main -DBOARD_ID='"heltec_v4"'
 # The radio's records on the ESP32-S3: its own store_layout.h comes before the IB01's.

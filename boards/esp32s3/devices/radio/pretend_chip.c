@@ -11,12 +11,14 @@
 #include "bridge_manage.h"
 #include "ccm.h"
 #include "coap.h"
+#include "devlist.h"
 #include "link.h"
 #include "listener.h"
 #include "log.h"
 #include "lowpan.h"
 #include "mac.h"
 #include "pretend_home.h"
+#include "radio_internal.h"
 #include "radio_pins.h"
 #include "relay.h"
 #include "spi1.h"
@@ -224,6 +226,19 @@ static void air(void *arg) {
     configASSERT(tlv_put(body, sizeof body, &n, 0x40A0, closed, sizeof closed));
     len = data_frame(f, &key, bridge, 5, zone, body, n);
     pretend_send(f, len, true, 1000);
+    /* As if the valve had just been paired: the radio's task keeps it in the flash at once, not
+     * after ten minutes. It is idle now, so nothing of the list is being changed. Frames come until
+     * some have been taken during the write (storage_helper.c). */
+    uint8_t ipv6[16] = {0xFE, 0x80};
+    for (unsigned i = 0; i < 8u; i++) {
+        ipv6[8u + i] = valve[7u - i];
+    }
+    ipv6[8] ^= 0x02u;
+    (void)devlist_heard(ipv6, true);
+    for (unsigned i = 0; i < 1000u && radio_total.flash_frames == 0; i++) {
+        mac_build_wakeup(f, PRETEND_PAN, 6, stranger, 5);
+        pretend_send(f, MAC_WAKE_LEN, true, 20);
+    }
     all_sent = true;
     vTaskDelete(NULL);
 }
@@ -285,6 +300,7 @@ void pretend_chip_poll(void) {
         (unsigned long)s->rx[LINK_RX_NOT_FOR_US],
         (unsigned long)s->rx[LINK_RX_MIC_FAIL],
         lost);
+    LOG("air: taken while the flash was written %lu", (unsigned long)radio_total.flash_frames);
     LOG("air: pairing refused %d", (int)(rc == BRIDGE_PAIRING_RX_ONLY));
     pretend_chip_sent_log("air");
     LOG("air: device 0 is %s, in zone %u",

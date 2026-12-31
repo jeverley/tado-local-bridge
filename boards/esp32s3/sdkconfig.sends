@@ -1,0 +1,3 @@
+# After sdkconfig.heltec_v4 or sdkconfig.xiao_sx1262 and those for PSRAM: an image that may send
+# (docs/boards/esp32s3/sx1262-sending.md). Not to be flashed before its safety review.
+CONFIG_BRIDGE_RADIO_SENDS=y

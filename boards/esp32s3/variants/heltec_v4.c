@@ -19,6 +19,10 @@
 #define PIN_AMP_WAY   GPIO_NUM_5
 #define AMP_START_US  2000u
 
+#if RADIO_TX_ALLOWED
+static bool is_4_3;
+#endif
+
 void board_antenna_start(void) {
     /* Without power, then the pins are switched on. */
     gpio_ll_set_level(&GPIO, PIN_AMP_GAIN, 0);
@@ -40,9 +44,11 @@ void board_antenna_start(void) {
      * pin low, and the KCT8103L high, which receives meanwhile. */
     gpio_ll_set_level(&GPIO, PIN_AMP_POWER, 1);
     delay_us(AMP_START_US);
-    LOG("board: amplifier %s",
-        gpio_ll_get_level(&GPIO, PIN_AMP_ON) != 0 ? "KCT8103L, version 4.3"
-                                                  : "GC1109, version 4.2, or none");
+    const bool is_high = gpio_ll_get_level(&GPIO, PIN_AMP_ON) != 0;
+    LOG("board: amplifier %s", is_high ? "KCT8103L, version 4.3" : "GC1109, version 4.2, or none");
+#if RADIO_TX_ALLOWED
+    is_4_3 = is_high;
+#endif
     amp.mode = GPIO_MODE_OUTPUT;
     ESP_ERROR_CHECK(gpio_config(&amp));
 }
@@ -50,3 +56,12 @@ void board_antenna_start(void) {
 void board_antenna_receives(bool on) {
     gpio_ll_set_level(&GPIO, PIN_AMP_ON, on ? 1 : 0);
 }
+
+#if RADIO_TX_ALLOWED
+/* The chip's own pin DIO2 turns either amplifier to sending. The KCT8103L needs WAY as well, and
+ * then amplifies. The GC1109 sends past its amplifier while GAIN is low, so nothing is to be done.
+ */
+void board_antenna_sends(bool on) {
+    gpio_ll_set_level(&GPIO, PIN_AMP_WAY, on && is_4_3 ? 1 : 0);
+}
+#endif

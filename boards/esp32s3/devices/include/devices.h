@@ -16,7 +16,8 @@ void devices_start(void);
 /* Called once a pass from the bridge's task. */
 void devices_poll(uint32_t now_ms);
 
-/* What is known of the bridge's identity: serial, can_generate and is_generated. */
-void devices_identity_get(struct bridge_info *out);
+/* What is known of the bridge's identity: serial, can_generate and is_generated. And
+ * sends. */
+void devices_info_get(struct bridge_info *out);
 
 #endif
