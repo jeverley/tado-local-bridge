@@ -708,6 +708,9 @@ void system_slots_format(uint64_t bits, char *out, size_t n) {
             return;
         }
         at += (size_t)snprintf(out + at, n - at, "%s%u", at ? " " : "", i);
+        if (at >= n) { /* cannot be, after the check for 8 */
+            return;
+        }
     }
 }
 

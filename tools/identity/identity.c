@@ -521,7 +521,6 @@ static int parse_id(int argc, char **argv, int i, struct store_id *id) {
     } else if (from_bak) {
         note_backup_mac();
     }
-    memset(bak_mac, 0, sizeof bak_mac);
     return i;
 }
 
