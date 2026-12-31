@@ -2,11 +2,11 @@
 **History.** Plan of 2026-12-10, done by 2026-12-19. What was built: `radio-runtime.md`, "Any device (#62)", and `design.md`, "Implementation: device list record (#61)". Today's rules: [`decisions.md`](../decisions.md).
 ## Context
 
-Since P5 (#19) the bridge pairs only the one device named in the build (`PAIR_TARGET_EUI64` in the gitignored `config/local.cmake`, `PROVISION_PAIR_EUI64`, `src/radio_pair.c:152-200`, `cmake/CMakeLists.txt:179-187`). It answers no other device's Beacon Request, and without a named target the build holds no code that opens a window (`docs/decisions.md`, "Transmitter on in committed code"). The P8.1 stage 4 run (2026-12-10) showed the bridge working directly against tado's cloud, with the spare paired from the tado app. To use it for real devices, the owner decided (2026-12-10):
+Since P5 (#19) the bridge pairs only the one device named in the build (`PAIR_TARGET_EUI64` in the gitignored `config/local.cmake`, `PROVISION_PAIR_EUI64`, `src/radio_pair.c:152-200`, `cmake/CMakeLists.txt:179-187`). It answers no other device's Beacon Request, and without a named target the build holds no code that opens a window (`docs/decisions.md`, "Transmitter on in committed code"). The P8.1 stage 4 run (2026-12-10) showed the bridge working directly against tado's cloud, with the spare paired from the tado app. To use it for real devices, Achim decided (2026-12-10):
 
 1. **Any device may pair, with no limit, as on the stock network.** The named-device rule goes.
-2. **The network stays on channel 16** (test channel). That shows our firmware works, and the owner moves devices off the stock network (channel 26) one by one: factory reset, then pair with our bridge.
-3. **The owner moves the devices later**, by hand.
+2. **The network stays on channel 16** (test channel). That shows our firmware works, and Achim moves devices off the stock network (channel 26) one by one: factory reset, then pair with our bridge.
+3. **Achim moves the devices later**, by hand.
 4. **A device list in flash** fixes the gap after a restart: today a device counts as ours only after its first uplink in this boot (about 12 min for the spare), so server commands sent in that gap are refused (`docs/boards/ib01/design.md`, "Downlinks to our own network only"; `bridge/core/members.c`, RAM only, `MEMBERS_MAX` 16).
 5. **Later, not in this plan:** the longer unsupervised run of the tado image, and an over-the-air update test.
 
@@ -16,7 +16,7 @@ Since P5 (#19) the bridge pairs only the one device named in the build (`PAIR_TA
 
 - Never transmit on channel 26. The transmit gate (`src/txgate.h` rules 1-2) stays, and the default build stays `RADIO_NET_CHANNEL=16`, `RADIO_ALLOW_CH26=0`.
 - Never ACK a Data frame not addressed to our EUI-64 (Enhanced ACK rule, `txgate.h` rules 3-4).
-- Pair only on the test channel. A window opens only when the owner opens it (pair button 1 s, tanoclo, or the tado app through the cloud), lasts at most 120 s (Achim, 2026-12-10; 600 s until then), and is logged.
+- Pair only on the test channel. A window opens only when Achim opens it (pair button 1 s, tanoclo, or the tado app through the cloud), lasts at most 120 s (Achim, 2026-12-10; 600 s until then), and is logged.
 - Never drive the HomeKit I2C bus; IB01 safety rules unchanged (`CLAUDE.md`).
 - A `fw-reviewer` "safe to flash" verdict before any image goes on the bridge; the storage-format change gets its own review.
 
@@ -24,15 +24,15 @@ Since P5 (#19) the bridge pairs only the one device named in the build (`PAIR_TA
 
 - **Old:** "pair only our named spare device", and during a window a beacon answers only the named device's Beacon Request.
 - **New:** during an open window on channel 16, the bridge answers the Beacon Request of **any** tado device, as stock does. A Beacon Request is a broadcast, so this is a new kind of answer to a frame not addressed to our EUI-64; it is allowed only inside a window.
-- Channel-26 builds (P7.1 style, `RADIO_ALLOW_CH26=1`) keep the named-device rule (`txgate.h` rule 6); they need the owner's approval per run anyway.
+- Channel-26 builds (P7.1 style, `RADIO_ALLOW_CH26=1`) keep the named-device rule (`txgate.h` rule 6); they need Achim's approval per run anyway.
 
 ## Risk: devices of the stock network that scan on channel 16
 
-Earlier windows saw stock devices of the owner's real network send Beacon Requests on channel 16: they scan every channel when they search (`docs/history/bench-radio.md:429`; stock device 1 and 2, -56 to -80 dBm at the bridge, run 1 and run 2 of #41). The bridge ignored them because they were not the named target (`PAIR_REQ_NOT_TARGET`). With any-device pairing, **a stock device that happens to be searching while our window is open would join our network and leave the stock one.** Stock bridges have the same behaviour; it is the reason stock pairing is short and user-started.
+Earlier windows saw stock devices of Achim's real network send Beacon Requests on channel 16: they scan every channel when they search (`docs/history/bench-radio.md:429`; stock device 1 and 2, -56 to -80 dBm at the bridge, run 1 and run 2 of #41). The bridge ignored them because they were not the named target (`PAIR_REQ_NOT_TARGET`). With any-device pairing, **a stock device that happens to be searching while our window is open would join our network and leave the stock one.** Stock bridges have the same behaviour; it is the reason stock pairing is short and user-started.
 
 **Achim's decision (2026-12-10): (b), as stock; later the same day the length part of (c): every window lasts at most 120 s (any number of devices in it, `docs/decisions.md`).** The options that were offered:
 
-- **(a) One join per window (recommended):** the window closes right after the first device pairs (PAIRED and the found report). The owner opens a new window for each device. A wrong join is then at most one device, seen at once in the log and in the app.
+- **(a) One join per window (recommended):** the window closes right after the first device pairs (PAIRED and the found report). Achim opens a new window for each device. A wrong join is then at most one device, seen at once in the log and in the app.
 - (b) Keep the stock behaviour: the window stays open for its 600 s and any number of devices may join.
 - (c) A short window (for example 120 s) instead of 600 s, combined with (a) or (b).
 
@@ -42,11 +42,11 @@ A device that joined by mistake is moved back with a factory reset and a pairing
 
 Each stage is a GitHub issue under a new milestone "P10 Any-device pairing and device list". Subagents per `CLAUDE.md`.
 
-### Stage 0: decisions and rules (`docs-keeper`, owner) - DONE 2026-12-10 (#60)
+### Stage 0: decisions and rules (`docs-keeper`, Achim) - DONE 2026-12-10 (#60)
 
 - Record the decisions of 2026-12-10 in `docs/decisions.md` and this plan in the docs index.
-- Window behaviour decided (Achim, 2026-12-10): as stock, 600 s, any number of devices; the risk above is accepted. Shortened the same day (owner): every window lasts at most 120 s, still any number of devices (`PAIR_WINDOW_MS`, `src/pair.h`; built in #62).
-- Update the rule text in `CLAUDE.md` ("Hard rules", channel paragraph) and `docs/boards/ib01/test-bench.md` to the new pairing rule; owner confirms the wording.
+- Window behaviour decided (Achim, 2026-12-10): as stock, 600 s, any number of devices; the risk above is accepted. Shortened the same day (Achim): every window lasts at most 120 s, still any number of devices (`PAIR_WINDOW_MS`, `src/pair.h`; built in #62).
+- Update the rule text in `CLAUDE.md` ("Hard rules", channel paragraph) and `docs/boards/ib01/test-bench.md` to the new pairing rule; Achim confirms the wording.
 - Capacity: **64 devices** (Achim, 2026-12-10). Today 16 everywhere (`RELAY_PEERS` 16, Achim's decision, `src/relay.h:74`; `REPORT_NBR_MAX` 16, `src/server/report.h:130`; `MEMBERS_MAX` 16), so stage 1 raises the limits and checks RAM (88.4 KB bss of 128 KB, heap fixed at 32 KB; the tado image's lowest free heap is 6.3 KB).
 
 ### Stage 1: persistent device list (`fw-driver`; `fw-reviewer` for the storage format)
@@ -73,18 +73,18 @@ Each stage is a GitHub issue under a new milestone "P10 Any-device pairing and d
 - Remote pair (tanoclo and the tado app) and the pair button open the same window. The texts that say "for the device named in the build only" change (`src/main.c:68`, `src/server/session.c`, `src/pair_remote.c:133-135`).
 - Host tests: several different devices pair in one window, a window opened with no device named, the device list written on each PAIRED, the list full.
 
-### Stage 3: review and bench (`fw-reviewer`, `rf-bench`, owner)
+### Stage 3: review and bench (`fw-reviewer`, `rf-bench`, Achim)
 
-**Progress (2026-12-10, [V], #63):** `fw-reviewer` verdicts "safe to flash" given for the images flashed so far. Step 1: any-device pairing and the device list write verified (list record DVL1 seq 1 at 16:54:43, 1 device); the re-pair itself awaits the owner. Step 2 verified: after a restart the list loads and the spare's zone push is answered before any relayed uplink. Step 3 (a real device) not started. Step 4 so far clean: 0 frames of ours on channel 26, 16:44-18:44. Bug #66 found and fixed on the way (`radio.md`, "Sequence numbers (#66)").  Final image `a40326b` (with #61, #62, #66 and the review fixes) flashed 18:53, cloud session up, #66 closed. SDR watch 16:44-19:44: one watcher false alarm on channel 26 (stock wake-up train; `watch26.py` fixed in `11f8b22`), 0 frames of ours on channel 26 in 3 h. Still open: step 1's re-pair through the tado app and step 3 (a real device), then the overnight run. Log: `test-bench-p10.md`.
+**Progress (2026-12-10, [V], #63):** `fw-reviewer` verdicts "safe to flash" given for the images flashed so far. Step 1: any-device pairing and the device list write verified (list record DVL1 seq 1 at 16:54:43, 1 device); the re-pair itself awaits Achim. Step 2 verified: after a restart the list loads and the spare's zone push is answered before any relayed uplink. Step 3 (a real device) not started. Step 4 so far clean: 0 frames of ours on channel 26, 16:44-18:44. Bug #66 found and fixed on the way (`radio.md`, "Sequence numbers (#66)").  Final image `a40326b` (with #61, #62, #66 and the review fixes) flashed 18:53, cloud session up, #66 closed. SDR watch 16:44-19:44: one watcher false alarm on channel 26 (stock wake-up train; `watch26.py` fixed in `11f8b22`), 0 frames of ours on channel 26 in 3 h. Still open: step 1's re-pair through the tado app and step 3 (a real device), then the overnight run. Log: `test-bench-p10.md`.
 
 - `fw-reviewer` "safe to flash" for the default (tanoclo) and the tado image.
-- Bench, owner present, SDR on channels 16 and 26:
+- Bench, Achim present, SDR on channels 16 and 26:
   1. Re-pair the spare without naming it in the build; found report, `act`, device list written.
   2. Restart the bridge: a server command to the spare is delivered at once (no 12-minute gap).
-  3. Owner moves one real device from the stock network (factory reset, pair with our bridge on channel 16). Check it works in the tado app, and that the stock network shows no problem with its other devices.
+  3. Achim moves one real device from the stock network (factory reset, pair with our bridge on channel 16). Check it works in the tado app, and that the stock network shows no problem with its other devices.
   4. Check nothing of ours on channel 26 in the SDR.
-- Then the owner moves further devices one by one, in their own time, a few at a time, and watches `airtime last hour` in the minute log while doing so (no cap per pairing window, Achim's decision 2026-12-10).
-- Airtime, as devices move: our transmit gate allows 30 s per hour (`src/airtime.h:38`, under the band's 1 % duty cycle, 36 s/h). Each downlink costs a wake-up train (about 0.1 s short, up to about 1 s full). Watch the minute log's `airtime last hour` as the device count grows; if it nears the budget, frames are delayed or refused, and the owner decides what to do.
+- Then Achim moves further devices one by one, in their own time, a few at a time, and watches `airtime last hour` in the minute log while doing so (no cap per pairing window, Achim's decision 2026-12-10).
+- Airtime, as devices move: our transmit gate allows 30 s per hour (`src/airtime.h:38`, under the band's 1 % duty cycle, 36 s/h). Each downlink costs a wake-up train (about 0.1 s short, up to about 1 s full). Watch the minute log's `airtime last hour` as the device count grows; if it nears the budget, frames are delayed or refused, and Achim decides what to do.
 
 ### Stage 4: docs (`docs-keeper`)
 

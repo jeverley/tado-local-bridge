@@ -125,7 +125,7 @@ Only hardware can show how long a request takes beside the radio.
 | H7c.3 | The Schedule helper as an editor | An edit reaches the simulated accessory |
 | Later | Zone set-up and a backup over the same messages (`coordinator.md`). Creating a zone is the one command that must not simply be repeated, so the companion looks at the list first | Its own design |
 
-## For the owner to decide
+## For jeverley to decide
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |

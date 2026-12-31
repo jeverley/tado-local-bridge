@@ -23,21 +23,21 @@ The test branch `pan43-test` (`2e30e6c`, `670f3a0`) was never pushed and is dele
 Spare paired on PAN `0xABCD` (record seq 3); 25 overlay PUTs 60 s apart.
 
 - RTT totals [V]: trains with test PAN `0x4e43` ACKed 0 of 10; network-PAN trials 10 of 10; control (network PAN, attempt 2, about 2 s after a test miss, same short train) 7 of 10. The 3 control misses were each delivered on attempt 3 with a full train (248 wake frames).
-- SDR (`t1.cu8`, 18:34:08.5 to 18:51:42.3 UTC; the owner unplugged the dongle before the end; covers 9 test trials), checked with `tools/sdr/pan43check.py` [V]: air matches RTT on every covered attempt. Each test train is complete (21-22 frames), all PAN bytes `43 4e`, all to the spare's short address only; 197 such frames = 21 + 8 x 22; none to `ff ff` or another address; no beacons. No Enhanced ACK and no CRC-bad burst within 30 ms after any test-PAN Data frame. Network-PAN ACKs 353-390 us after the Data frame; wake step 4050.5 us median.
+- SDR (`t1.cu8`, 18:34:08.5 to 18:51:42.3 UTC; Achim unplugged the dongle before the end; covers 9 test trials), checked with `tools/sdr/pan43check.py` [V]: air matches RTT on every covered attempt. Each test train is complete (21-22 frames), all PAN bytes `43 4e`, all to the spare's short address only; 197 such frames = 21 + 8 x 22; none to `ff ff` or another address; no beacons. No Enhanced ACK and no CRC-bad burst within 30 ms after any test-PAN Data frame. Network-PAN ACKs 353-390 us after the Data frame; wake step 4050.5 us median.
 - Conclusion [V]: the spare filters wake-up frames on PAN.
 - Open [I]: control 7 of 10 against network 10 of 10 is either ordinary short-train loss (one normal short train also missed, seq 18, late ACK about 80 ms) or an after-effect of the ignored train; 10 trials cannot tell.
 - The spare's RSSI at the bridge changed from -43 to -34.5 dBm at 18:51:18 (path change; its level at the dongle stayed steady) [I]. Not the cause: misses occurred at both levels.
 
 ## Test 2: network formed with PAN `0x4e43` (T2, flashed 19:01 UTC)
 
-- Owner factory reset (PB10) at 19:02; log "no network record". Pairing window by server POST at 19:03:35; "network: created on channel 16 with PAN 4e43", record seq 1. Spare PAIRED at 19:04:03 (took the key, acked); POST found 2.03 in 6 ms; window closed by DELETE [V].
+- Factory reset by Achim (PB10) at 19:02; log "no network record". Pairing window by server POST at 19:03:35; "network: created on channel 16 with PAN 4e43", record seq 1. Spare PAIRED at 19:04:03 (took the key, acked); POST found 2.03 in 6 ms; window closed by DELETE [V].
 - Pairing-time `d/pair` delivered; spare uplinks were ACKed and reached the server [V]. So joining works: the spare takes the network from the Enhanced Beacon and does not check its PAN.
 - After the window, downlinks by wake trains with PAN `0x4e43`: about 1 of 12 datagrams delivered (attempt 3, right after an uplink), the rest "no ack" on all 3 attempts, mostly full trains. Airtime reached about 26 s of 30 s/h and then frames were refused ("tx failed, 0 wake frames"); the budget worked as designed [V].
 - Conclusion [I, strong]: the device keeps waking only on PAN `0xABCD` whatever PAN its network was formed with; this matches test 1.
 
 ## Restore (image M flashed 19:10)
 
-- M accepted the `0x4e43` record ("record seq 1, channel 16, PAN 4e43: key set") [V]. Owner factory reset again; new network seq 1, channel 16, PAN `0xABCD` at 19:15; spare PAIRED 19:18 (POST found 2.03 in 4 ms) [V].
+- M accepted the `0x4e43` record ("record seq 1, channel 16, PAN 4e43: key set") [V]. Factory reset by Achim again; new network seq 1, channel 16, PAN `0xABCD` at 19:15; spare PAIRED 19:18 (POST found 2.03 in 4 ms) [V].
 - 4 PUTs: 17 of 17 downlinks delivered on attempt 1 with a short train; ACKs prepared = sent; airtime 6.5 s/h. One "mic fail 1" right after the re-pair, not repeated [V].
 - Rollback caveat [D] (`fw-reviewer`): images older than `90ad9dc` refuse a record with a PAN other than `0xABCD` and stay silent. Moot now, the record is `0xABCD` again.
 
@@ -53,4 +53,4 @@ Keep fixed PAN `0xABCD` (plan step 2); the random PAN of step 3 is not built. Ke
 
 ## Effect on the C2 finding (P7.1 review)
 
-Our broadcast wake trains to `ff ff` still wake stock CSL devices on the shared PAN. A separate PAN would have spared them, but the devices do not accept another PAN, so that fix is not available [V]/[I]. The finding stays accepted as it was for the P7.1 runs, and any later channel-26 use needs the owner's approval first (`CLAUDE.md`).
+Our broadcast wake trains to `ff ff` still wake stock CSL devices on the shared PAN. A separate PAN would have spared them, but the devices do not accept another PAN, so that fix is not available [V]/[I]. The finding stays accepted as it was for the P7.1 runs, and any later channel-26 use needs Achim's approval first (`CLAUDE.md`).

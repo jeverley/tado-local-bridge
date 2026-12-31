@@ -2,7 +2,7 @@
 
 Every decision that still applies: ignoring it today would give wrong code, a wrong build or a broken rule. Those that are done, ended or replaced are in [`decisions-history.md`](decisions-history.md).
 
-A decision names who took it: jeverley, whose project this is, or Achim, who is Achim Vandierendonck (aavdiere) of the original project. Achim's decisions, up to 2026-12-20, hold here unless a later one replaces them. "The owner" is whoever has the bridge at home, or a zone's measuring device; only in `history/`, it is Achim. Issue and stage numbers (`#N`, `P0` to `P12`) are the original project's. An entry without a date is from 2026-11-11.
+A decision names who took it: jeverley, whose project this is, or Achim, who is Achim Vandierendonck (aavdiere) of the original project. Achim's decisions, up to 2026-12-20, hold here unless a later one replaces them. "The owner" is whoever has the bridge at home, or a zone's measuring device. Issue and stage numbers (`#N`, `P0` to `P12`) are the original project's. An entry without a date is from 2026-11-11.
 
 ## Project and working rules
 

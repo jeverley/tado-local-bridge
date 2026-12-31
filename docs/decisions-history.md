@@ -2,7 +2,7 @@
 
 Decisions that are done, ended or replaced, by date, newest first. Those that moved here after 2026-12-31 are on top. **No rules for today:** those are in [`decisions.md`](decisions.md).
 
-A decision names who took it: jeverley, whose project this is, or Achim, who is Achim Vandierendonck (aavdiere) of the original project. Achim's decisions, up to 2026-12-20, hold here unless a later one replaces them. "The owner" is whoever has the bridge at home, or a zone's measuring device; only in `history/`, it is Achim. Issue and stage numbers (`#N`, `P0` to `P12`) are the original project's. An entry without a date is from 2026-11-11.
+A decision names who took it: jeverley, whose project this is, or Achim, who is Achim Vandierendonck (aavdiere) of the original project. Achim's decisions, up to 2026-12-20, hold here unless a later one replaces them. "The owner" is whoever has the bridge at home, or a zone's measuring device. Issue and stage numbers (`#N`, `P0` to `P12`) are the original project's. An entry without a date is from 2026-11-11.
 
 - **Replaced 2026-12-31** ("A standalone project" in `decisions.md`): A project of its own (jeverley, 2026-12-27): the aim is a bridge framework and protocols that run on more than one board. The original project, aavdiere/tado-bridge-firmware, stays the one-for-one replacement of the IB01's software, and is offered only fixes that need nothing of ours. `main` is this project's own, and is no longer kept at the original's.
 - The daily job that followed the tanoclo pull requests is removed (jeverley, 2026-12-31): it wrote to issue #38 of the original project, which this repository does not have.
