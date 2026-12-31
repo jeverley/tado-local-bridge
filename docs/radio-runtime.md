@@ -882,7 +882,7 @@ Read from the ETSI texts on 2026-12-15 for the plan of this work ([`polite-acces
 
 ### The gates
 
-Achim Vandierendonck's checklist for polite access, from his plan of 2026-12-15, and where each point stands since the 12 h run on his IB01, channel 16, of 2026-12-17 ("PSA bench run S5-1 (#86)" above). The code cites them by number. G1, G2, G6 and G8 are not closed. He turned polite access on by default knowing that of G2, G6 and G8 (`decisions.md`, "PSA on by default", 2026-12-16), and it holds on every channel since "No channel is special in the code" (fork owner, 2026-12-28).
+Achim Vandierendonck's checklist for polite access, from the plan of 2026-12-15, and where each point stands since the 12 h run on the original project's IB01, channel 16, of 2026-12-17 ("PSA bench run S5-1 (#86)" above). The code cites them by number. G1, G2, G6 and G8 are not closed. Polite access was turned on by default with G2, G6 and G8 known to be open (owner, 2026-12-16, `decisions.md`, "PSA on by default"), and it holds on every channel since "No channel is special in the code" (fork owner, 2026-12-28).
 
 | Gate | What it asks | State |
 | :--- | :--- | :--- |
