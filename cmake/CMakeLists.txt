@@ -47,11 +47,11 @@ set(NTP_SERVER "pool.ntp.org" CACHE STRING "Time server with SERVER_MODE=none")
 
 # Server host name or address the firmware resolves and connects to
 # (docs/server-api.md "Transport") when the external flash holds no server
-# record (#93, src/server/server_cfg.h; tools/server/provision.sh writes one): a
+# record (#93, protocols/server/server_cfg.h; tools/server/provision.sh writes one): a
 # fallback for bench builds, as is SERVER_CA_PEM below. A valid record
 # replaces host, port and CA. The bench server is 10.42.0.1
 # (docs/boards/ib01/test-bench.md "Bench network"). The server certificate must carry
-# this name or address in its subjectAltName (src/server/tls.c). Fixed in tado
+# this name or address in its subjectAltName (protocols/server/tls.c). Fixed in tado
 # mode (below), which never reads the record.
 set(NET_SERVER_HOST "10.42.0.1" CACHE STRING "tanoclo server host name or IPv4 address")
 # tanoclo's TLS WebSocket port (tanoclo/ws-server/lib/config.js:47)
@@ -368,13 +368,13 @@ endif()
 if(HOMEKIT_DEF AND BRIDGE_RECORDS)
     message(FATAL_ERROR "BRIDGE_RECORDS=1 is not for HOMEKIT=1: an image has one local protocol")
 endif()
-# HomeKit connections at once (src/homekit/hk_config.h): 1, as stock, or 2
+# HomeKit connections at once (protocols/homekit/hk_config.h): 1, as stock, or 2
 # for a home hub and Home Assistant side by side. `make HK_SESSIONS=2`.
 set(HK_SESSIONS 1 CACHE STRING "HomeKit connections at once (1 or 2)")
 if(NOT HK_SESSIONS MATCHES "^[12]$")
     message(FATAL_ERROR "HK_SESSIONS '${HK_SESSIONS}' must be 1 or 2")
 endif()
-# Matter (docs/matter.md, matter/): the bridge as a Matter node, with no server
+# Matter (docs/matter.md, protocols/matter/): the bridge as a Matter node, with no server
 # and in place of HomeKit. Passed to every application source as MATTER=0 or 1.
 # From the top-level Makefile: `make SERVER_MODE=none MATTER=1`.
 set(MATTER 0 CACHE STRING "Matter, with SERVER_MODE=none (0 or 1)")
@@ -515,9 +515,9 @@ add_executable(${BINARY}
     ../radio/store.c
     ../src/store_port.c
     ../radio/identity.c
-    ../src/server/server_cfg.c
-    ../src/server/server_records.c
-    ../src/server/etag.c
+    ../protocols/server/server_cfg.c
+    ../protocols/server/server_records.c
+    ../protocols/server/etag.c
     ../radio/devlist.c
     ../radio/network.c
     ../radio/radio.c
@@ -597,23 +597,23 @@ if(SERVER_MODE_NONE_DEF)
         NTP_SERVER="${NTP_SERVER}")
 else()
     target_sources(${BINARY} PRIVATE
-        ../src/server/tls.c
-        ../src/server/ws.c
-        ../src/server/ws_ping.c
-        ../src/server/session.c
+        ../protocols/server/tls.c
+        ../protocols/server/ws.c
+        ../protocols/server/ws_ping.c
+        ../protocols/server/session.c
         ../bridge/core/uplink_hold.c
-        ../src/server/report.c
-        ../src/server/config_get.c
-        ../src/server/session_req.c
-        ../src/server/bridge_cmd.c
-        ../src/server/joiner_report.c
-        ../src/server/pair_request.c
+        ../protocols/server/report.c
+        ../protocols/server/config_get.c
+        ../protocols/server/session_req.c
+        ../protocols/server/bridge_cmd.c
+        ../protocols/server/joiner_report.c
+        ../protocols/server/pair_request.c
     )
 endif()
-# Tado mode only (#46, src/server/cloud_guard.h): what the bridge refuses from the
+# Tado mode only (#46, protocols/server/cloud_guard.h): what the bridge refuses from the
 # cloud. The tanoclo image does not compile it.
 if(SERVER_MODE_TADO_DEF)
-    target_sources(${BINARY} PRIVATE ../src/server/cloud_guard.c)
+    target_sources(${BINARY} PRIVATE ../protocols/server/cloud_guard.c)
 endif()
 
 # The bridge framework's model (bridge/, docs/bridge-framework.md) and this
@@ -677,8 +677,8 @@ endif()
 
 # HomeKit (HOMEKIT=1): the ADK's core and IP transport (not its BLE
 # transport), its HTTP, JSON and Base64 helpers, our platform layer
-# (src/homekit), the mbedTLS modules HomeKit needs on top of the session's
-# (src/homekit/homekit_mbedtls_config.h), and lwIP's IGMP and mDNS
+# (protocols/homekit), the mbedTLS modules HomeKit needs on top of the session's
+# (protocols/homekit/homekit_mbedtls_config.h), and lwIP's IGMP and mDNS
 # responder. The ADK's log is compiled out (HAP_LOG_LEVEL 0) to keep it in
 # flash; its preconditions and assertions stay, and panic.
 if(HOMEKIT_DEF)
@@ -702,17 +702,17 @@ if(HOMEKIT_DEF)
         ${ADK_DIR}/PAL/HAPBase+UTF8.c
     )
     set(HK_SRCS
-        ../src/homekit/hap_crypto_mbedtls3.c
-        ../src/homekit/hk_app.c
-        ../src/homekit/hk_db.c
-        ../src/homekit/hk_device_db.c
-        ../src/homekit/hk_mfi.c
+        ../protocols/homekit/hap_crypto_mbedtls3.c
+        ../protocols/homekit/hk_app.c
+        ../protocols/homekit/hk_db.c
+        ../protocols/homekit/hk_device_db.c
+        ../protocols/homekit/hk_mfi.c
         ../src/homekit/hk_mfi_i2c.c
-        ../src/homekit/hk_pal.c
+        ../protocols/homekit/hk_pal.c
         ../src/homekit/hk_port.c
-        ../src/homekit/hk_runloop.c
-        ../src/homekit/hk_sd.c
-        ../src/homekit/hk_tcp.c
+        ../protocols/homekit/hk_runloop.c
+        ../protocols/homekit/hk_sd.c
+        ../protocols/homekit/hk_tcp.c
     )
     set(HK_MBEDTLS_SRCS
         ${MBEDTLS_DIR}/library/sha512.c
@@ -730,10 +730,10 @@ if(HOMEKIT_DEF)
     )
     target_sources(${BINARY} PRIVATE ${ADK_SRCS} ${HK_SRCS} ${HK_MBEDTLS_SRCS} ${HK_LWIP_SRCS})
     # Third-party code: built without our -Wundef, as mbedTLS is.
-    set_source_files_properties(${ADK_SRCS} ../src/homekit/hap_crypto_mbedtls3.c ../src/homekit/hk_db.c
+    set_source_files_properties(${ADK_SRCS} ../protocols/homekit/hap_crypto_mbedtls3.c ../protocols/homekit/hk_db.c
         ${HK_MBEDTLS_SRCS} PROPERTIES COMPILE_OPTIONS "-Wno-undef;-Wno-unused-parameter")
     target_include_directories(${BINARY} PRIVATE
-        ../src/homekit
+        ../protocols/homekit
         ${ADK_DIR}
         ${ADK_DIR}/HAP
         ${ADK_DIR}/PAL
@@ -757,28 +757,28 @@ if(MATTER)
         ${MBEDTLS_DIR}/library/pkcs5.c
     )
     target_sources(${BINARY} PRIVATE
-        ../matter/mt_app.c
-        ../matter/mt_attest.c
-        ../matter/mt_case.c
-        ../matter/mt_cert.c
-        ../matter/mt_crypto.c
-        ../matter/mt_device.c
-        ../matter/mt_event.c
-        ../matter/mt_group.c
-        ../matter/mt_home.c
-        ../matter/mt_im.c
-        ../matter/mt_keep.c
-        ../matter/mt_page.c
-        ../matter/mt_mdns.c
-        ../matter/mt_msg.c
-        ../matter/mt_pase.c
-        ../matter/mt_zone.c
-        ../matter/mt_root.c
-        ../matter/mt_rules.c
-        ../matter/mt_sub.c
-        ../matter/mt_tlv.c
-        ../matter/mt_water.c
-        ../matter/mt_week.c
+        ../protocols/matter/mt_app.c
+        ../protocols/matter/mt_attest.c
+        ../protocols/matter/mt_case.c
+        ../protocols/matter/mt_cert.c
+        ../protocols/matter/mt_crypto.c
+        ../protocols/matter/mt_device.c
+        ../protocols/matter/mt_event.c
+        ../protocols/matter/mt_group.c
+        ../protocols/matter/mt_home.c
+        ../protocols/matter/mt_im.c
+        ../protocols/matter/mt_keep.c
+        ../protocols/matter/mt_page.c
+        ../protocols/matter/mt_mdns.c
+        ../protocols/matter/mt_msg.c
+        ../protocols/matter/mt_pase.c
+        ../protocols/matter/mt_zone.c
+        ../protocols/matter/mt_root.c
+        ../protocols/matter/mt_rules.c
+        ../protocols/matter/mt_sub.c
+        ../protocols/matter/mt_tlv.c
+        ../protocols/matter/mt_water.c
+        ../protocols/matter/mt_week.c
         ../src/matter/matter_board.c
         ../src/matter/matter_lwip.c
         ${MATTER_MBEDTLS_SRCS}
@@ -791,7 +791,7 @@ if(MATTER)
         ${LWIP_DIR}/src/core/ipv6/nd6.c
     )
     set_source_files_properties(${MATTER_MBEDTLS_SRCS} PROPERTIES COMPILE_OPTIONS -Wno-undef)
-    target_include_directories(${BINARY} PRIVATE ../matter/include)
+    target_include_directories(${BINARY} PRIVATE ../protocols/matter/include)
 endif()
 # Only the framework's own files see its other headers.
 get_target_property(FRAMEWORK_SRCS ${BINARY} SOURCES)
@@ -805,6 +805,7 @@ target_include_directories(${BINARY} PRIVATE
     ../src/board
     ../radio
     ../common
+    ../protocols
     ../bridge/include # all that the firmware sees of it
     ${FREERTOS_DIR}/include
     ${FREERTOS_DIR}/portable/GCC/ARM_CM4F

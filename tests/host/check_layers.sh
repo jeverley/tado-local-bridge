@@ -15,7 +15,7 @@ refuse() {
 }
 inside='(model|messaging|coordinator|storage)/|bridge_(internal|crc32)\.h'
 coordinator='coordinator/'
-for folder in src radio common; do
+for folder in src radio common protocols; do
     refuse "the firmware may use only bridge/include" "$root/$folder" "$inside|bridge/"
 done
 refuse "the status page may use only bridge/include" "$root/bridge/status" "$inside|config"
@@ -32,23 +32,23 @@ done
 # Matter's stack knows no board, no operating system and not the network's code
 # (docs/matter.md), so that another board can use it as it is. Of the framework it
 # uses bridge.h, and bridge_apps.h for its place on the config page.
-found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*include' "$root/matter" \
+found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*include' "$root/protocols/matter" \
     | grep -vE '"(matter(_port)?|bridge(_apps)?|mt(_[a-z]+)?|mbedtls/[a-z0-9_]+)\.h"|<(std(bool|def|int)|string)\.h>')
-[ -z "$found" ] || { echo "check_layers: matter/ may use only mbedTLS, matter_port.h, bridge.h and bridge_apps.h:"; echo "$found"; fail=1; }
+[ -z "$found" ] || { echo "check_layers: protocols/matter/ may use only mbedTLS, matter_port.h, bridge.h and bridge_apps.h:"; echo "$found"; fail=1; }
 # What an image has is chosen by which files are built (cmake/CMakeLists.txt),
 # so the framework and the server's connection never ask.
 found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*(el)?if.*(BRIDGE_MODEL|STATUS_PAGE([^_]|$))' \
-    "$root/bridge" "$root/src/server")
+    "$root/bridge" "$root/protocols/server")
 [ -z "$found" ] || { echo "check_layers: a part may not ask which others are built:"; echo "$found"; fail=1; }
 # Every message to a device passes the core's check that it is one of the home's.
-found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/src" "$root/radio" "$root/common" \
+found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/src" "$root/radio" "$root/common" "$root/protocols" \
     | grep -vE '/bridge/(core/relay\.c|include/board_interface\.h):|/radio/devices\.c:')
 [ -z "$found" ] || { echo "check_layers: only bridge/core may send to a device:"; echo "$found"; fail=1; }
-# The server's connection (src/server) reaches the bridge through the
+# The server's connection (protocols/server) reaches the bridge through the
 # framework's interfaces alone: not its radio, update task or board.
 board='(board_interface|radio(_[a-z]+)?|link|csl(_[a-z]+)?|cc110l|mac|lowpan|txgate|network|pair|pair_found|devlist|identity|board|fault_led|fwupd_task|watchdog|build_id)\.h|board/'
-found=$(grep -rnE --include='*.[ch]' "^[[:space:]]*#[[:space:]]*include[[:space:]]*\"($board)" "$root/src/server")
-[ -z "$found" ] || { echo "check_layers: src/server may use the bridge only through the framework:"
+found=$(grep -rnE --include='*.[ch]' "^[[:space:]]*#[[:space:]]*include[[:space:]]*\"($board)" "$root/protocols/server")
+[ -z "$found" ] || { echo "check_layers: protocols/server may use the bridge only through the framework:"
     echo "$found"; fail=1; }
 # The radio task's shared files know no chip (radio/radio_chip.h): no register, buffer or pin.
 # What may be sent is the same for every chip, so its rules know none either (radio/txrules.h).
@@ -68,7 +68,7 @@ found=$(cd "$root" && grep -HoE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[
     | sed 's/"$//; s/:.*"/ /' | while read -r file name; do
         case "$name" in radio_pins.h|store_layout.h) continue ;; esac
         [ -f "radio/$name" ] || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
-            || [ -z "$(find src boards -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
+            || [ -z "$(find src boards protocols -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
     done)
 [ -z "$found" ] || { echo "check_layers: radio/ and common/ may use a board only through radio_pins.h and store_layout.h:"
     echo "$found"; fail=1; }

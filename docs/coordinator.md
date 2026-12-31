@@ -124,7 +124,7 @@ In `bridge/coordinator/`, beside the model and portable like it, reached by a pr
 | `utc_clock` | The time |
 | `schedule`, `time_zone` | The weekly schedules and the time zone's rule (`schedules.md`) |
 | `coord_sntp` | A time server's packets; the bridge's own |
-| `coord_port` | The bridge's side of it all, which stands in for `src/server/session.c` behind `src/server/session.h`: it hands each message to `bridge/include/bridge_network.h`, which has it answered, and asks for the time |
+| `coord_port` | The bridge's side of it all, which stands in for `protocols/server/session.c` behind `protocols/server/session.h`: it hands each message to `bridge/include/bridge_network.h`, which has it answered, and asks for the time |
 
 The config page and the API configure zones ("Zones and devices").
 
@@ -504,7 +504,7 @@ flowchart LR
 - **There is no key and no signature.** Who may change the home may update the bridge. The SHA-256 finds a damaged file and not a wrong one.
 - **The unlock is asked for with every block** of 1024 bytes. A page that is locked in between sends no more, and what was sent is never installed.
 - **A block is answered once it is in the flash** (`config_page_waits()`). A block whose answer was lost is sent again and counts once.
-- **The new image is kept by itself,** with nothing to do on the page: after a minute with an identity, the network and the radio (`src/server/session.h`). One that has them for no minute in 10 starts again, and after 3 starts the old one is back.
+- **The new image is kept by itself,** with nothing to do on the page: after a minute with an identity, the network and the radio (`protocols/server/session.h`). One that has them for no minute in 10 starts again, and after 3 starts the old one is back.
 - **An older image is taken like any other,** so that you can go back to one. The exception is one with no server built from 2026-12-22 to 2026-12-30: it waits for a sign-in by the old tool, and the newer image returns. An image for a server is taken too, and is kept only if it reaches its server. One for tado's cloud then takes no update at all.
 - **Other programs cannot update the bridge.** Their key opens no request of the page's own (`integration-api.md`).
 - **A bridge with nothing paired takes updates too** (jeverley, 2026-12-30). Until then the IB01 refused one without a network record. The notes give no reason for that, and it would have kept a bridge whose record is damaged from its repair. One without an identity record is still refused, as no new image would ever be kept there.
@@ -533,7 +533,7 @@ Decided by jeverley on 2026-12-30. Built, and run in the emulator, not on a real
 
 ## Safety
 
-- **A new image counts as good** once it has had an identity, the network and the radio for a minute (`src/server/session.h`). The time is not asked for, so that an outage of the internet never undoes an update.
+- **A new image counts as good** once it has had an identity, the network and the radio for a minute (`protocols/server/session.h`). The time is not asked for, so that an outage of the internet never undoes an update.
 - **Never two coordinators on one network.** Going to no server means the other server is off for this bridge. A stock bridge on the same network key must be off.
 - **Fail towards the last state**, not towards off. Losing the clock, a controller or the record never writes "off" to a zone.
 - **An unreadable record** is as none: every device that holds a document hears "unchanged" and keeps it.

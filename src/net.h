@@ -11,7 +11,7 @@ void net_task_run(void);
 
 #if HOMEKIT
 /* Any task: wake the net task for HomeKit work queued from outside it
- * (src/homekit/hk_runloop.h). Does nothing before the net task runs. */
+ * (protocols/homekit/hk_runloop.h). Does nothing before the net task runs. */
 void net_wake(void);
 #endif
 

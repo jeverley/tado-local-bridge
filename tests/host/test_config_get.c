@@ -1,6 +1,6 @@
 /* Host tests for GET d/<IB>/config (#59):
- * src/server/config_get.c (request bytes, Block2 transfer, TLV text) and its
- * scheduling among the own uplinks in src/server/report.c (order in the burst,
+ * protocols/server/config_get.c (request bytes, Block2 transfer, TLV text) and its
+ * scheduling among the own uplinks in protocols/server/report.c (order in the burst,
  * ETag per answer code, the 3600 s timer, retries, cut-offs).
  *
  * The bytes come from tanoclo's own code (ws-server/lib/coap.js serialize()
@@ -14,7 +14,7 @@
  * 3) and path d/IB1234567890/config back.
  *
  * LOG ONLY: test_config_isolation.sh checks that this module and
- * src/server/report.c call nothing but the CoAP codec and the C library; here,
+ * protocols/server/report.c call nothing but the CoAP codec and the C library; here,
  * that a config with 0x016a = 26 only yields text. */
 #include "server/config_get.h"
 #include "server/report.h"
@@ -488,12 +488,12 @@ static void test_lines(void) {
     CHECK(!config_get_tlv_line(&g, &pos, l, sizeof l));
 }
 
-/* --- Scheduling (src/server/report.c) ---------------------------------------------------- */
+/* --- Scheduling (protocols/server/report.c) ---------------------------------------------------- */
 static uint16_t next_mid = 0x100;
 static uint32_t rnd0(void) {
     return 0; /* token 00 00 00 00, first timeout 2 s */
 }
-/* The stored ETag as src/server/etag.h gives it: not known until etag_known. */
+/* The stored ETag as protocols/server/etag.h gives it: not known until etag_known. */
 static bool    etag_known;
 static uint8_t etag_now[8];
 static uint8_t etag_now_len;

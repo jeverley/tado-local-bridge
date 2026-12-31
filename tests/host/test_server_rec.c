@@ -1,11 +1,11 @@
-/* Host tests for the server record (#93, src/server/server_records.c store_srv_*): host
+/* Host tests for the server record (#93, protocols/server/server_records.c store_srv_*): host
  * and CA checks, payload layout, "no record" against "damaged record",
  * loading next to stock data, slot order, bit flips, a newest record that
  * is refused, records of another version, read failures, and a power cut
  * at every step of a write (as the provisioning tool, tools/server/,
  * performs it). The host names and the CA here are made up (a structurally
  * plausible DER blob, not a real certificate: the store checks only its
- * outer shape; src/server/tls.c parses it on the bridge).
+ * outer shape; protocols/server/tls.c parses it on the bridge).
  *
  * The flash model lets programs and erases reach the server record sectors
  * only, the tool's rule; the firmware's own driver refuses them altogether

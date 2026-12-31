@@ -56,7 +56,7 @@ static char          res_why[96];
 static volatile bool abort_req, restart_req;
 static volatile bool blk_cancelled; /* its sender left after it was submitted */
 
-/* What session_ready() stands for (src/server/session.h). */
+/* What session_ready() stands for (protocols/server/session.h). */
 #if SERVER_MODE_NONE
 #define HEALTHY "the network up"
 #else
@@ -214,7 +214,7 @@ static void restart(void) {
     scb_reset_system(); /* SYSRESETREQ, rm0383.txt:4551-4559; does not return */
 }
 
-/* The slot headers for the fw/state report (#59, src/server/report.h), read
+/* The slot headers for the fw/state report (#59, protocols/server/report.h), read
  * again when they may have changed; one line when they were. */
 static void log_slots(void) {
     if (!fwupd_slots_refresh()) {

@@ -1,4 +1,4 @@
-/* Host tests for the zone and device accessories (src/homekit/hk_device_db.h)
+/* Host tests for the zone and device accessories (protocols/homekit/hk_device_db.h)
  * over the model: the ADK's own validation of every zone and device
  * accessory and the hot water's; the attribute counts the storage is sized
  * from; HomeKit reads coming from the model; writes going to it; events
@@ -51,7 +51,7 @@ bool command_send(uint8_t zone, enum bridge_command what, int32_t value) {
     return !cmd.refuse;
 }
 
-/* The device list's EUI-64 as the serial number, as src/homekit/hk_app.c
+/* The device list's EUI-64 as the serial number, as protocols/homekit/hk_app.c
  * gives it; slot 63 has none. */
 bool hk_device_db_port_serial(uint8_t dev, char *buf, size_t n) {
     if (dev == 63u || n < 17u) {
@@ -62,7 +62,7 @@ bool hk_device_db_port_serial(uint8_t dev, char *buf, size_t n) {
 }
 
 /* A zone's serial number, the bridge's with the zone, as
- * src/homekit/hk_app.c gives it; zone 99 has none. */
+ * protocols/homekit/hk_app.c gives it; zone 99 has none. */
 bool hk_device_db_port_zone_serial(uint8_t zone, char *buf, size_t n) {
     if (zone == 99u) {
         return false;
@@ -88,7 +88,7 @@ void HAPAccessoryServerRaiseEvent(HAPAccessoryServerRef   *server,
     raised.acc              = accessory;
 }
 
-/* The bridge's own services (src/homekit/hk_db.c) name the ADK's pairing
+/* The bridge's own services (protocols/homekit/hk_db.c) name the ADK's pairing
  * and protocol handlers; these tests never call them. */
 #define UNUSED_TLV_READ(fn)                                \
     HAPError fn(HAPAccessoryServerRef                  *s, \
@@ -192,7 +192,7 @@ static void test_accessories(void) {
     count(hk_hot_water_services, &a, &n);
     CHECK_EQ(a, HK_HOT_WATER_ATTRIBUTES);
     CHECK_EQ(n, HK_HOT_WATER_NOTIFYING);
-    /* The bridge's own services notify nothing, so src/homekit/hk_app.c's
+    /* The bridge's own services notify nothing, so protocols/homekit/hk_app.c's
      * subscription bits need cover only the zones, the devices and the hot
      * water. */
     const HAPService *const bridge[] = {

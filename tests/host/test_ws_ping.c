@@ -1,4 +1,4 @@
-/* Host tests for src/server/ws_ping.c: the WebSocket keepalive as stock (#59):
+/* Host tests for protocols/server/ws_ping.c: the WebSocket keepalive as stock (#59):
  * a PING 1 s after the 101, then every 30 s on a fixed
  * phase whatever the traffic (P8.2 capture A, sections 5 and 8), and the
  * connection ended when nothing comes within 10 s of a ping. */

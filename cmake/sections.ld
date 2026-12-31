@@ -101,5 +101,5 @@ ASSERT(_ebss <= _heap_limit, "static RAM reaches into the main stack's reserve (
 
 /* newlib's malloc() takes what lies between the two (src/syscalls.c).
  * HomeKit's encryption is its one user, a context of about 240 bytes at a
- * time (src/homekit/hap_crypto_mbedtls3.c), and it does not check for NULL. */
+ * time (protocols/homekit/hap_crypto_mbedtls3.c), and it does not check for NULL. */
 ASSERT(_ebss + 512 <= _heap_limit, "no room for malloc(), which HomeKit's encryption uses")

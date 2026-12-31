@@ -1,4 +1,4 @@
-/* Host tests for src/server/report.c: the bridge's own reports PUT neighbors,
+/* Host tests for protocols/server/report.c: the bridge's own reports PUT neighbors,
  * act and err (#59), as the stock bridge sends them
  * (P8.2 capture A sections 2, 3, 8; capture B, B1). The request bytes come
  * from tanoclo's own codec (ws-server/lib/coap.js buildRequest with

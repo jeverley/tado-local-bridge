@@ -1,4 +1,4 @@
-/* HomeKit's TCP streams (src/homekit/hk_tcp.c) over the real lwIP, against
+/* HomeKit's TCP streams (protocols/homekit/hk_tcp.c) over the real lwIP, against
  * clients in the same stack, with one stream as in the default HomeKit image
  * and a small stand-in for the ADK. */
 #include "homekit/hk_tcp.h"
@@ -318,7 +318,7 @@ static void syn_only(uint8_t x) {
 }
 
 /* Half-open connections take every control block; the server's connection
- * (src/server/tls.c, tcp_new) still gets one. */
+ * (protocols/server/tls.c, tcp_new) still gets one. */
 static void test_half_open(void) {
     turn(150000);
     CHECK(tcp_active_pcbs == NULL && tcp_tw_pcbs == NULL);

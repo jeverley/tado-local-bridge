@@ -1,4 +1,4 @@
-/* The MFi coprocessor's bus (src/homekit/hk_mfi.h "Port"): I2C1 on PB6
+/* The MFi coprocessor's bus (protocols/homekit/hk_mfi.h "Port"): I2C1 on PB6
  * (SCL) and PB7 (SDA), master, 100 kHz, polled. HOMEKIT=1 images only;
  * src/board.c keeps every other image off these pins.
  *

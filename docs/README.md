@@ -19,7 +19,7 @@ Each subject has one home. Every other note links to it and does not repeat its 
 | What nobody knows yet | [`open-questions.md`](open-questions.md) |
 | Decisions | [`decisions.md`](decisions.md). A replaced one moves to [`decisions-history.md`](decisions-history.md) and says by what |
 
-**History, and no rules for today:** all of `docs/history/`, and `decisions-history.md`. They name files as they were then: the code now in `radio/` and `common/` was in `src/` until 2026-12-31.
+**History, and no rules for today:** all of `docs/history/`, and `decisions-history.md`. They name files as they were then: the code now in `radio/`, `common/`, `protocols/server/` and `protocols/homekit/` was in `src/` until 2026-12-31, and `protocols/matter/` was `matter/`.
 
 ## Source repos
 
@@ -72,7 +72,7 @@ Names are unique, so a note may name another without its folder.
 | [`integration-api.md`](integration-api.md) | The API for other programs, such as a Home Assistant integration, on a bridge with no server. The key, reading the home, changing the set-up and schedules, and setting temperatures with a duration are built. The requests, what protects them, why it is not tado's own API, home and away as a later step, memory measured, the steps and what was decided. The config page uses it too. |
 | [`debug-log.md`](debug-log.md) | The ESP32-S3 as a listener to a home's own tado network, which logs its messages to confirm what devices and tado's server send (built, run in an emulator only). And a design, not built: a log of this bridge's messages with private details hidden, to attach to an issue. |
 | [`local-apps.md`](local-apps.md) | What a local protocol such as Matter gets from the framework: records that stay over a restart, its apps on the config page, and one rule for a quiet device. |
-| [`bridge-interfaces.md`](bridge-interfaces.md) | What the bridge framework offers and needs. The target's diagram, which is kept up to date, what of it is built, and its steps. Below it, what is built in detail: the framework's core in every image, one interface to the board, and a server's connection (`src/server/`) on the framework. |
+| [`bridge-interfaces.md`](bridge-interfaces.md) | What the bridge framework offers and needs. The target's diagram, which is kept up to date, what of it is built, and its steps. Below it, what is built in detail: the framework's core in every image, one interface to the board, and a server's connection (`protocols/server/`) on the framework. |
 | [`radio.md`](radio.md) | 868 MHz PHY, CC110L registers, frames, coordinator behaviour, repo conflicts, reuse. |
 
 ### The IB01

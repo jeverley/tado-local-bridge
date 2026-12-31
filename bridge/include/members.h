@@ -17,7 +17,7 @@
  *
  * With a server, struct members keeps when each device was last heard, by its
  * slot in the list, for the neighbours the bridge reports
- * (src/server/report.h): the devices heard since the boot and in the last
+ * (protocols/server/report.h): the devices heard since the boot and in the last
  * hour. */
 
 #include <stdbool.h>

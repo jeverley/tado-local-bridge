@@ -120,29 +120,29 @@ static void status_get(struct bridge_listener_status *out) {
     const struct listen_counts *n = listen_counts();
     const enum listen_key_state k = listen_key_state();
     *out                          = (struct bridge_listener_status){
-        .key          = k == LISTEN_KEY_IN_USE  ? BRIDGE_LISTENER_KEY_IN_USE
-                        : k == LISTEN_KEY_FOUND ? BRIDGE_LISTENER_KEY_FOUND
-                        : n->wrapped != 0       ? BRIDGE_LISTENER_KEY_WRAPPED
-                                                : BRIDGE_LISTENER_KEY_NONE,
-        .is_receiving = listen_radio_is_receiving(),
-        .messages     = n->messages,
-        .repeats      = n->repeats,
-        .damaged      = n->damaged,
-        .foreign      = n->no_key + n->wrong_key,
-        .incomplete   = n->incomplete,
-        .lost         = listen_radio_lost_get(),
-        .has_heard    = heard_us != 0,
-        .heard_s      = (uint32_t)((esp_timer_get_time() - heard_us) / 1000000),
+                                 .key          = k == LISTEN_KEY_IN_USE ? BRIDGE_LISTENER_KEY_IN_USE
+                                                 : k == LISTEN_KEY_FOUND ? BRIDGE_LISTENER_KEY_FOUND
+                                                 : n->wrapped != 0 ? BRIDGE_LISTENER_KEY_WRAPPED
+                                                                   : BRIDGE_LISTENER_KEY_NONE,
+                                 .is_receiving = listen_radio_is_receiving(),
+                                 .messages     = n->messages,
+                                 .repeats      = n->repeats,
+                                 .damaged      = n->damaged,
+                                 .foreign      = n->no_key + n->wrong_key,
+                                 .incomplete   = n->incomplete,
+                                 .lost         = listen_radio_lost_get(),
+                                 .has_heard    = heard_us != 0,
+                                 .heard_s      = (uint32_t)((esp_timer_get_time() - heard_us) / 1000000),
     };
 }
 
 static void log_range_get(bool all, uint64_t *from, uint64_t *to) {
     /* Of a full log not the very oldest, which would go before it is sent. */
     const uint64_t safe = ring.end - (ring.cap - ring.cap / 32u);
-    *from = !all                                                ? log_ring_last(&ring, LINES)
-            : ring.end - ring.begin > ring.cap - ring.cap / 32u ? log_ring_line(&ring, safe)
-                                                                : ring.begin;
-    *to   = ring.end;
+    *from               = !all ? log_ring_last(&ring, LINES)
+                          : ring.end - ring.begin > ring.cap - ring.cap / 32u ? log_ring_line(&ring, safe)
+                                                                              : ring.begin;
+    *to                 = ring.end;
 }
 
 static size_t log_read(uint64_t *at, char *out, size_t cap) {

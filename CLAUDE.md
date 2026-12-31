@@ -1,6 +1,6 @@
 # tado-local-bridge
 
-A bridge framework for tado's devices (`bridge/`), with protocols (a server, `matter/`, HomeKit), for more than one board. The first board is the tado Internet Bridge (IB01): STM32F411 + CC110L radio + ENC28J60 Ethernet + MX25R1635F flash, with its code in `src/`. The second is an ESP32-S3 (`boards/esp32s3/`). Both share the radio code in `radio/` and small helpers in `common/`, which holds only what more than one part uses. It is a project of its own, which began as a fork of aavdiere/tado-bridge-firmware. That fork, jeverley/tado-bridge-firmware, stays for its open pull requests to the original project, and nothing new is developed there. The owner has no bench, so nothing since v0.1.0 has run on hardware (`docs/decisions.md`).
+A bridge framework for tado's devices (`bridge/`), with protocols (`protocols/`: Matter, HomeKit, a server), for more than one board. The first board is the tado Internet Bridge (IB01): STM32F411 + CC110L radio + ENC28J60 Ethernet + MX25R1635F flash, with its code in `src/`. The second is an ESP32-S3 (`boards/esp32s3/`). Both share the radio code in `radio/` and small helpers in `common/`, which holds only what more than one part uses. It is a project of its own, which began as a fork of aavdiere/tado-bridge-firmware. That fork, jeverley/tado-bridge-firmware, stays for its open pull requests to the original project, and nothing new is developed there. The owner has no bench, so nothing since v0.1.0 has run on hardware (`docs/decisions.md`).
 
 "The owner" in these rules, and where the notes repeat them, is who runs this project and works with Claude, today jeverley. A name with a date says who took a decision.
 
@@ -47,13 +47,13 @@ Three levels (jeverley, 2026-12-31). CI does the full round, so a branch may be 
 | When | What it takes |
 | :--- | :--- |
 | **Push to a branch** | The tests of the changed files, such as `make -C tests/host run-test_store`, and `tools/check-no-firmware.sh --new`. For notes alone, only the second |
-| **Merge to `main`** | CI's `full` check has passed on the pull request. If `matter/` or what it shows has changed, also the runs below |
+| **Merge to `main`** | CI's `full` check has passed on the pull request. If `protocols/matter/` or what it shows has changed, also the runs below |
 | **Before flashing** | `tools/check-all.sh` with ESP-IDF loaded, which adds the emulator test, the three ESP32-S3 builds (CI has them, or `boards/esp32s3/README.md`), and the `fw-reviewer` verdict |
 
 - **Add a test for each change of behaviour.**
 - **Bootloader, storage format, or code that sends or acknowledges on the radio:** before the merge, also break the new code on purpose, and get one `fw-reviewer` review when the feature is finished. After a fix, it reviews only the difference. Other code needs neither until it is flashed.
 - **Matter, before the merge:** once, when the code is finished.
-  - Code that takes in messages (`matter/`): a few minutes of the fuzzer (`tests/host/matter/fuzz.sh`). It sees a read past the end of a message that the normal tests can miss, as their compiler may leave that read out.
+  - Code that takes in messages (`protocols/matter/`): a few minutes of the fuzzer (`tests/host/matter/fuzz.sh`). It sees a read past the end of a message that the normal tests can miss, as their compiler may leave that read out.
   - What an app sees: the runs with real apps that the change can affect (`tests/host/matter/`, about 7 minutes for all). Not beside other heavy work, as they count seconds.
 - **`tools/check-all.sh`** is the full round on this computer, for when CI is not enough or not there. What CI runs and when: `docs/build.md`, "CI".
 

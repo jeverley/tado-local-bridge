@@ -2,7 +2,7 @@
 #define STORE_LAYOUT_H
 
 /* Where the records are in the IB01's external flash (src/flash_layout.h), for
- * radio/store.c and src/server/server_records.c. Each board that has the records
+ * radio/store.c and protocols/server/server_records.c. Each board that has the records
  * has a header of this name. Every record has two sectors, one after the other. */
 #include "flash_layout.h"
 

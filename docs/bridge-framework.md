@@ -117,7 +117,7 @@ These are the project's own rules [I]:
 - "The bridge framework" is this code. "The bridge" is the box.
 - The verbs mean one thing each. `get` reads and `set` writes a value. `take` reads what changed and clears it. `receive` hands over a message, `send` sends one. `read` takes in a message or a record. `poll` is called again and again. `load` and `save` are for what is kept over a restart.
 - `coap.h` keeps the names it had, as the rest of the firmware uses it too, and the counters (`exchange_counts()`, `schedule_counts()`) have no verb.
-- A zone is a zone everywhere in the code and in the names that the bridge makes up, "Zone 3" (2026-12-29, [`pairing-journey.md`](pairing-journey.md), "What the page says") **[V host]**. So is the product name that a Matter app reads for a zone's endpoint (jeverley, 2026-12-29; `matter/mt_home.c:333`) **[V host]**. "Room" stays in a name stored before.
+- A zone is a zone everywhere in the code and in the names that the bridge makes up, "Zone 3" (2026-12-29, [`pairing-journey.md`](pairing-journey.md), "What the page says") **[V host]**. So is the product name that a Matter app reads for a zone's endpoint (jeverley, 2026-12-29; `protocols/matter/mt_home.c:333`) **[V host]**. "Room" stays in a name stored before.
 
 ### Where the files came from
 
@@ -133,7 +133,7 @@ The left column is the code before step 1.
 | `src/local/model/kvs_flash.c`, `src/local/coordinator/schedule_flash.c` | One file in the firmware, behind the five storage functions |
 | `src/local/coordinator/coord_update*` | Stayed in the firmware, in `src/update_direct/`, until the config page replaced it on 2026-12-30 (`coordinator.md`, "Updating the bridge") |
 | `src/status/status_page.*` | `bridge/status/` |
-| `src/web/web_tcp.c`, `src/homekit/` | Stay in the firmware |
+| `src/web/web_tcp.c`, `protocols/homekit/` | Stay in the firmware |
 | `src/coap.[ch]` | `bridge/core/`, its header in `bridge/include/`; the rest of the firmware includes it from there |
 
 **Updates stay out [I].** `coord_update.c` (removed 2026-12-30) built without the board, but it was written around this firmware's image header and slots (`src/fwimg.h`, `src/fwupd.h`). An ESP32 has its own image format, slots and rollback. Leaving updates out takes nine functions off the port, and every need for mbedTLS out of the framework.
@@ -278,13 +278,13 @@ bool bridge_server_receive(const uint8_t ipv6[16], uint16_t udp_port, const uint
 ```
 
 - **The bytes stay as they are.** The framework understands only part of the messages, so ones built from the model would lose the rest. The UDP port goes along, as a request goes to the port the server names. A server of the owner's own can use `bridge.h`, as HomeKit does.
-- **What stays outside.** On this bridge `src/server/session.c`, `src/server/tls.c` and `src/server/ws.c` sign in, encrypt, and answer what the server asks of the bridge itself. The session also says which new device must wait until it is reported, and in tado mode refuses firmware.
-- **The connection has a folder of its own**, `src/server/`, since 2026-12-23: signing in, TLS, WebSocket, the bridge's own requests and reports, and what the server asks of the bridge. It uses the framework alone, `bridge_server.h` and `bridge_manage.h`, which `tests/host/check_layers.sh` checks and [`bridge-interfaces.md`](bridge-interfaces.md) describes, so the folder can become `protocols/server/` below.
+- **What stays outside.** On this bridge `protocols/server/session.c`, `protocols/server/tls.c` and `protocols/server/ws.c` sign in, encrypt, and answer what the server asks of the bridge itself. The session also says which new device must wait until it is reported, and in tado mode refuses firmware.
+- **The connection has a folder of its own**, `protocols/server/`, since 2026-12-23: signing in, TLS, WebSocket, the bridge's own requests and reports, and what the server asks of the bridge. It uses the framework alone, `bridge_server.h` and `bridge_manage.h`, which `tests/host/check_layers.sh` checks and [`bridge-interfaces.md`](bridge-interfaces.md) describes, so the folder can become `protocols/server/` below.
 - **The default image** has the core and nothing else of the framework, since 2026-12-23. `main` has the relay from before, as a known version to go back to.
 - **What is checked.** `test_bridge` passes 4,000 messages each way, of any bytes and every length up to the longest. `test_link` compares the datagrams on air with those of the server's whole frame, and `test_ws_send` the bytes to the server. `test_session` runs the session itself against a scripted server.
 - **Only without the coordinator, so far.** An image has a server or the coordinator. Choosing while running needs both in one image, so it suits an ESP32 better than the 448 KB here.
 
-**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/` and `common/` are there, and need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. Until the others are, HomeKit, the server's connection and the IB01's own code are in `src/`, and Matter in `matter/`. The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
+**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). The first three are there. `radio/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is still in `src/`, with the parts of Matter and HomeKit that know its chip and its network code (`src/matter/`, `src/homekit/`). What `protocols/homekit/` and `protocols/server/` still take from `src/`, such as `net.h`, `local_protocol.h` and the mbedTLS settings, is untangled after the moves. The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
 
 ## Licences
 

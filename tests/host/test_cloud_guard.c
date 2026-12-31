@@ -1,4 +1,4 @@
-/* Host tests for src/server/cloud_guard.c: what the bridge refuses from tado's
+/* Host tests for protocols/server/cloud_guard.c: what the bridge refuses from tado's
  * cloud in tado mode (#46): firmware paths as tanoclo's proxy filters them
  * (ws-server/lib/proxy-manager.js:274-306) and the certificate expiry
  * test. The devices of our network: test_members.c. Paths are made up;

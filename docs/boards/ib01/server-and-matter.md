@@ -25,7 +25,7 @@ The build refuses a server with Matter. The trial had an option of its own to al
 
 | Change | In which images | Saved |
 | :--- | :--- | ---: |
-| A subscription keeps its paths in 16 bits (`matter/mt_im.c`) | Both with Matter | 296 |
+| A subscription keeps its paths in 16 bits (`protocols/matter/mt_im.c`) | Both with Matter | 296 |
 | Matter's messages are sent from where they are, not copied into lwIP's heap first (`src/matter/matter_lwip.c`) | Both with Matter | No fixed memory, about 1.3 KB of lwIP's heap at its fullest **[I]** |
 | lwIP remembers 4 destinations, not 12 (`src/lwipopts.h`) | Server and Matter | 320 |
 | 4 receive buffers, not 6 (`src/lwipopts.h`) | Server and Matter | 3,104 |
