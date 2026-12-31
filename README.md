@@ -126,11 +126,11 @@ Security reports: [`SECURITY.md`](SECURITY.md).
 
 ## Origins
 
-This project grew out of [aavdiere/tado-bridge-firmware](https://github.com/aavdiere/tado-bridge-firmware) by **Achim Vandierendonck**. The IB01's drivers and bootloader, the radio code, pairing, storage and the server connection began as his work, and much of that code is still his. That project replaces the IB01's software one for one, and its release v0.1.0 was tested on a real bridge.
+This project grew out of [aavdiere/tado-bridge-firmware](https://github.com/aavdiere/tado-bridge-firmware) by **Achim Vandierendonck**. The IB01's drivers and bootloader, the radio code, pairing, storage and the server connection began there, and much of that code is still the original. That project replaces the IB01's software one for one, and its release v0.1.0 was tested on a real bridge.
 
-The framework, running a home with no server, Matter, HomeKit and the ESP32-S3 were added here, at first in [jeverley/tado-bridge-firmware](https://github.com/jeverley/tado-bridge-firmware), a fork of his. Pull request numbers in commits up to 31 December 2026 are that repository's.
+The framework, running a home with no server, Matter, HomeKit and the ESP32-S3 were added here, at first in [jeverley/tado-bridge-firmware](https://github.com/jeverley/tado-bridge-firmware), a fork of it. Pull request numbers in commits up to 31 December 2026 are that repository's.
 
-You can support his work on Tipeee:
+You can support Achim's work on Tipeee:
 
 [![Support on Tipeee](https://img.shields.io/badge/Support%20on-Tipeee-f2545b?style=for-the-badge)](https://en.tipeee.com/achimvandierendonck/)
 
