@@ -10,8 +10,9 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 api=12190
 page=12191
+key=$(head -c 32 /dev/urandom | base64)
 
-ESPHOME_DATA_DIR=$out esphome compile "$here/trial.yaml" > "$out/build.log" 2>&1 \
+ESPHOME_DATA_DIR=$out esphome -s api_key "$key" compile "$here/trial.yaml" > "$out/build.log" 2>&1 \
     || { echo "run.sh: it does not build, see $out/build.log"; exit 1; }
 flash=$out/trial.flash.bin
 head -c $((8 * 1024 * 1024)) /dev/zero | tr '\0' '\377' > "$flash"
@@ -34,7 +35,7 @@ for run in first second; do
         kill -0 "$pid" 2> /dev/null || break
         sleep 0.5
     done
-    timeout 200 python3 "$here/client.py" "$run" "$api" "$page" \
+    timeout 200 python3 "$here/client.py" "$run" "$api" "$page" "$key" \
         || { echo "run.sh: the $run start failed, see $out/$run.log"; exit 1; }
     stop
 done

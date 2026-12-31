@@ -6,7 +6,7 @@ Marks as in the other notes: **[D]** read in a source, **[V host]** run on a com
 
 ## In short
 
-- **It works as far as the trial goes:** it builds on ESP-IDF 6.1.1, a zone is a thermostat in Home Assistant's own ESPHome client, and our storage and config page run beside ESPHome's parts.
+- **It works as far as the trial goes:** it builds on ESP-IDF 6.1.1, a real Home Assistant finds the bridge by itself and has a zone as a thermostat, over an encrypted connection, and our storage and config page run beside ESPHome's parts.
 - **What it would give:** tado in an owner's own ESPHome YAML, with ESPHome looking after Wi-Fi, updates, the log and the connection to Home Assistant.
 - **What it would not:** the IB01, as ESPHome does not run on it, and apps other than through Home Assistant.
 - **Matter stays the main way (recommended, not decided).** Certification is no strong reason against it: Home Assistant needs its option for test certificates only while pairing ([`matter.md`](matter.md), "Home Assistant's option for test certificates").
@@ -34,15 +34,19 @@ flowchart LR
 
 ## What was run
 
-`esphome/test/run.sh` starts the image twice on one flash, with `aioesphomeapi`, the client that Home Assistant uses **[V host]**:
+Two scripts in `esphome/test/` build the image and start it twice on one flash **[V host]**. `run.sh` has `aioesphomeapi`, the client that Home Assistant uses. `home_assistant.sh` has a new Home Assistant 2026.12.4, on a network link of their own:
 
 | Question | Result |
 | :--- | :--- |
 | Does it build on ESP-IDF 6.1.1? | Yes, and on 5.5.7, which our own firmware uses. `bridge/` is unchanged. Only our SHA-256 call needed another way, as mbedTLS 4 has no public `mbedtls_sha256()` (`boards/esp32s3/main/model.c`) |
 | Is a zone a thermostat? | Yes: the valve's temperature, and off, heat and auto. Auto is the zone's schedule. A new target, off and auto each reach the valve |
+| Does Home Assistant find it by itself? | Yes, from what the bridge announces (mDNS). It then asks for the key |
+| Is the connection encrypted? | Yes. A wrong key is refused, and the right one is taken after it. Each run makes a key up |
+| Does Home Assistant's own thermostat work? | Yes: its card shows the temperature and target, and a new target, off and auto are taken |
+| And when the bridge loses power? | The thermostat becomes unavailable, and is back with its schedule once the bridge is |
 | Does our storage work beside ESPHome's? | Yes: the zone, a schedule and a value are there after a restart. The component asks for its partition, and ESPHome makes the table. ESPHome's own settings were not tried beside it |
 | Does the config page? | It is served on its own port, and its status is read. It was not unlocked |
-| How much does it take? | 433 KB of a place of 3,648 KB for the image, and 67 KB of fixed memory of 334 KB. That is without Wi-Fi, encryption, mDNS or a radio |
+| How much does it take? | 493 KB of a place of 3,648 KB for the image, and 69 KB of fixed memory of 334 KB, with encryption and mDNS (60 KB and 2 KB of it). That is without Wi-Fi or a radio |
 
 The longest write to the flash held up the loop for 8 ms. An emulated flash is no measure for a real one.
 
@@ -50,8 +54,6 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 
 ## What was not tried
 
-- **Encryption and mDNS.** ESPHome takes both from Espressif's component registry, whose file server the trial's computer could not reach. So the connection was plain and Home Assistant would not find the board by itself.
-- **Home Assistant itself.** Its client library was used, not its thermostat card.
 - **Wi-Fi, updates over the network, and any real board.**
 
 ## What is missing
@@ -72,6 +74,7 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 - **Its radio components do not fit.** `cc1101` and `sx126x` read a frame in ESPHome's main loop (`esphome/components/cc1101/cc1101.cpp`, `CC1101Component::loop()`) **[D]**, and a device wants its answer within about 1 ms ([`esp32-radio.md`](boards/esp32s3/esp32-radio.md)). So our driver has to stay, and pins and SPI would be set in our own YAML section **[I]**.
 - **It moves to a new ESP-IDF on its own schedule.** It recommends 6.1.1, and our own firmware is on 5.5.7 (`esphome/components/esp32/__init__.py`) **[D]**.
 - **Licence:** its C++ is GPLv3 and its Python MIT (its `LICENSE`) **[D]**. Our files stay MIT, and none of its code is in this repository. An image that we hand out would have to follow the GPL **[I]**.
+- **Encryption and mDNS are downloads** from Espressif's component registry, so a build needs `components.espressif.com` and `components-file.espressif.com`.
 - **For the emulator** the trial's YAML works around two things: ESPHome's emulated Ethernet does not compile for an ESP32-S3, and the log over USB hangs there.
 - **The build flags of `trial.yaml` are for the emulator.** Do not copy them for a real board.
 
@@ -79,12 +82,14 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 
 Needs the latest stable `esphome`, at least 2026.12.3, Espressif's `qemu-system-xtensa` 9.2.2 and `libslirp0`. It takes about two minutes once the tools are there. CI does not run it.
 
+`home_assistant.sh` also needs root for its network link, and Python 3.14 with `homeassistant` and what its `esphome` integration and that one's dependencies ask for (`requirements` in each `manifest.json`).
+
 ```sh
 esphome/test/run.sh
+HA_PYTHON=<that python> esphome/test/home_assistant.sh
 ```
 
 ## Next, if it goes on
 
-1. The two things that the trial left out, encryption and mDNS, then Home Assistant itself.
-2. The radio with a CC1101, first to listen only. That is work on real hardware, and follows [`hardware-plan.md`](hardware-plan.md).
-3. Then decide whether the ESP32-S3 keeps a firmware of its own. Two for good would be double work.
+1. The radio with a CC1101, first to listen only. That is work on real hardware, and follows [`hardware-plan.md`](hardware-plan.md).
+2. Then decide whether the ESP32-S3 keeps a firmware of its own. Two for good would be double work.

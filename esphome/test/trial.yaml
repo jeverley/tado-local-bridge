@@ -32,10 +32,10 @@ logger:
 ethernet:
   type: OPENETH
 
-# Both of these need ESPHome's downloads from Espressif's component registry.
-mdns:
-  disabled: true
+# The scripts make a key up for each run: esphome -s api_key <key> compile ...
 api:
+  encryption:
+    key: ${api_key}
 
 time:
   - platform: homeassistant

@@ -1,0 +1,9 @@
+# The trial on a network link of its own, for home_assistant.py. The link has no DHCP.
+packages:
+  trial: !include trial.yaml
+
+ethernet:
+  manual_ip:
+    static_ip: 10.71.0.2
+    gateway: 10.71.0.1
+    subnet: 255.255.255.0

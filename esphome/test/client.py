@@ -1,7 +1,7 @@
 """Home Assistant's own ESPHome client (aioesphomeapi) against the trial in the emulator (run.sh).
 
-client.py first <api port> <page port>    thermostat, commands, config page, and until it is saved
-client.py second <api port> <page port>   after a restart: what was kept
+client.py first <api port> <page port> <key>    thermostat, commands, config page, and until it is saved
+client.py second <api port> <page port> <key>   after a restart: what was kept
 """
 
 import asyncio
@@ -60,7 +60,7 @@ async def main() -> None:
     def logged(text: str, since: int = 0) -> bool:
         return any(text in line for line in lines[since:])
 
-    client = APIClient("127.0.0.1", api_port, None)
+    client = APIClient("127.0.0.1", api_port, None, noise_psk=sys.argv[4])
     await client.connect(login=True)
     client.subscribe_logs(on_log, log_level=5)
     info = await client.device_info()
