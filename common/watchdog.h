@@ -15,7 +15,7 @@ enum wdg_task { WDG_RADIO = 1u << 0, WDG_NET = 1u << 1, WDG_HOUSEKEEPING = 1u <<
 
 /* Logs the reset cause from RCC_CSR, keeps the word for
  * watchdog_reset_csr() and clears the flags (RMVF). Call after log_init(),
- * before the scheduler. The bootloader (src/boot/) never reads or clears
+ * before the scheduler. The bootloader (boards/ib01/boot/) never reads or clears
  * RCC_CSR, so the flags are still those of the reset that started it. */
 void watchdog_log_reset_cause(void);
 /* RCC_CSR as watchdog_log_reset_cause() read it, before RMVF. */
@@ -25,6 +25,8 @@ uint32_t watchdog_reset_csr(void);
  * watchdog.c). */
 #define WDG_CSR_IWDGRSTF (1u << 29)
 #define WDG_CSR_SFTRSTF  (1u << 28)
+#define WDG_CSR_PORRSTF  (1u << 27)
+#define WDG_CSR_BORRSTF  (1u << 25)
 
 /* The reset cause as the stock firmware reports it in fw/state TLV 0x0180
  * (#59; its table at 0x59cd6, ~/ib01-backups/p82/parity-docs/uplink-tlvs.md

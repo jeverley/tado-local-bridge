@@ -6,11 +6,11 @@
 #include <stdint.h>
 
 /* Random numbers (#14): mbedTLS CTR_DRBG (AES-256, NIST SP 800-90A) seeded
- * from the PA3 entropy source (src/entropy.h), docs/boards/ib01/design.md "Entropy".
+ * from the PA3 entropy source (boards/ib01/entropy.h), docs/boards/ib01/design.md "Entropy".
  * Used for lwIP's LWIP_RAND, TLS (mbedtls_ssl_conf_rng with rng_random,
- * protocols/server/tls.c), the WebSocket masks and key (protocols/server/ws.c), CoAP tokens and the
+ * network/tls_lwip.c), the WebSocket masks and key (protocols/server/ws.c), CoAP tokens and the
  * reconnect back-off (protocols/server/session.c), and the network key and pairing random
- * (radio/network.c, radio/radio.c).
+ * (radio/radio_network.c, radio/radio.c).
  *
  * Any task, after the scheduler has started: one mutex serialises the DRBG
  * (#17), and with it the ADC of the entropy source, which a reseed reads

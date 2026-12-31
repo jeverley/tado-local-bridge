@@ -15,7 +15,7 @@
  * GET d/<IB>/config, sent back with the next GET as stock does (#59;
  * docs/boards/ib01/design.md "Implementation: config ETag
  * record (#59)"), at STORE_AT_ETAG in its own writable area
- * (src/flash_layout.h). The stock bridge keeps it as attribute 0x015a,
+ * (boards/ib01/flash_layout.h). The stock bridge keeps it as attribute 0x015a,
  * 8 bytes, in its external-flash configuration page, and clears it to
  * FF x 8 on a 4.xx answer other than 4.01 (P8.2 research, #59) [D].
  *
@@ -71,8 +71,8 @@ bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
  * release binary; docs/boards/ib01/design.md "Server record (#93)"), at STORE_AT_SRV. Written by
  * the host provisioning tool only (tools/server/), which links this file and calls
  * store_srv_write() against an image of the two sectors; the firmware only loads it (both sectors
- * lie in no writable area of src/flash_layout.h, so src/mx25r.c panics on a write there). Not
- * secret: the host goes into the log, the CA is a public certificate.
+ * lie in no writable area of boards/ib01/flash_layout.h, so boards/ib01/mx25r.c panics on a write
+ * there). Not secret: the host goes into the log, the CA is a public certificate.
  *
  * Payload, version 1, 1608 bytes, every multi-byte field little endian:
  *   port u16 | host_len u8 | 0 u8 | ca_len u16 | 0 u16 |
@@ -84,12 +84,12 @@ bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
  * (radio/store.h "Power-cut rules": the magic is programmed last).
  *
  * Limits [I]: the host is at most 63 characters, as lwIP looks up a name
- * shorter than DNS_MAX_NAME_LENGTH (64) only (src/lwipopts.h;
+ * shorter than DNS_MAX_NAME_LENGTH (64) only (boards/ib01/lwipopts.h;
  * vendor/lwip/src/core/dns.c dns_gethostbyname_addrtype()); the CA is at
  * most 1536 bytes, about 2.4 times tado's root (639 B DER) and 3.7 times
  * the bench CA (410 B) (docs/boards/ib01/design.md "Heap in tado mode"). This build's
- * mbedTLS verifies ECDSA on P-256 only (src/tado_mbedtls_config.h), so
- * the CA must carry a P-256 key; the store does not parse it (protocols/server/tls.c
+ * mbedTLS verifies ECDSA on P-256 only (boards/ib01/tado_mbedtls_config.h), so
+ * the CA must carry a P-256 key; the store does not parse it (network/tls_lwip.c
  * does, and fails closed). */
 #define STORE_SRV_MAGIC      0x31565253u /* "SRV1" */
 #define STORE_SRV_VERSION    1u
@@ -111,7 +111,7 @@ struct store_srv {
  * letters, digits and hyphens, separated by
  * single dots, a label never starting or ending with a hyphen, no dot at
  * either end (RFC 1123 2.1). An IPv4 address in dotted form passes; the
- * firmware's TCP is IPv4 only (protocols/server/tls.c), so ':' never does. Not
+ * firmware's TCP is IPv4 only (network/tls_lwip.c), so ':' never does. Not
  * NUL-terminated within STORE_SRV_HOST_FIELD bytes: refused. */
 bool store_srv_host_ok(const char *host);
 /* Shape of one DER certificate: ca_len in STORE_SRV_CA_MIN..MAX, an outer
@@ -142,7 +142,7 @@ enum store_srv_result {
  * unless STORE_SRV_OK; *seq set on STORE_SRV_OK. Reads only the first
  * STORE_REC_HDR bytes of a slot that is not ours. */
 enum store_srv_result store_srv_load(struct store_srv *out, uint32_t *seq);
-/* Host provisioning tool only: on the bridge, src/mx25r.c panics on a
+/* Host provisioning tool only: on the bridge, boards/ib01/mx25r.c panics on a
  * write to the server record sectors. Writes a new generation into the
  * older or invalid slot (erase, check blank, everything but the magic,
  * then the magic, each chunk read back) and reads it back as a boot would:

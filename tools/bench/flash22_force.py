@@ -5,7 +5,7 @@ Talks to an OpenOCD that is already running (tools/rtt.sh, telnet port 4444)
 and uses only `mdw` reads and two `mww` writes on the running core:
   1. ctr.next (store.c, offset 16) := 512, so the next counter-log append
      moves to the other sector and erases it first;
-  2. limit (network.c) := limit - 2048, so network_service() finds less
+  2. limit (radio_network.c) := limit - 2048, so radio_network_service() finds less
      than STORE_CTR_LOW (2048) left and appends one entry at its next quiet
      moment.
 It never halts, resets, or uses flash or option-byte commands.
@@ -16,7 +16,7 @@ Reviewer conditions (fw-reviewer, 2026-11-18), enforced here:
   - never a second lowering before the firmware has moved `limit` (no
     pending lowering is ever stacked);
   - no force when a natural extension is near (limit - counter < 2048 + 64);
-  - no force while network.c's `failing` flag is set; it stops if it is.
+  - no force while radio_network.c's `failing` flag is set; it stops if it is.
   - at least --min-gap seconds between forced erases.
 
 Timing: once the frame counter moves (a transaction of ours started), the

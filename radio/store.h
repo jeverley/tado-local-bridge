@@ -5,7 +5,7 @@
  * (#37) and device list record (#61), docs/boards/ib01/design.md "Slotted
  * records" and "Counter log". Hardware independent: the flash is reached through
  * the three store_port_* functions below, at the addresses that the board's
- * store_layout.h gives (src/store_port.c on the IB01, flash models with power
+ * store_layout.h gives (boards/ib01/store_port.c on the IB01, flash models with power
  * cuts in tests/host/test_store.c and test_identity.c, the sector image in
  * tools/identity/identity.c).
  * Radio task only on the bridge (it owns SPI1).
@@ -137,7 +137,7 @@ bool store_id_unpack(uint16_t version, const uint8_t *p, struct store_id *out);
  * in its place: a newest record that is refused leaves the bridge without
  * identity. *version (if not NULL): the record's version. */
 bool store_id_load(struct store_id *out, uint32_t *seq, uint16_t *version);
-/* Host provisioning tool only: on the bridge, src/mx25r.c panics on a
+/* Host provisioning tool only: on the bridge, boards/ib01/mx25r.c panics on a
  * write to the identity sectors. Refuses an invalid identity. */
 bool store_id_write(const struct store_id *id, uint32_t *seq);
 
@@ -157,7 +157,7 @@ struct store_net {
  * air are made for (txgate_channel_allowed(), radio/txgate.h), with a PAN a network
  * may have (mac_pan_usable(): not 0xffff or 0xfffe). The PAN need not be tado's
  * 0xABCD (#43): the bridge uses the record's PAN in its wake-up frames and
- * beacon, and the record's channel for everything (radio/network.c). */
+ * beacon, and the record's channel for everything (radio/radio_network.c). */
 bool store_net_allowed(const struct store_net *n);
 
 /* The newest valid network record that store_net_allowed() accepts. */
@@ -308,7 +308,7 @@ bool store_devlist_load(struct store_devlist *out, uint32_t *seq);
  *     record (*seq, its seq) and holds exactly that.
  * Only l->net_id, l->iid[0..n) and l->flags[0..n) are read, and they
  * must not change during the call (the flash driver serves the radio between its status
- * polls, src/mx25r.h, and a frame handled meanwhile may append to the
+ * polls, boards/ib01/mx25r.h, and a frame handled meanwhile may append to the
  * list after entry n; radio/devlist.c). False without any flash access if n
  * is above STORE_DEVLIST_MAX or the first n entries are not a valid
  * list (*wrote false). On a write that failed or was cut, a boot loads the old list or

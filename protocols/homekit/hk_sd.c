@@ -2,7 +2,7 @@
  * mDNS responder (vendor/lwip/src/apps/mdns), in the net task.
  *
  * The responder needs IGMP and multicast reception: a HOMEKIT=1 image turns
- * both on (src/lwipopts.h, src/enc28j60.c MCEN). It answers for one
+ * both on (boards/ib01/lwipopts.h, boards/ib01/enc28j60.c MCEN). It answers for one
  * service, _hap._tcp, whose TXT record the ADK changes as pairings come and
  * go; lwIP asks for the record through txt_fn each time it sends one, so the
  * items are kept here as the ADK last gave them. */

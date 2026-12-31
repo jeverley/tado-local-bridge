@@ -38,9 +38,9 @@ if command -v arm-none-eabi-gcc >/dev/null && command -v arm-none-eabi-nm >/dev/
     symsize() { arm-none-eabi-nm -S "$1" | awk -v s="$2" '$4 == s { print "0x" $2 }'; }
 
     expect 'stubcc "$T/read.elf"'
-    expect 'stubcc "$T/write.elf" -DSTUB_SECTOR_WRITE -I "$ROOT/src"'
+    expect 'stubcc "$T/write.elf" -DSTUB_SECTOR_WRITE -I "$ROOT/boards/ib01"'
     expect 'stubcc "$T/full.elf" -DSTUB_FULL_WRITE'
-    expect '! stubcc "$T/both.elf" -DSTUB_SECTOR_WRITE -DSTUB_FULL_WRITE -I "$ROOT/src"'
+    expect '! stubcc "$T/both.elf" -DSTUB_SECTOR_WRITE -DSTUB_FULL_WRITE -I "$ROOT/boards/ib01"'
     expect 'grep -q "two different stub builds" "$T/both.elf.log"'
     expect '[[ -z $(sym "$T/read.elf" sector_write) && -z $(sym "$T/read.elf" sector_put) && -z $(sym "$T/read.elf" flash_crc) ]]'
     expect '[[ -n $(sym "$T/write.elf" sector_write) && -z $(sym "$T/write.elf" sector_put) && -z $(sym "$T/write.elf" flash_crc) ]]'
@@ -65,7 +65,7 @@ pol() { # out defines...
     shift
     "$HOSTCC" -std=c11 -O1 -g -Wall -Wextra -Werror -Wundef -Wshadow -Wconversion \
         -Wno-sign-conversion -fsanitize=address,undefined -fno-sanitize-recover=all \
-        -I "$ROOT/tools/swd-read" -I "$ROOT/src" -I "$ROOT/tests/host" "$@" \
+        -I "$ROOT/tools/swd-read" -I "$ROOT/boards/ib01" -I "$ROOT/tests/host" "$@" \
         -o "$out" "$ROOT/tests/host/test_swd_policy.c" 2>"$out.log"
 }
 expect 'pol "$T/pol-read"'

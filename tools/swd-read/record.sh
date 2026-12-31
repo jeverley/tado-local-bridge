@@ -16,7 +16,7 @@
 # `reset run` (SYSRESETREQ; no NRST on this board), on success and on
 # failure; if a session dies without it, swd_reset_run does it. Between
 # sessions (at the [y/N] question) the bridge runs its own firmware, which
-# never writes these sectors (src/flash_layout.h). Ctrl-C during a read
+# never writes these sectors (boards/ib01/flash_layout.h). Ctrl-C during a read
 # stops OpenOCD and resets the bridge; during a write it lets the write
 # finish first (a few seconds), so no sector is left half written by us.
 #
@@ -126,7 +126,7 @@ swd_prepare() {
     trap swd_on_interrupt INT TERM HUP
     swd_elf=$swd_tmp/stub.elf
     if ! arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Os -ffreestanding -nostdlib -nostartfiles \
-            -Wall -Wextra -Werror -DSTUB_SECTOR_WRITE -I "$REPO/src" \
+            -Wall -Wextra -Werror -DSTUB_SECTOR_WRITE -I "$REPO/boards/ib01" \
             -T "$REPO/tools/swd-read/stub.ld" -o "$swd_elf" "$REPO/tools/swd-read/stub.c" \
             >>"$swd_log" 2>&1; then
         die "the SRAM stub did not build (arm-none-eabi-gcc); compiler output in $swd_log"

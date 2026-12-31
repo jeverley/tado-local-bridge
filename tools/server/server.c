@@ -53,7 +53,7 @@ bool store_port_read(uint32_t addr, uint8_t *dst, size_t n) {
 }
 
 bool store_port_program(uint32_t addr, const uint8_t *src, size_t n) {
-    /* The same rules as the chip and src/mx25r.c: within one page, at most
+    /* The same rules as the chip and boards/ib01/mx25r.c: within one page, at most
      * STORE_XFER_MAX bytes; and only inside the server record sectors. */
     if (!in_win(addr, n) || n == 0 || n > STORE_XFER_MAX || addr % FLASH_PAGE + n > FLASH_PAGE) {
         fprintf(stderr, "server-record: program outside the server record sectors refused\n");

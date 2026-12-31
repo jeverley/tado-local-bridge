@@ -13,7 +13,7 @@
  *
  * Fail closed: without a valid record the bridge has no identity. The
  * radio link then has no own address, so nothing is acknowledged, answered
- * or sent and no network record is read (radio/network.c); the session does
+ * or sent and no network record is read (radio/radio_network.c); the session does
  * not authenticate to the server (protocols/server/session.c); the power LED shows
  * fault code 4 (docs/boards/ib01/hardware.md "LED roles"). */
 
@@ -28,7 +28,7 @@ enum identity_state {
 void identity_boot(bool flash_ok);
 
 /* Any task. Once it is not IDENTITY_PENDING it never changes again. The
- * net task waits for it before it sets the Ethernet MAC (src/net.c). */
+ * net task waits for it before it sets the Ethernet MAC (boards/ib01/net.c). */
 enum identity_state identity_state(void);
 
 /* The identity, or NULL unless identity_state() is IDENTITY_OK. */

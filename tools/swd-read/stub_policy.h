@@ -57,7 +57,7 @@
 
 /* The only sectors this build ever erases or programs: identity record
  * slots A, B and server record slots A, B (docs/boards/ib01/design.md "Layout
- * (external flash)"). The firmware never writes them (src/flash_layout.h:
+ * (external flash)"). The firmware never writes them (boards/ib01/flash_layout.h:
  * they lie in none of its writable areas). Literal here, so a reviewer
  * sees them, and held to the firmware's layout by the asserts. */
 static const uint32_t write_sectors[4] = {0x100000u, 0x101000u, 0x10C000u, 0x10D000u};

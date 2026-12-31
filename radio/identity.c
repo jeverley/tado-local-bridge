@@ -25,7 +25,8 @@ void identity_boot(bool flash_ok) {
             (unsigned long)seq,
             (unsigned)version,
             id.serial,
-            id.has_mac ? "Ethernet MAC set" : "no Ethernet MAC (placeholder MAC, src/net.c)",
+            id.has_mac ? "Ethernet MAC set"
+                       : "no Ethernet MAC (placeholder MAC, boards/ib01/net.c)",
             id.has_cred ? "auth/token credential set" : "no auth/token credential");
     } else {
         memset(&id, 0, sizeof id);

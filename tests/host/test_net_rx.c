@@ -1,8 +1,8 @@
-/* Frames from the Ethernet chip to lwIP (src/net_rx.c) over the real lwIP with the firmware's
+/* Frames from the Ethernet chip to lwIP (boards/ib01/net_rx.c) over the real lwIP with the firmware's
  * options: short messages from a server, which keep their buffers until the session reads them, and
  * among them messages to groups, which nobody sends again. The chip and the server are modelled:
  * the chip has the ENC28J60's room, and the server sends again what is not acknowledged. The
- * session reads as protocols/server/tls.c does. Encryption is left out.
+ * session reads as network/tls_lwip.c does. Encryption is left out.
  *   test_net_rx            the checks
  *   test_net_rx compare    how many messages are lost, for docs/boards/ib01/design.md */
 #include "enc28j60.h"
@@ -22,7 +22,7 @@
 
 #define GROUP_PORT 5540u
 #define SERVER_PORT 8443u
-#define CHIP_ROOM 0x1A00u /* RX_SIZE, src/enc28j60.c */
+#define CHIP_ROOM 0x1A00u /* RX_SIZE, boards/ib01/enc28j60.c */
 
 static uint32_t now, seed = 1;
 u32_t           sys_now(void) {
@@ -246,7 +246,7 @@ static err_t nif_open(struct netif *n) {
     n->linkoutput = bridge_sends;
     return ERR_OK;
 }
-/* One pass of the network task (net_task_run() in src/net.c), a millisecond long. */
+/* One pass of the network task (net_task_run() in boards/ib01/net.c), a millisecond long. */
 static struct net_rx pass(void) {
     struct net_rx r = {0};
     if (chip_n != 0u) {

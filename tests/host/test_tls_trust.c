@@ -1,17 +1,16 @@
 /* Which server certificates the firmware's TLS accepts, with the trust
  * anchor of a server record: a TLS 1.2 handshake in memory between the
- * firmware's client settings and a test server, both on vendor/mbedtls
- * built with src/tado_mbedtls_config.h (tests/host/mbedtls_tls_config.h).
+ * firmware's client and a test server, both on vendor/mbedtls
+ * built with boards/ib01/tado_mbedtls_config.h (tests/host/mbedtls_tls_config.h).
  *
- * The client makes the calls protocols/server/tls.c makes: tls_setup() (the trust
- * anchor parsed from DER as the server record holds it, VERIFY_REQUIRED,
- * the anchor as the only CA, TLS 1.2 only, max_fragment_length 2048) and
- * tls_open() (mbedtls_ssl_set_hostname() with the record's host string).
+ * The client is network/tls_lwip.c itself, included whole, over a fake TCP.
  *
  * The certificates come from test_tls_trust.sh, made with the step-3
  * recipe of docs/boards/ib01/install.md and variants of it: <dir>/<name>.pem (the
  * chain the server sends), <name>.key, <name>.der (the same certificate
  * as a trust anchor). Usage: test_tls_trust <dir> */
+#include "../../network/tls_lwip.c"
+
 #include "mbedtls/error.h"
 #include "mbedtls/oid.h"
 #include "mbedtls/pk.h"
@@ -25,8 +24,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
-/* src/tado_mbedtls_config.h routes mbedTLS's allocations here (protocols/server/tls.c
+/* boards/ib01/tado_mbedtls_config.h routes mbedTLS's allocations here (network/tls_lwip.c
  * has the firmware's). */
 void *tls_calloc(size_t n, size_t size) { return calloc(n, size); }
 void  tls_free(void *p) { free(p); }
@@ -74,13 +74,12 @@ typedef struct {
     size_t        len;
 } pipe_t;
 
-/* One end of the connection: writes to out, reads from in. */
-typedef struct {
-    pipe_t *out, *in;
-} end_t;
+static pipe_t to_client, to_server;
 
+/* The server's end. */
 static int pipe_send(void *ctx, const unsigned char *b, size_t n) {
-    pipe_t *p = ((end_t *)ctx)->out;
+    pipe_t *p = &to_client;
+    (void)ctx;
     if (n > sizeof p->buf - p->len) {
         return MBEDTLS_ERR_SSL_WANT_WRITE;
     }
@@ -90,7 +89,8 @@ static int pipe_send(void *ctx, const unsigned char *b, size_t n) {
 }
 
 static int pipe_recv(void *ctx, unsigned char *b, size_t n) {
-    pipe_t *p = ((end_t *)ctx)->in;
+    pipe_t *p = &to_server;
+    (void)ctx;
     if (p->len == 0) {
         return MBEDTLS_ERR_SSL_WANT_READ;
     }
@@ -103,9 +103,98 @@ static int pipe_recv(void *ctx, unsigned char *b, size_t n) {
     return (int)n;
 }
 
-static pipe_t to_client, to_server;
-static end_t  client_end = {&to_server, &to_client};
-static end_t  server_end = {&to_client, &to_server};
+/* --- The client's end: a fake TCP, and what else tls_lwip.c calls ------------- */
+static struct tcp_pcb   the_pcb;
+static tcp_connected_fn connected;
+static tcp_recv_fn      received;
+static uint64_t         cli_seed;
+
+struct tcp_pcb *tcp_new_ip_type(u8_t type) {
+    (void)type;
+    memset(&the_pcb, 0, sizeof the_pcb);
+    the_pcb.snd_buf = 8192;
+    return &the_pcb;
+}
+void  tcp_arg(struct tcp_pcb *p, void *arg) { (void)p; (void)arg; }
+void  tcp_recv(struct tcp_pcb *p, tcp_recv_fn f) { (void)p; received = f; }
+void  tcp_err(struct tcp_pcb *p, tcp_err_fn f) { (void)p; (void)f; }
+err_t tcp_connect(struct tcp_pcb *p, const ip_addr_t *ip, u16_t port, tcp_connected_fn f) {
+    (void)p; (void)ip; (void)port;
+    connected = f;
+    return ERR_OK;
+}
+err_t tcp_write(struct tcp_pcb *p, const void *b, u16_t n, u8_t flags) {
+    (void)p; (void)flags;
+    CHECK(n <= sizeof to_server.buf - to_server.len);
+    memcpy(to_server.buf + to_server.len, b, n);
+    to_server.len += n;
+    return ERR_OK;
+}
+err_t tcp_output(struct tcp_pcb *p) { (void)p; return ERR_OK; }
+void  tcp_recved(struct tcp_pcb *p, u16_t n) { (void)p; (void)n; }
+void  tcp_abort(struct tcp_pcb *p) { (void)p; }
+err_t tcp_close(struct tcp_pcb *p) { (void)p; return ERR_OK; }
+
+/* One packet at a time. */
+static struct pbuf   packet;
+static unsigned char packet_data[1024];
+static void          deliver(void) {
+    if (rxq != NULL || to_client.len == 0) {
+        return;
+    }
+    size_t n = to_client.len < sizeof packet_data ? to_client.len : sizeof packet_data;
+    memcpy(packet_data, to_client.buf, n);
+    memmove(to_client.buf, to_client.buf + n, to_client.len - n);
+    to_client.len -= n;
+    memset(&packet, 0, sizeof packet);
+    packet.payload = packet_data;
+    packet.len = packet.tot_len = (u16_t)n;
+    CHECK_EQ(received(NULL, &the_pcb, &packet, ERR_OK), ERR_OK);
+}
+u8_t         pbuf_free(struct pbuf *p) { (void)p; return 1; }
+void         pbuf_cat(struct pbuf *h, struct pbuf *t) { (void)h; (void)t; CHECK(false); }
+u16_t        pbuf_copy_partial(const struct pbuf *p, void *d, u16_t n, u16_t off) {
+    memcpy(d, (const unsigned char *)p->payload + off, n);
+    return n;
+}
+struct pbuf *pbuf_free_header(struct pbuf *p, u16_t n) {
+    p->payload = (unsigned char *)p->payload + n;
+    p->len = p->tot_len = (u16_t)(p->tot_len - n);
+    return p->tot_len != 0 ? p : NULL;
+}
+
+TickType_t xTaskGetTickCount(void) { return 1000; }
+uint32_t   timebase_us(void) { return 0; }
+size_t     xPortGetFreeHeapSize(void) { return 0; }
+size_t     xPortGetMinimumEverFreeHeapSize(void) { return 0; }
+void       log_printf(const char *fmt, ...) { (void)fmt; }
+int        rng_random(void *ctx, unsigned char *out, size_t n) {
+    (void)ctx;
+    return test_rng(&cli_seed, out, n);
+}
+
+/* tls_setup() is made for once a boot. */
+static void setup_undo(void) {
+    if (configured) {
+        mbedtls_ssl_config_free(&conf);
+        mbedtls_x509_crt_free(&ca);
+        configured = false;
+    }
+}
+
+/* What the caller says of the dates, and what it was asked. */
+static tls_expired_fn  dates;
+static int             refuse_depth;
+static unsigned        asked;
+static struct tls_date leaf_until;
+static bool            check_dates(const struct tls_date *until, int depth) {
+    asked++;
+    if (depth == 0) {
+        leaf_until = *until;
+    }
+    return depth == refuse_depth;
+}
+static bool as_pem; /* the anchor given as PEM */
 
 typedef struct {
     int      ret;   /* the client's handshake result: 0 or an mbedTLS error */
@@ -117,8 +206,9 @@ typedef struct {
 static result_t handshake(const char *chain, const char *anchor, const char *host) {
     char     name[128];
     size_t   len;
-    uint64_t cli_seed = 0x9e3779b97f4a7c15u, srv_seed = 0xd1b54a32d192ed03u;
+    uint64_t srv_seed = 0xd1b54a32d192ed03u;
     result_t r        = {-1, 0};
+    cli_seed          = 0x9e3779b97f4a7c15u;
 
     /* Server: tanoclo's part, as Node's TLS server plays it. */
     mbedtls_x509_crt   srv_chain;
@@ -144,53 +234,48 @@ static result_t handshake(const char *chain, const char *anchor, const char *hos
     mbedtls_ssl_conf_rng(&srv_conf, test_rng, &srv_seed);
     CHECK_EQ(mbedtls_ssl_conf_own_cert(&srv_conf, &srv_chain, &srv_key), 0);
     CHECK_EQ(mbedtls_ssl_setup(&srv, &srv_conf), 0);
-    mbedtls_ssl_set_bio(&srv, &server_end, pipe_send, pipe_recv, NULL);
+    mbedtls_ssl_set_bio(&srv, NULL, pipe_send, pipe_recv, NULL);
 
-    /* Client: protocols/server/tls.c tls_setup() and tls_open(). */
-    mbedtls_x509_crt    ca;
-    mbedtls_ssl_config  conf;
-    mbedtls_ssl_context ssl;
-    mbedtls_x509_crt_init(&ca);
-    mbedtls_ssl_config_init(&conf);
-    mbedtls_ssl_init(&ssl);
-    snprintf(name, sizeof name, "%s.der", anchor);
-    unsigned char *der = load(name, &len);
-    CHECK_EQ(mbedtls_x509_crt_parse_der(&ca, der, len), 0); /* protocols/server/tls.c ca_parse() */
-    free(der);
-    CHECK_EQ(mbedtls_ssl_config_defaults(&conf, MBEDTLS_SSL_IS_CLIENT,
-                                         MBEDTLS_SSL_TRANSPORT_STREAM,
-                                         MBEDTLS_SSL_PRESET_DEFAULT),
-             0);
-    mbedtls_ssl_conf_min_tls_version(&conf, MBEDTLS_SSL_VERSION_TLS1_2);
-    mbedtls_ssl_conf_max_tls_version(&conf, MBEDTLS_SSL_VERSION_TLS1_2);
-    mbedtls_ssl_conf_authmode(&conf, MBEDTLS_SSL_VERIFY_REQUIRED);
-    mbedtls_ssl_conf_ca_chain(&conf, &ca, NULL);
-    mbedtls_ssl_conf_rng(&conf, test_rng, &cli_seed);
-    CHECK_EQ(mbedtls_ssl_conf_max_frag_len(&conf, MBEDTLS_SSL_MAX_FRAG_LEN_2048), 0);
-    CHECK_EQ(mbedtls_ssl_setup(&ssl, &conf), 0);
-    CHECK_EQ(mbedtls_ssl_set_hostname(&ssl, host), 0);
-    mbedtls_ssl_set_bio(&ssl, &client_end, pipe_send, pipe_recv, NULL);
+    snprintf(name, sizeof name, "%s.%s", anchor, as_pem ? "pem" : "der");
+    unsigned char   *cert  = load(name, &len);
+    struct tls_trust trust = {cert, as_pem ? len + 1 : len, as_pem, "test", dates};
+    CHECK(tls_setup(&trust));
+    memset(cert, 0, len); /* it was copied */
+    free(cert);
+    static const ip_addr_t ip;
     to_client.len = to_server.len = 0;
+    CHECK(tls_open(&ip, 443, host));
+    CHECK_EQ(connected(NULL, &the_pcb, ERR_OK), ERR_OK);
 
-    int cli_ret = MBEDTLS_ERR_SSL_WANT_READ, srv_ret = MBEDTLS_ERR_SSL_WANT_READ;
-    for (int i = 0; i < 100; i++) {
-        if (cli_ret == MBEDTLS_ERR_SSL_WANT_READ || cli_ret == MBEDTLS_ERR_SSL_WANT_WRITE) {
-            cli_ret = mbedtls_ssl_handshake(&ssl);
-        }
+    int            srv_ret = MBEDTLS_ERR_SSL_WANT_READ;
+    enum tls_state st      = TLS_HANDSHAKE;
+    for (int i = 0; i < 1000 && st == TLS_HANDSHAKE; i++) {
+        bool busy;
+        st = tls_poll(&busy);
         if (srv_ret == MBEDTLS_ERR_SSL_WANT_READ || srv_ret == MBEDTLS_ERR_SSL_WANT_WRITE) {
             srv_ret = mbedtls_ssl_handshake(&srv);
         }
-        bool cli_busy = cli_ret == MBEDTLS_ERR_SSL_WANT_READ || cli_ret == MBEDTLS_ERR_SSL_WANT_WRITE;
-        if (!cli_busy) {
-            break; /* the client's verdict is what the test looks at */
-        }
+        deliver();
     }
-    r.ret   = cli_ret;
+    CHECK(st == TLS_OPEN || st == TLS_FAILED);
+    (void)tls_error(&r.ret);
     r.flags = mbedtls_ssl_get_verify_result(&ssl);
+    /* Data both ways once it is open, and none before. */
+    unsigned char b[8];
+    if (st == TLS_OPEN) {
+        CHECK_EQ(mbedtls_ssl_write(&srv, (const unsigned char *)"hello", 5), 5);
+        deliver();
+        CHECK_EQ(tls_read(b, sizeof b), 5);
+        CHECK(memcmp(b, "hello", 5) == 0);
+        CHECK_EQ(tls_write((const uint8_t *)"yes", 3), 3);
+        CHECK_EQ(mbedtls_ssl_read(&srv, b, sizeof b), 3);
+    } else {
+        CHECK_EQ(tls_read(b, sizeof b), -1);
+        CHECK_EQ(tls_write((const uint8_t *)"yes", 3), -1);
+    }
+    tls_close();
+    setup_undo();
 
-    mbedtls_ssl_free(&ssl);
-    mbedtls_ssl_config_free(&conf);
-    mbedtls_x509_crt_free(&ca);
     mbedtls_ssl_free(&srv);
     mbedtls_ssl_config_free(&srv_conf);
     mbedtls_pk_free(&srv_key);
@@ -312,6 +397,49 @@ int main(int argc, char **argv) {
             MBEDTLS_X509_BADCERT_NOT_TRUSTED);
     refused("chain leaf+intermediate, anchor = leaf", "chain", "leaf", ip,
             MBEDTLS_X509_BADCERT_NOT_TRUSTED);
+
+    as_pem = true;
+    accepted("anchor given as PEM", "self", "self", ip);
+    refused("anchor given as PEM, other cert served", "other", "self", ip,
+            MBEDTLS_X509_BADCERT_NOT_TRUSTED);
+    as_pem = false;
+
+    /* Dates: only if the caller asks for them, for each certificate of the
+     * chain, and one that it refuses is enough. */
+    dates        = check_dates;
+    refuse_depth = -1;
+    accepted("dates checked, none refused", "chain", "root", ip);
+    CHECK(asked >= 3);
+    time_t     in_30 = time(NULL) + 30 * 86400;
+    struct tm *t     = gmtime(&in_30);
+    CHECK_EQ(leaf_until.year, t->tm_year + 1900);
+    CHECK_EQ(leaf_until.mon, t->tm_mon + 1);
+    CHECK_EQ(leaf_until.day, t->tm_mday);
+    for (refuse_depth = 0; refuse_depth < 3; refuse_depth++) {
+        refused("dates checked, one refused", "chain", "root", ip, MBEDTLS_X509_BADCERT_EXPIRED);
+    }
+    /* A date that is fine does not make up for the wrong certificate. */
+    refuse_depth = -1;
+    refused("dates fine, other cert served", "other", "self", ip,
+            MBEDTLS_X509_BADCERT_NOT_TRUSTED);
+    dates = NULL;
+
+    /* With nobody to trust, nothing is opened. */
+    static const ip_addr_t  to;
+    static const uint8_t    junk[] = {0x30, 0x03, 0x01, 0x02, 0x03};
+    const struct tls_trust  none[] = {{NULL, 0, false, "test", NULL},
+                                      {NULL, 5, false, "test", NULL},
+                                      {junk, 0, false, "test", NULL},
+                                      {junk, sizeof junk, false, "test", NULL},
+                                      {(const uint8_t *)"", 1, true, "test", NULL}};
+    CHECK(!tls_setup(NULL));
+    CHECK(!tls_open(&to, 443, ip));
+    for (size_t i = 0; i < sizeof none / sizeof none[0]; i++) {
+        configured = true; /* and what was set up before does not count */
+        CHECK(!tls_setup(&none[i]));
+        CHECK(!tls_open(&to, 443, ip));
+        CHECK(tls_poll(&(bool){false}) == TLS_IDLE);
+    }
 
     return TEST_REPORT("test_tls_trust");
 }

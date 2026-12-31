@@ -5,10 +5,10 @@ Sends an application image (build/tado-bridge.bin) to a bridge as CoAP
 Block1 blocks of 1024 bytes, POST b/fw, through tanoclo's command API,
 POST /api/send-raw (tanoclo/ws-server/lib/command-api.js:517-537), which
 puts a raw WebSocket bridge frame on the bridge's connection. The firmware
-side: src/fwupd.h, protocols/server/session.c; the format: docs/boards/ib01/design.md
+side: boards/ib01/fwupd.h, protocols/server/session.c; the format: docs/boards/ib01/design.md
 "Implementation: self-update, application side (#24)".
 
-  block 0       the 64-byte slot header (src/fwimg.h: magic TFW1, version,
+  block 0       the 64-byte slot header (boards/ib01/fwimg.h: magic TFW1, version,
                 length, size, fw_version, load address, SHA-256, CRC-32),
                 then zeros to 1024 bytes
   block n >= 1  the image at (n - 1) x 1024; the last one shorter
@@ -57,7 +57,7 @@ import urllib.error
 import urllib.request
 import zlib
 
-# src/fwimg.h
+# boards/ib01/fwimg.h
 APP_BASE = 0x08010000
 APP_MAX = 448 * 1024
 RAM_BASE, RAM_SIZE = 0x20000000, 128 * 1024
@@ -65,7 +65,7 @@ DESC_OFFSET, DESC_MAGIC, DESC_VERSION, DESC_LEN = 0x200, 0x31445442, 1, 32
 HEAD_LEN = DESC_OFFSET + DESC_LEN
 HDR_MAGIC, HDR_VERSION, HDR_LEN = 0x31574654, 1, 64
 ID_LEN = 16
-# src/fwupd.h
+# boards/ib01/fwupd.h
 BLOCK, SZX = 1024, 6
 # CoAP (RFC 7252, RFC 7959)
 CON, ACK = 0, 2
@@ -82,7 +82,7 @@ class Fail(Exception):
 
 # --- Image -------------------------------------------------------------------
 def check_image(img):
-    """fwimg_app_check() of src/fwimg.c, on the whole file."""
+    """fwimg_app_check() of boards/ib01/fwimg.c, on the whole file."""
     n = len(img)
     if n <= HEAD_LEN or n > APP_MAX or n % 4:
         raise Fail(f"image size {n}: must be {HEAD_LEN + 4}..{APP_MAX} and a multiple of 4")
@@ -100,7 +100,7 @@ def check_image(img):
 
 
 def header(img, fw_version):
-    """fwimg_hdr_build() of src/fwimg.c."""
+    """fwimg_hdr_build() of boards/ib01/fwimg.c."""
     sha = hashlib.sha256(img).digest()
     raw = struct.pack("<IHHIII", HDR_MAGIC, HDR_VERSION, HDR_LEN, len(img), fw_version, APP_BASE)
     raw += sha + bytes(8)

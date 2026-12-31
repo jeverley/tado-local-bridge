@@ -10,7 +10,7 @@ Marks as in the other notes: **[D]** documented in a reference repository, **[I]
 - A board provides the functions of one header, `board_interface.h`. An image needs only those of the parts that it has (`bridge-interfaces.md`, "The board", counts them).
 - A board calls the framework through one header as well, in the same way with a server and without.
 - A server's connection plugs in at a header of its own, and the framework relays its messages.
-- The folder becomes a repository of its own, used as a git submodule, once a second firmware needs it. Until then one commit can change both sides.
+- The folder stays in this repository, so one commit can change both sides (jeverley, 2026-12-31).
 
 ```mermaid
 flowchart TB
@@ -54,12 +54,13 @@ flowchart TB
 ```text
 bridge/
   CMakeLists.txt        a component under ESP-IDF
-  LICENSE, NOTICE       step 5
   include/
     bridge.h            what HomeKit, Matter or a page uses
     bridge_network.h    what the firmware calls
     bridge_server.h     where a server's connection plugs in
     board_interface.h   what the board provides
+    board_system.h      the part of it that protocols may call too
+    bridge_protocol.h   what a local protocol provides, and the board calls
     bridge_manage.h     pairing, updates and a restart
     members.h           which devices are the home's, and when each was heard
     status_page.h       the page's text, for the board to serve, beside a server
@@ -94,8 +95,6 @@ bridge/
     records             a local protocol's records, only with BRIDGE_RECORDS=1
   status/               status_page, beside a server
   config/               the config page, with no server only
-  tests/                step 5: the host tests, with a board made of plain RAM
-  docs/                 step 5: bridge.md, schedules.md, the shared part of coordinator.md
 ```
 
 The folder says what kind of work it is, and the file says what it is about. The core is in every image. The model, messaging and storage come with `BRIDGE_MODEL=1`, but for the weekly schedules, which only an image with no server has. None of them uses the coordinator. `tests/host/check_layers.sh` checks that.
@@ -111,7 +110,7 @@ These are the project's own rules [I]:
 | Prefix | Who | Example |
 | :--- | :--- | :--- |
 | `bridge_` | A protocol calls it (`bridge.h`), a server's connection (`bridge_server.h`), or the firmware (`bridge_network.h`). What all of the framework's files share has it too (`bridge_internal.h`) | `bridge_zone_get()`, `bridge_uplink_poll()` |
-| `board_` | The board provides it (`board_interface.h`). The firmware's own `src/board.h`, for pins and lights, has the prefix too | `board_message_send()` |
+| `board_` | The board provides it (`board_interface.h`). The firmware's own `boards/ib01/board.h`, for pins and lights, has the prefix too | `board_message_send()` |
 | The file's name | The framework's own files call it | `device_battery_set()` |
 
 - "The bridge framework" is this code. "The bridge" is the box.
@@ -126,17 +125,17 @@ The left column is the code before step 1.
 | Before | Then |
 | :--- | :--- |
 | `src/local/local.h`, `local.c`, `local_configure.c` | `bridge/`, without the part a protocol provides |
-| `src/local/local.h`, "What a protocol provides", and `no_protocol.c` | The firmware: it names lwIP's `struct netif`, which an ESP32 firmware may not share |
+| `src/local/local.h`, "What a protocol provides", and `no_protocol.c` | The firmware, as it named lwIP's `struct netif`. Since 2026-12-31 without it: `bridge/include/bridge_protocol.h` and `protocols/no_protocol.c` |
 | The neutral files of `src/local/model/` and `src/local/coordinator/` | `bridge/`, in `model/`, `messaging/`, `coordinator/` and `storage/` |
-| `src/local/local_port.c` | Split. Choosing what becomes of a command, noticing a reused device slot and the log lines go to the framework; reading the device list and the locks stay, in `src/board/` |
-| `src/local/coordinator/coord_port.c` | Split. The order in which a device's message is answered goes to the framework; members, joiners, the time server and the LED stay, in `src/board/` |
+| `src/local/local_port.c` | Split. Choosing what becomes of a command, noticing a reused device slot and the log lines go to the framework; reading the device list and the locks stay, in `boards/ib01/board/` |
+| `src/local/coordinator/coord_port.c` | Split. The order in which a device's message is answered goes to the framework; members, joiners, the time server and the LED stay, in `boards/ib01/board/` |
 | `src/local/model/kvs_flash.c`, `src/local/coordinator/schedule_flash.c` | One file in the firmware, behind the five storage functions |
 | `src/local/coordinator/coord_update*` | Stayed in the firmware, in `src/update_direct/`, until the config page replaced it on 2026-12-30 (`coordinator.md`, "Updating the bridge") |
 | `src/status/status_page.*` | `bridge/status/` |
-| `src/web/web_tcp.c`, `protocols/homekit/` | Stay in the firmware |
+| `boards/ib01/web/web_tcp.c`, `protocols/homekit/` | Stay in the firmware |
 | `src/coap.[ch]` | `bridge/core/`, its header in `bridge/include/`; the rest of the firmware includes it from there |
 
-**Updates stay out [I].** `coord_update.c` (removed 2026-12-30) built without the board, but it was written around this firmware's image header and slots (`src/fwimg.h`, `src/fwupd.h`). An ESP32 has its own image format, slots and rollback. Leaving updates out takes nine functions off the port, and every need for mbedTLS out of the framework.
+**Updates stay out [I].** `coord_update.c` (removed 2026-12-30) built without the board, but it was written around this firmware's image header and slots (`boards/ib01/fwimg.h`, `boards/ib01/fwupd.h`). An ESP32 has its own image format, slots and rollback. Leaving updates out takes nine functions off the port, and every need for mbedTLS out of the framework.
 
 **CRC-32 [I].** `common/crc32.h` is one function of ten lines, which the firmware's own records and relay use too. The framework has a copy under its own name (`bridge_crc32.h`), so that neither side needs the other for it.
 
@@ -246,7 +245,7 @@ A first board is in [`boards/esp32s3/`](../boards/esp32s3/README.md), with stora
 - **Radio.** freedo runs an ESP32 with a CC1101, near relative of our CC110L, against tado devices **[D]** (`freedo/firmware/cc1101_bridge/cc1101_bridge.ino`; `radio-runtime.md`). There the ESP32 is only the radio and a computer runs the logic, on two cores with the radio on one. All of it on one ESP32, beside Wi-Fi, is not shown by any repository we have. The plan is in [`esp32-radio.md`](boards/esp32s3/esp32-radio.md).
 - **Protocol files.** `radio/mac.c`, `ccm.c`, `lowpan.c`, `csl.c`, `relay.c` and others are derived from freedo (Apache-2.0, `THIRD_PARTY_NOTICES.md`). A second library could hold them later, once the ESP32's radio shows what really is common.
 - **Network, updates.** ESP-IDF's own. Wi-Fi is the default, with no part to add, and Ethernet stays possible.
-- **Time.** The IB01's packets and checks (`common/coord_sntp.c`) over ESP-IDF's sockets. ESP-IDF's own client does not check that an answer belongs to a request.
+- **Time.** The IB01's packets and checks (`network/coord_sntp.c`) over ESP-IDF's sockets. ESP-IDF's own client does not check that an answer belongs to a request.
 
 ## A server
 
@@ -278,13 +277,13 @@ bool bridge_server_receive(const uint8_t ipv6[16], uint16_t udp_port, const uint
 ```
 
 - **The bytes stay as they are.** The framework understands only part of the messages, so ones built from the model would lose the rest. The UDP port goes along, as a request goes to the port the server names. A server of the owner's own can use `bridge.h`, as HomeKit does.
-- **What stays outside.** On this bridge `protocols/server/session.c`, `protocols/server/tls.c` and `protocols/server/ws.c` sign in, encrypt, and answer what the server asks of the bridge itself. The session also says which new device must wait until it is reported, and in tado mode refuses firmware.
+- **What stays outside.** On this bridge `protocols/server/session.c` and `protocols/server/ws.c` over `network/tls.h` sign in, encrypt, and answer what the server asks of the bridge itself. The session also says which new device must wait until it is reported, and in tado mode refuses firmware.
 - **The connection has a folder of its own**, `protocols/server/`, since 2026-12-23: signing in, TLS, WebSocket, the bridge's own requests and reports, and what the server asks of the bridge. It uses the framework alone, `bridge_server.h` and `bridge_manage.h`, which `tests/host/check_layers.sh` checks and [`bridge-interfaces.md`](bridge-interfaces.md) describes, so the folder can become `protocols/server/` below.
 - **The default image** has the core and nothing else of the framework, since 2026-12-23. `main` has the relay from before, as a known version to go back to.
 - **What is checked.** `test_bridge` passes 4,000 messages each way, of any bytes and every length up to the longest. `test_link` compares the datagrams on air with those of the server's whole frame, and `test_ws_send` the bytes to the server. `test_session` runs the session itself against a scripted server.
 - **Only without the coordinator, so far.** An image has a server or the coordinator. Choosing while running needs both in one image, so it suits an ESP32 better than the 448 KB here.
 
-**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). The first three are there. `radio/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is still in `src/`, with the parts of Matter and HomeKit that know its chip and its network code (`src/matter/`, `src/homekit/`). What `protocols/homekit/` and `protocols/server/` still take from `src/`, such as `net.h`, `local_protocol.h` and the mbedTLS settings, is untangled after the moves. The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
+**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `network/` (the home network's side that they share: TLS and the time server's packets), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/`, `network/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is in `boards/ib01/`, with the part of HomeKit that knows its chip and its network task (`boards/ib01/homekit/`). No protocol names a file of a board's but `store_layout.h`, which `check_layers.sh` checks. `protocols/homekit/` and `protocols/server/` still call FreeRTOS and lwIP as the IB01 has them. The server's are to go, as it is wanted on the ESP32-S3 (`decisions.md`, "Server"). The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
 
 ## Licences
 
@@ -295,8 +294,8 @@ This repository's MIT licence and copyright notice go with the files. `bridge/mo
 1. **Narrow the port, in place. Built 2026-12-22 [V host].** The 13 functions and `bridge_network.h`, with the files still where they were. The host tests' own checks are unchanged, apart from two lines of the status page's text, and `tests/host/test_bridge.c` runs the framework as a whole on a board of plain RAM. Not run on hardware.
 2. **Move the files. Built 2026-12-22 [V host].** Into `bridge/` as renames, with only the includes and the build files changed, so that the history follows them. The firmware's include path has only `bridge/include/`, so it cannot use what is behind it. The framework builds without `src/`. Not run on hardware.
 3. **Relay through the framework. Built 2026-12-22 [V host].** At first in images that had the framework, since 2026-12-23 in every image ("A server"). Not run on hardware.
-4. **Build it under ESP-IDF. Built 2026-12-23, run in an emulator only.** `bridge/CMakeLists.txt` makes it a component, and `boards/esp32s3/` is a first board, with real storage and at that time no radio. No file of the framework had to change. Its own test, `test_bridge.c`, passes on the ESP32-S3's processor with a server and without. The tests stay in `tests/host/` until step 5.
-5. **Split it off** with its history when an ESP32 has exchanged a message with a device, and use it here as a submodule.
+4. **Build it under ESP-IDF. Built 2026-12-23, run in an emulator only.** `bridge/CMakeLists.txt` makes it a component, and `boards/esp32s3/` is a first board, with real storage and at that time no radio. No file of the framework had to change. Its own test, `test_bridge.c`, passes on the ESP32-S3's processor with a server and without. The tests stay in `tests/host/`.
+5. **Split it off** into a repository of its own. **Dropped 2026-12-31 (jeverley):** the framework stays here.
 
 After step 2 the files were sorted into the layout above, with no change in what they do or keep (2026-12-22) **[V host]**. A second review compared the code before and after and found the same three images safe to flash. The whole then took the name "bridge framework", before that "local framework", as names only.
 
@@ -312,3 +311,4 @@ HomeKit (`homekit.md`) uses `bridge.h` alone, so the move changed only names in 
 | 2 | `src/coap.[ch]` is upstream's. Moving it makes merges from upstream harder | Move it: one copy, and git follows a rename. The other way is a copy under other names, about 400 lines |
 | 3 | `now_ms` starts again after 49.7 days. The callers divided it, so the seconds jumped back then | **Settled in step 1:** the framework counts its own seconds from the difference. Before, a command waiting for its answer at that moment was not sent again, and a bridge with no server asked for no zone's state, until the uptime had passed the old value: up to 49.7 days |
 | 4 | More than one server's messages, or none, chosen while running | Not in this firmware: the setting stays fixed by the build. "A server" has it for an ESP32 |
+| 5 | The IB01's `net.c` holds both its Ethernet and the main loop | Split them, as on the ESP32-S3: the loop in `bridge_task.c`. After the ESP32-S3's work (jeverley, 2026-12-31) |

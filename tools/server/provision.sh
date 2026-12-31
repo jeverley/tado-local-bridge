@@ -12,17 +12,17 @@
 #
 #   --host: the name or address the bridge resolves and connects to; the
 #   server certificate must carry it in its subjectAltName (DNS or IP), as
-#   the firmware checks (protocols/server/tls.c). At most 63 characters.
+#   the firmware checks (network/tls_lwip.c). At most 63 characters.
 #   --port: tanoclo's WebSocket TLS port, default 988
 #   (tanoclo/ws-server/lib/config.js:47).
 #   --ca: the certificate that signed tanoclo's server certificate (or a
 #   root above it), PEM or DER, one certificate, with a P-256 key (the
 #   firmware's mbedTLS verifies ECDSA on P-256 only,
-#   src/tado_mbedtls_config.h). Never a private key: refused.
+#   boards/ib01/tado_mbedtls_config.h). Never a private key: refused.
 #   Without --ca (the default; --ca-from-server says the same), the trust
 #   anchor comes from the server itself (trust on first use;
 #   docs/boards/ib01/install.md steps 3 and 7). The script connects to host:port as the
-#   bridge does (no SNI, src/tado_mbedtls_config.h), takes the last
+#   bridge does (no SNI, boards/ib01/tado_mbedtls_config.h), takes the last
 #   certificate the server sends (a self-signed server certificate: that
 #   one; leaf plus intermediate: the intermediate; mbedTLS trusts any
 #   certificate of its trust list as an anchor, but a leaf only if it is
@@ -248,7 +248,7 @@ if [[ $MODE == write && $FETCH == 1 ]]; then
     say "  SHA-256:  $(openssl x509 -inform DER -in "$DER" -noout -fingerprint -sha256 | sed 's/^.*=//')"
     say "  valid to: $(openssl x509 -inform DER -in "$DER" -noout -enddate | sed 's/^notAfter=//')"
     say "  key:      $(keyinfo "$DER"), $(stat -c %s "$DER") bytes DER"
-    # The checks the bridge makes in its handshake (protocols/server/tls.c, mbedTLS).
+    # The checks the bridge makes in its handshake (network/tls_lwip.c, mbedTLS).
     [[ "$(keyinfo "$LEAF")" == "EC P-256" ]] \
         || die "the server's key is $(keyinfo "$LEAF"), not EC P-256: the bridge cannot use it" \
             "Make the server certificate as docs/boards/ib01/install.md step 3 does."
@@ -266,12 +266,12 @@ if [[ $MODE == write && $FETCH == 1 ]]; then
     fi
     say "  names $HOST: yes ($match$( ((FETCHED > 1)) && echo ", in the server's own certificate"))"
     # The chain the server sends must lead from its certificate to the one
-    # to trust (dates aside: the bridge checks none, src/tado_mbedtls_config.h).
+    # to trust (dates aside: the bridge checks none, boards/ib01/tado_mbedtls_config.h).
     openssl verify -no_check_time -partial_chain -trusted "$WORK/server/cert$FETCHED.pem" \
         -untrusted "$WORK/server/chain.pem" "$WORK/server/cert1.pem" >"$WORK/server/verify.log" 2>&1 \
         || die "the server's certificates do not form a chain up to the last one" \
             "openssl's output: $WORK/server/verify.log"
-    # The firmware's only cipher suite and curve (src/tado_mbedtls_config.h).
+    # The firmware's only cipher suite and curve (boards/ib01/tado_mbedtls_config.h).
     timeout "$FETCH_TIMEOUT" openssl s_client -connect "$HOST:$PORT" -noservername -tls1_2 \
         -cipher ECDHE-ECDSA-AES128-GCM-SHA256 -groups P-256 </dev/null >"$WORK/server/tls12.log" 2>&1 || true
     grep -q "Cipher is ECDHE-ECDSA-AES128-GCM-SHA256" "$WORK/server/tls12.log" \

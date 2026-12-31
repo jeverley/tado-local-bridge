@@ -5,7 +5,7 @@
  * the bridge framework (docs/bridge-framework.md) needs from it, and what
  * another board has to bring (docs/bridge-interfaces.md). A server's
  * connection has its own interfaces, bridge_server.h and bridge_manage.h. On
- * this bridge they are in src/board/. An image provides those that its parts
+ * this bridge they are in boards/ib01/board/. An image provides those that its parts
  * use.
  *
  * "The framework's task" is the one that calls all of bridge_network.h but its
@@ -15,6 +15,7 @@
  * waits: what takes time is asked for with one function and collected with
  * another. */
 
+#include "board_system.h"  /* the machine itself, which protocols may use too */
 #include "bridge_manage.h" /* what pairing and updates can end in, the bridge itself */
 #include "bridge_server.h" /* a new device, the identity's states */
 
@@ -100,16 +101,6 @@ void board_info_get(struct bridge_info *out);
 void board_restart(void);
 /* The light that shows the server's connection. */
 void board_light_set(bool on);
-/* A line for the log, without its line end. Either task. It never holds a
- * serial, a key or the home's number. */
-void board_log_write(const char *line);
-/* Memory for a buffer that is needed only now and then: n bytes, not cleared,
- * or NULL if the bridge needs what is left for itself. */
-void *board_memory_borrow(size_t n);
-void  board_memory_give_back(void *p);
-
-/* === For the config page alone, with no server ==================================== */
-void board_sha256_get(const uint8_t *p, size_t n, uint8_t out[32]);
 
 /* === For the framework's model of the home alone ================================= */
 
@@ -141,18 +132,11 @@ bool board_flash_erase(enum board_area a, unsigned unit);
  * while that is not known. Only for an image with a local protocol. */
 bool board_image_is_confirmed(void);
 
-/* --- Tasks ------------------------------------------------------------------------ */
-/* Between the two tasks, around copies of a few microseconds. Never nested. */
-void board_lock(void);
-void board_unlock(void);
-
 /* --- Devices ---------------------------------------------------------------------- */
 /* The device named its serial. It may be kept a moment later, or dropped if
  * the slot has gone to another device or there is no room for it now: the
  * framework gives it again with the device's next report. */
 void board_device_serial_set(unsigned slot, const uint8_t iid[8], const uint8_t serial[8]);
-/* Of cryptographic quality. */
-void board_random_get(uint8_t *out, size_t n);
 
 /* === For the coordinator, with no server ======================================= */
 

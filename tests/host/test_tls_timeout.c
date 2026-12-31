@@ -1,8 +1,8 @@
-/* Host test for the time limits of protocols/server/tls.c: a server that accepts the
+/* Host test for the time limits of network/tls_lwip.c: a server that accepts the
  * connection and then says nothing must not hold it open for good. The
  * module is included whole, over a fake TCP; the handshake itself is
  * tested in test_tls_trust.c. */
-#include "../../protocols/server/tls.c"
+#include "../../network/tls_lwip.c"
 
 #include "test.h"
 
@@ -26,7 +26,7 @@ size_t xPortGetFreeHeapSize(void) {
 size_t xPortGetMinimumEverFreeHeapSize(void) {
     return 0;
 }
-/* mbedTLS's allocator (src/mbed_heap.c). */
+/* mbedTLS's allocator (boards/ib01/mbed_heap.c). */
 void *tls_calloc(size_t n, size_t size);
 void  tls_free(void *p);
 void *tls_calloc(size_t n, size_t size) {
@@ -42,11 +42,6 @@ int rng_random(void *ctx, unsigned char *out, size_t n) {
     (void)ctx;
     memset(out, 0x5a, n);
     return 0;
-}
-bool server_cfg_ca_der(const uint8_t **der, size_t *len) {
-    (void)der;
-    (void)len;
-    return false;
 }
 struct tcp_pcb *tcp_new_ip_type(u8_t type) {
     (void)type;

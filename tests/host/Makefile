@@ -4,10 +4,10 @@
 # freedo's Go code (gen-vectors.sh).
 CC      ?= gcc
 ROOT    := ../..
-SRC     := $(ROOT)/src
+SRC     := $(ROOT)/boards/ib01
 # The firmware's folders. $(call code,mac.c board/core.c) gives each file with its
-# folder, so that a test names it alone; one that is in none counts as missing from src/.
-CODE     := $(ROOT)/radio $(ROOT)/common $(ROOT)/protocols $(SRC)
+# folder, so that a test names it alone; one that is in none counts as missing from the IB01's.
+CODE     := $(ROOT)/radio $(ROOT)/network $(ROOT)/common $(ROOT)/protocols $(SRC)
 CODE_INC := $(addprefix -I,$(CODE))
 code      = $(foreach f,$1,$(firstword $(wildcard $(addsuffix /$f,$(CODE))) $(SRC)/$f))
 # The bridge framework, and all that the firmware sees of it.
@@ -54,7 +54,7 @@ TESTS := test_mac test_lowpan test_txgate test_csl test_relay test_link \
          test_icmp6 test_cca test_csl_psa test_cc110l_psa test_airtime_psa test_link_psa \
          test_radio_csl test_radio_csl_psa test_csl_fp test_csl_fp_psa test_radio_csl_fp \
          test_cc110l_fp_psa test_csl_nofp test_csl_nofp_psa test_radio_csl_nofp \
-         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_radio_rx test_network \
+         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_radio_rx test_radio_network \
          test_cc110l_duty test_link_duty test_relay_duty
 
 # Protocol modules each test links.
@@ -119,7 +119,7 @@ test_cloud_guard_SRCS := server/cloud_guard.c ../bridge/core/coap.c
 test_members_SRCS := ../bridge/core/members.c
 # Network record and counter log against a flash model with power cuts (#37).
 test_store_SRCS := store.c
-test_network_SRCS := network.c
+test_radio_network_SRCS := radio_network.c
 # Identity record (#21), as the provisioning tool writes it and the boot loads it.
 test_identity_SRCS := store.c
 # Server record (#93): host and CA checks, the record against a flash
@@ -144,7 +144,7 @@ test_devlist_SRCS := devlist.c store.c
 # Flash work while frames arrive (#22): the flash driver (included by the
 # test program) and the store above it, against a simulated flash on SPI1
 # and a simulated receiver with random traffic.
-# Also the update's flash operations (#24, src/fwupd.c fwupd_op_run()) on the
+# Also the update's flash operations (#24, boards/ib01/fwupd.c fwupd_op_run()) on the
 # real driver under traffic, the driver's writable areas, the config ETag
 # write (#59) and the device list's write and erase (#61) through the real
 # port.
@@ -189,7 +189,7 @@ test_cc110l_off_DEPS := $(ROOT)/radio/cc110l.c $(ROOT)/radio/txrules.c cc110l_mo
 # the variant it tests has, 1 unless test_<name>_TX says otherwise.
 test_cc110l_off_TX := 0
 
-# The server mode (cmake option SERVER_MODE, src/server_mode.h): every
+# The server mode (cmake option SERVER_MODE, protocols/server/server_mode.h): every
 # program is compiled as the tanoclo (default) build, SERVER_MODE_TADO=0,
 # unless test_<name>_MODE says 1 (tado).
 
@@ -291,7 +291,7 @@ endef
 $(foreach t,cc110l link relay,$(eval $(call DUTY,$(t))))
 # The framework's key-value store: the module is included
 # whole by the test, so it lists only what kvs.c links against: the
-# bridge's storage port (src/board/storage.c) over the store's fake flash.
+# bridge's storage port (boards/ib01/board/storage.c) over the store's fake flash.
 test_kvs_SRCS := store.c board/storage.c
 test_kvs_DEPS := $(FW)/storage/kvs.c $(FW)/storage/kvs.h
 test_kvs_MODEL := 1
@@ -355,7 +355,7 @@ SERVER_TOOL := $(ROOT)/build/host-tools/server-record
 # OpenOCD commands tools/flash.sh builds for ELFs and release .bin files.
 # The bridge framework (bridge/) stays free of any protocol, RTOS and board:
 # each of its files builds with the C library and bridge/ alone, without
-# src/, with a server and with none. The bridge's side of it is in src/board.
+# boards/ib01/, with a server and with none. The bridge's side of it is in boards/ib01/board.
 # check_layers.sh then checks who includes whom, and check_parts.sh that each
 # choice of parts needs only the board.
 FRAMEWORK_NEUTRAL := bridge_network.c command.c bridge.c bridge_configure.c \
@@ -378,12 +378,12 @@ $(OUT)/framework-neutral.stamp: $(addprefix $(FW)/,$(FRAMEWORK_NEUTRAL)) $(FRAME
 	touch $@
 
 SESSION_TESTS := $(foreach m,tanoclo tado,$(foreach f,0 1,$(OUT)/test_session_$(m)_$(f)))
-PROGRAMS := $(addprefix $(OUT)/,$(TESTS)) $(OUT)/test_tls_trust $(OUT)/test_tls_timeout $(OUT)/test_ws_send $(OUT)/test_msgq $(SESSION_TESTS) $(OUT)/test_hap_crypto $(OUT)/test_hk_setup $(OUT)/test_hk_runloop $(OUT)/test_model $(OUT)/test_exchange $(OUT)/test_hk_mfi $(OUT)/test_hk_events $(OUT)/test_hk_accessories $(OUT)/test_hk_send_0 $(OUT)/test_hk_send_1 $(foreach m,server none,$(foreach s,0 1,$(OUT)/test_command_$(m)_$(s) $(OUT)/test_bridge_$(m)_$(s))) $(OUT)/test_zone_config $(OUT)/test_zone_random $(OUT)/test_schedule $(OUT)/test_manual $(OUT)/test_records $(OUT)/test_configure $(OUT)/test_configure_server $(OUT)/test_config_page $(OUT)/test_config_page_send $(OUT)/test_web_tcp $(OUT)/test_config_tcp $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6 $(OUT)/test_hk_tcp $(OUT)/test_matter $(OUT)/test_matter_random $(OUT)/test_matter_attacks $(OUT)/test_matter_week $(OUT)/test_matter_group $(OUT)/test_matter_event $(OUT)/test_page_update
+PROGRAMS := $(addprefix $(OUT)/,$(TESTS)) $(OUT)/test_tls_trust $(OUT)/test_server_trust_tanoclo $(OUT)/test_server_trust_tado $(OUT)/test_tls_timeout $(OUT)/test_ws_send $(OUT)/test_msgq $(SESSION_TESTS) $(OUT)/test_hap_crypto $(OUT)/test_hk_setup $(OUT)/test_hk_runloop $(OUT)/test_model $(OUT)/test_exchange $(OUT)/test_hk_mfi $(OUT)/test_hk_events $(OUT)/test_hk_accessories $(OUT)/test_hk_send_0 $(OUT)/test_hk_send_1 $(foreach m,server none,$(foreach s,0 1,$(OUT)/test_command_$(m)_$(s) $(OUT)/test_bridge_$(m)_$(s))) $(OUT)/test_zone_config $(OUT)/test_zone_random $(OUT)/test_schedule $(OUT)/test_manual $(OUT)/test_records $(OUT)/test_configure $(OUT)/test_configure_server $(OUT)/test_config_page $(OUT)/test_config_page_send $(OUT)/test_web_tcp $(OUT)/test_config_tcp $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6 $(OUT)/test_hk_tcp $(OUT)/test_matter $(OUT)/test_matter_random $(OUT)/test_matter_attacks $(OUT)/test_matter_week $(OUT)/test_matter_group $(OUT)/test_matter_event $(OUT)/test_matter_bridge $(OUT)/test_page_update
 # make run, and side by side make -j4 run: each test is a target of its own, run-<test>,
 # such as run-test_store. All of them run even if one fails. The slow ones come first,
 # so that none is left alone at the end.
 SCRIPTS := test_server_tool test_server_mode test_channel_build test_restore_tool \
-    test_restore_tcl test_upload_tool test_swd_stub test_identity_tool test_tls_trust test_flash_tool test_config_isolation test_log_page test_page_zones test_config_api test_ci_scripts
+    test_restore_tcl test_upload_tool test_swd_stub test_identity_tool test_tls_trust test_flash_tool test_config_isolation test_log_page test_page_zones test_config_api test_ci_scripts test_ib01_upstream_changes test_upstream_files
 # These run as four programs each, which share the test that takes them longest.
 PARTS   := 0 1 2 3
 IN_PARTS := test_boot test_matter_attacks
@@ -418,7 +418,7 @@ run-test_server_tool: server-tool
 	@./test_server_tool.sh $(SERVER_TOOL) $(OUT)/server-tool
 run-test_upload_tool: $(OUT)/test_fwupd
 	@./test_upload_tool.sh $< $(OUT)/upload-tool
-run-test_swd_stub run-test_restore_tcl run-test_restore_tool run-test_flash_tool run-test_channel_build run-test_config_isolation run-test_log_page run-test_page_zones run-test_server_mode run-test_ci_scripts: run-test_%: | $(OUT)
+run-test_swd_stub run-test_restore_tcl run-test_restore_tool run-test_flash_tool run-test_channel_build run-test_config_isolation run-test_log_page run-test_page_zones run-test_server_mode run-test_ci_scripts run-test_ib01_upstream_changes run-test_upstream_files: run-test_%: | $(OUT)
 	@./test_$*.sh $(OUT)/$(subst _,-,$*)
 
 run-test_config_api: $(OUT)/config_serve
@@ -444,7 +444,7 @@ $(OUT)/sha256.o: $(MBEDTLS)/library/sha256.c mbedtls_host_config.h | $(OUT)
 
 # The firmware's TLS against a self-signed server certificate as its only
 # trust anchor (docs/boards/ib01/install.md steps 3 and 7): a handshake in memory with
-# the client of protocols/server/tls.c on mbedTLS built with src/tado_mbedtls_config.h
+# network/tls_lwip.c itself (included by the test) over a fake TCP, on mbedTLS built with boards/ib01/tado_mbedtls_config.h
 # (mbedtls_tls_config.h adds the test's server). The mbedTLS files are the
 # firmware's list, read from cmake/CMakeLists.txt, plus the TLS 1.2 server.
 # test_tls_trust.sh makes the certificates and runs it.
@@ -457,15 +457,23 @@ $(OUT)/tls:
 	mkdir -p $@
 $(OUT)/tls/%.o: $(MBEDTLS)/library/%.c mbedtls_tls_config.h $(SRC)/tado_mbedtls_config.h | $(OUT)/tls
 	$(CC) $(TLS_MBEDTLS_CFLAGS) -c $< -o $@
-$(OUT)/test_tls_trust: test_tls_trust.c test.h $(TLS_OBJS) | $(OUT)
-	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -Wall -Wextra -Werror -Wshadow -Wconversion -Wno-sign-conversion \
+# What boards/ib01/lwipopts.h asks of the build, and tls_lwip.c does not depend on.
+TLS_LWIP := -Ishim -I$(ROOT)/vendor/lwip/src/include -DHOMEKIT=0 -DMATTER=0 -DSTATUS_PAGE=0 -DBRIDGE_MODEL=0 -DSERVER_MODE_NONE=0
+$(OUT)/test_tls_trust: test_tls_trust.c test.h $(ROOT)/network/tls_lwip.c $(ROOT)/network/tls.h shim/FreeRTOS.h shim/task.h $(TLS_OBJS) | $(OUT)
+	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -Wall -Wextra -Werror $(TLS_LWIP) -DSERVER_MODE_TADO=0 \
 	    $< $(TLS_OBJS) -o $@
 
-# The connection's time limits: protocols/server/tls.c itself (included by the test) over
+# Which certificate the server must have, for tanoclo with none built in and for
+# tado's cloud with its own: protocols/server/server_trust.c, included by the test.
+$(OUT)/test_server_trust_tanoclo $(OUT)/test_server_trust_tado: $(OUT)/test_server_trust_%: test_server_trust.c test.h $(ROOT)/protocols/server/server_trust.c $(ROOT)/protocols/server/cloud_guard.c $(ROOT)/network/tls.h shim/provision.h | $(OUT)
+	$(BUILD) $(CFLAGS) $(TLS_LWIP) -I$(ROOT)/protocols/server -DSERVER_MODE_TADO=$(if $(filter tado,$*),1,0) \
+	    $< $(if $(filter tado,$*),$(ROOT)/protocols/server/cloud_guard.c $(ROOT)/bridge/core/coap.c) -o $@
+
+# The connection's time limits: network/tls_lwip.c itself (included by the test) over
 # a fake TCP, with the same mbedTLS.
-$(OUT)/test_tls_timeout: test_tls_timeout.c test.h $(ROOT)/protocols/server/tls.c $(ROOT)/protocols/server/tls.h shim/FreeRTOS.h shim/task.h shim/provision.h $(TLS_OBJS) | $(OUT)
-	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -Wall -Wextra -Werror -DSERVER_MODE_TADO=0 -DSERVER_MODE_NONE=0 -DBRIDGE_MODEL=0 -DSTATUS_PAGE=0 -DHOMEKIT=0 -DMATTER=0 \
-	    -Ishim -I$(ROOT)/vendor/lwip/src/include $< $(TLS_OBJS) -o $@
+$(OUT)/test_tls_timeout: test_tls_timeout.c test.h $(ROOT)/network/tls_lwip.c $(ROOT)/network/tls.h shim/FreeRTOS.h shim/task.h $(TLS_OBJS) | $(OUT)
+	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -Wall -Wextra -Werror $(TLS_LWIP) -DSERVER_MODE_TADO=0 \
+	    $< $(TLS_OBJS) -o $@
 
 # Sending over the WebSocket: protocols/server/ws.c itself, over a fake TLS.
 $(OUT)/test_ws_send: test_ws_send.c test.h $(ROOT)/protocols/server/ws.c $(ROOT)/protocols/server/ws.h $(ROOT)/protocols/server/ws_ping.c shim/FreeRTOS.h shim/task.h $(TLS_OBJS) | $(OUT)
@@ -588,7 +596,7 @@ $(OUT)/test_configure_server: test_configure.c test_exchange.c test.h $(EXCHANGE
 	$(BUILD) $(FRAMEWORK_CFLAGS) -Wconversion \
 	    -Wno-sign-conversion -Wno-unused-function $< $(EXCHANGE_SRCS) $(FW)/bridge_configure.c -o $@
 
-# The status page's port (src/web/web_tcp.c), over the real lwIP
+# The status page's port (boards/ib01/web/web_tcp.c), over the real lwIP
 # with the options of a BRIDGE_MODEL=1 image, and room for the test's
 # clients beside the page's connection.
 LWIP          := $(ROOT)/vendor/lwip/src
@@ -609,7 +617,7 @@ $(OUT)/test_config_tcp: test_web_tcp.c page_stubs.h test.h $(SRC)/web/web_tcp.c 
 	    -I. $(CODE_INC) $(FW_INC) -I$(FW) -I$(OUT) -I$(LWIP)/include $< $(SRC)/web/web_tcp.c \
 	    $(FW)/config/config_html.S $(FW)/config/config_lock.c $(FW)/config/config_page.c $(WEB_LWIP) -o $@
 
-# Frames from the Ethernet chip to lwIP (src/net_rx.c), with 4 and with 6 receive
+# Frames from the Ethernet chip to lwIP (boards/ib01/net_rx.c), with 4 and with 6 receive
 # buffers. NET_RX=-DNET_RX_WAIT_PASSES=0 builds it as it was before frames waited,
 # for "test_net_rx_6 compare" (docs/boards/ib01/design.md "When no receive buffer is free"); its checks fail then.
 $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6: $(OUT)/test_net_rx_%: test_net_rx.c test.h net_rx/lwipopts.h $(SRC)/net_rx.c $(SRC)/net_rx.h $(SRC)/enc28j60.h $(SRC)/lwipopts.h | $(OUT)
@@ -646,7 +654,7 @@ HK_CFLAGS   := -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-reco
                -I$(HK_ADK) -I$(HK_ADK)/HAP -I$(HK_ADK)/PAL -I$(HK_ADK)/PAL/Mock \
                -I$(HK_ADK)/PAL/Crypto/MbedTLS -I$(HK_ADK)/External/HTTP \
                -I$(HK_ADK)/External/JSON -I$(HK_ADK)/External/Base64 \
-               -DMBEDTLS_CONFIG_FILE='"homekit_mbedtls_config.h"'
+               -DMBEDTLS_CONFIG_FILE='"homekit_mbedtls_config.h"' -DBOARD_MBEDTLS_CONFIG='"tado_mbedtls_config.h"'
 $(OUT)/hk:
 	mkdir -p $@
 $(OUT)/hk/mbedtls_%.o: $(MBEDTLS)/library/%.c $(ROOT)/protocols/homekit/homekit_mbedtls_config.h $(SRC)/tado_mbedtls_config.h | $(OUT)/hk
@@ -708,7 +716,7 @@ $(OUT)/matter/%.o: $(MBEDTLS)/library/%.c $(SRC)/tado_mbedtls_config.h | $(OUT)/
 MATTER_HOME := matter/home.c $(MODEL_SRCS) $(SCHEDULE_SRCS) $(FW)/command.c
 # The stack in one piece, with all its variables in two sections of their own: the
 # test puts them back to what they were at the start, as a restart does.
-MATTER_STACK := $(patsubst $(ROOT)/protocols/matter/%.c,$(OUT)/matter/stack/%.o,$(wildcard $(ROOT)/protocols/matter/*.c))
+MATTER_STACK := $(patsubst $(ROOT)/protocols/matter/%.c,$(OUT)/matter/stack/%.o,$(wildcard $(ROOT)/protocols/matter/mt_*.c))
 $(OUT)/matter/stack/%.o: $(ROOT)/protocols/matter/%.c $(wildcard $(ROOT)/protocols/matter/*.h $(ROOT)/protocols/matter/include/*.h $(FW)/include/*.h) | $(OUT)/matter
 	mkdir -p $(@D)
 	$(CC) $(MATTER_CFLAGS) -Wall -Wextra -Werror -Wundef -Wshadow -c $< -o $@
@@ -718,6 +726,9 @@ $(OUT)/matter/stack.o: $(MATTER_STACK)
 $(OUT)/test_matter: test_matter.c test.h matter/vectors.h matter/home.h $(MATTER_HOME) $(OUT)/matter/stack.o $(addprefix $(OUT)/matter/,$(addsuffix .o,$(filter-out ssl% x509%,$(MATTER_MBEDTLS)))) | $(OUT)
 	$(BUILD) $(MATTER_CFLAGS) -Wall -Wextra -Werror -Wundef -Wshadow $< $(MATTER_HOME) $(OUT)/matter/stack.o \
 	    $(addprefix $(OUT)/matter/,$(addsuffix .o,$(filter-out ssl% x509%,$(MATTER_MBEDTLS)))) -o $@
+# Its link to the framework, with a made-up stack.
+$(OUT)/test_matter_bridge: test_matter_bridge.c test.h $(ROOT)/protocols/matter/matter_bridge.c $(wildcard $(ROOT)/protocols/matter/*.h $(ROOT)/protocols/matter/include/*.h $(FW)/include/*.h) | $(OUT)
+	$(CC) $(MATTER_CFLAGS) -DBRIDGE_RECORDS=1 -Wall -Wextra -Werror -Wundef -Wshadow $< $(ROOT)/protocols/matter/matter_bridge.c -o $@
 # Random bad messages. More of them: test_matter_random <first seed> <seeds>.
 $(OUT)/test_matter_random: test_matter_random.c test_matter_event.c test_matter_week.c test_matter_group.c test_matter.c test.h matter/vectors.h matter/home.h $(MATTER_HOME) $(OUT)/matter/stack.o $(addprefix $(OUT)/matter/,$(addsuffix .o,$(filter-out ssl% x509%,$(MATTER_MBEDTLS)))) | $(OUT)
 	$(BUILD) $(MATTER_CFLAGS) -Wall -Wextra -Werror -Wundef -Wshadow -Wno-unused-function $< $(MATTER_HOME) $(OUT)/matter/stack.o \

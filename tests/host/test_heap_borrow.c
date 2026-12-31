@@ -1,4 +1,4 @@
-/* Host tests for src/heap_borrow.c, over FreeRTOS's real heap_4.c with the
+/* Host tests for boards/ib01/heap_borrow.c, over FreeRTOS's real heap_4.c with the
  * heap size the images have: a buffer is lent only while HEAP_BORROW_KEEP
  * stays free, a short or broken-up heap gives NULL and never reaches the
  * malloc-failed hook, which panics on the bridge. */

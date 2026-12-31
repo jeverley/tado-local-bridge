@@ -5,12 +5,12 @@
  * at every step of a write (as the provisioning tool, tools/server/,
  * performs it). The host names and the CA here are made up (a structurally
  * plausible DER blob, not a real certificate: the store checks only its
- * outer shape; protocols/server/tls.c parses it on the bridge).
+ * outer shape; network/tls_lwip.c parses it on the bridge).
  *
  * The flash model lets programs and erases reach the server record sectors
  * only, the tool's rule; the firmware's own driver refuses them altogether
- * (src/mx25r.c: they lie in none of the writable areas of
- * src/flash_layout.h). Checked after every cut: the record is the old one
+ * (boards/ib01/mx25r.c: they lie in none of the writable areas of
+ * boards/ib01/flash_layout.h). Checked after every cut: the record is the old one
  * or the new one, or, for a first write, none or a damaged one (never
  * another record); nothing outside the two sectors changes; no byte is
  * programmed twice without an erase. */

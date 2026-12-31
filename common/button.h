@@ -2,7 +2,7 @@
 #define BUTTON_H
 
 /* Debounce and long-press detection for the factory reset (PB10) and pair
- * (PC15) buttons, polled by the housekeeping task (src/app.c).
+ * (PC15) buttons, polled by the housekeeping task (boards/ib01/app.c).
  * Hardware independent (tests/host/test_button.c).
  *
  * A press or release counts once the raw reading has agreed for

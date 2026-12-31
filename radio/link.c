@@ -52,7 +52,7 @@ static struct link_stats stats;
  * with it (#59, link_net_key()). Written only here, by
  * the radio task, whenever the key is set or cleared; read under a
  * sequence count (odd while a write is under way), byte by byte with
- * atomic accesses. The radio task runs above the net task (src/app.c), so a
+ * atomic accesses. The radio task runs above the net task (boards/ib01/app.c), so a
  * read can be cut by a write but never a write by a read: a reader that
  * sees the count change tries again, a few times at most. The link's AES
  * key schedule holds the same key in RAM anyway (its first round key). */

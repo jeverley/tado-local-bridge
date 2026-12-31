@@ -1,5 +1,5 @@
 /* Host stand-in for FreeRTOS.h (#90): just what radio/radio_internal.h,
- * radio/radio_csl.c, radio/radio_rx.c, protocols/server/server_cfg.c and protocols/server/tls.c need, so that their tests
+ * radio/radio_csl.c, radio/radio_rx.c, protocols/server/server_cfg.c and network/tls_lwip.c need, so that their tests
  * compile them as they are. Not the kernel's API beyond that. */
 #ifndef HOST_SHIM_FREERTOS_H
 #define HOST_SHIM_FREERTOS_H
@@ -18,7 +18,7 @@ size_t xPortGetMinimumEverFreeHeapSize(void);
 
 #define configTICK_RATE_HZ ((TickType_t)1000)
 #define portTICK_PERIOD_MS ((TickType_t)1)
-#define pdMS_TO_TICKS(ms) ((TickType_t)(ms)) /* 1 ms a tick, as src/FreeRTOSConfig.h */
+#define pdMS_TO_TICKS(ms) ((TickType_t)(ms)) /* 1 ms a tick, as boards/ib01/FreeRTOSConfig.h */
 
 typedef struct {
     BaseType_t xOverflowCount;

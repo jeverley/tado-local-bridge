@@ -115,7 +115,7 @@ flowchart TB
   CLK[utc_clock] --> AN
 ```
 
-In `bridge/coordinator/`, beside the model and portable like it, reached by a protocol only through `bridge/include/bridge.h`. The last two are the bridge's own, in `src/board/`:
+In `bridge/coordinator/`, beside the model and portable like it, reached by a protocol only through `bridge/include/bridge.h`. The last two are the bridge's own, in `boards/ib01/board/`:
 
 | File | Job |
 | :--- | :--- |
@@ -439,11 +439,11 @@ The documents are not kept: they are made from this each time. A backup is this 
 
 ## Logs and the status page
 
-**Today every log line goes to the debug probe and nowhere else**, in every image, with a server or without. `log_printf()` writes to a 1 KB buffer in RAM (RTT, `src/rtt.c`), which `tools/rtt.sh` reads through an ST-Link on the SWD pads (`build.md`). With no probe attached the buffer fills after about 2 minutes and new lines are dropped (`build.md`, "Start `tools/rtt.sh` before testing") **[V]**. Nothing is written to flash or sent over the network, and a power cut empties the buffer. So wherever this document says that the bridge logs something, an owner with no probe attached never sees it.
+**Today every log line goes to the debug probe and nowhere else**, in every image, with a server or without. `log_printf()` writes to a 1 KB buffer in RAM (RTT, `boards/ib01/rtt.c`), which `tools/rtt.sh` reads through an ST-Link on the SWD pads (`build.md`). With no probe attached the buffer fills after about 2 minutes and new lines are dropped (`build.md`, "Start `tools/rtt.sh` before testing") **[V]**. Nothing is written to flash or sent over the network, and a power cut empties the buffer. So wherever this document says that the bridge logs something, an owner with no probe attached never sees it.
 
 What was **learned** is different: it is kept in the framework's store over restarts and updates ("Adopting a network"). The status page shows it beside a server.
 
-**The status page, built 2026-12-22 [V host].** Plain text, read with a browser at `http://<the bridge's address>/` on the home network, in every image with a server and the model, unless built with `STATUS_PAGE=0` (`bridge/include/status_page.h`, `src/web/web_tcp.c`):
+**The status page, built 2026-12-22 [V host].** Plain text, read with a browser at `http://<the bridge's address>/` on the home network, in every image with a server and the model, unless built with `STATUS_PAGE=0` (`bridge/include/status_page.h`, `boards/ib01/web/web_tcp.c`):
 
 ```mermaid
 flowchart LR

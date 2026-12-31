@@ -7,7 +7,7 @@
  * task's queues (link.h, radio.h), the update task (fwupd_task.h), the
  * records in flash, the lights and the clock. The interface between the two
  * (docs/bridge-interfaces.md) is the real one: the framework's core (bridge/core)
- * on src/board/core.c.
+ * on boards/ib01/board/core.c.
  *
  * The session keeps its state in static variables, so every case runs in a
  * process of its own, as after a restart. Built for tanoclo and for tado's
@@ -33,9 +33,9 @@
 #include "server/pair_request.h"
 #include "server/server_cfg.h"
 #include "server/session.h"
-#include "server/tls.h"
+#include "server/server_trust.h"
 #include "server/ws.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 #include "test.h"
 #include "watchdog.h"
 
@@ -288,7 +288,7 @@ const char *ws_reason(void) {
     return "the test closed it";
 }
 static bool tls_ok = true;
-bool        tls_setup(void) {
+bool        server_trust_setup(void) {
     return tls_ok;
 }
 
@@ -386,7 +386,7 @@ bool link_message_put(const uint8_t ipv6[16], uint16_t port, const uint8_t *coap
     d->len = len;
     return true;
 }
-/* The buffer for a new device's messages (src/heap_borrow.h). */
+/* The buffer for a new device's messages (boards/ib01/heap_borrow.h). */
 static unsigned lends;
 static int      lent;
 void           *heap_borrow(size_t n) {
@@ -411,7 +411,7 @@ void radio_notify_link(void) {
 void radio_request_remote_pairing(void) {
     asked_pairing++;
 }
-uint8_t network_channel(void) {
+uint8_t radio_network_channel(void) {
     return 26;
 }
 bool radio_pairing_open(void) {
@@ -432,7 +432,7 @@ static void lists(const uint8_t ipv6[16]) {
 static void device_sends(const uint8_t ipv6[16], uint16_t mid, const char *path) {
     lists(ipv6);
     uint8_t *f = up.msg[(up.first + up.n) % 64u];
-    size_t   n = request(f + HDR, COAP_CON, COAP_POST, mid, path, (const uint8_t *)"\x01\x02\x03", 3);
+    size_t n = request(f + HDR, COAP_CON, COAP_POST, mid, path, (const uint8_t *)"\x01\x02\x03", 3);
     relay_frame_header(f, ipv6, 5683, n);
     up.len[(up.first + up.n) % 64u] = HDR + n;
     up.n++;
@@ -487,10 +487,11 @@ void fwupd_info(struct fwupd_info *out) {
 size_t fwupd_status_text(char *buf, size_t cap) {
     return (size_t)snprintf(buf, cap, "run 0123 boot none");
 }
-const struct fwimg_desc image_desc = {.fw_version = 7};
-const char build_id[BUILD_ID_LEN + 1u] = "abcdef0";
-uint32_t   watchdog_reset_csr(void) {
-    return WDG_CSR_SFTRSTF;
+const struct fwimg_desc image_desc                  = {.fw_version = 7};
+const char              build_id[BUILD_ID_LEN + 1u] = "abcdef0";
+static uint32_t         reset_csr                   = WDG_CSR_SFTRSTF;
+uint32_t                watchdog_reset_csr(void) {
+    return reset_csr;
 }
 static bool     led[LED_COUNT];
 static unsigned led_changes[LED_COUNT];
@@ -1460,7 +1461,7 @@ static void case_reports(void) {
     CHECK(nth("d/" SERIAL "/sen", 0) != NULL);
     CHECK(nth("d/" SERIAL "/err", 0) != NULL);
     /* The config it knows is asked for by its tag, and kept on 2.03. */
-    const struct sent *c = nth("d/" SERIAL "/config", 0);
+    const struct sent *c   = nth("d/" SERIAL "/config", 0);
     size_t             pos = 0;
     unsigned           num = 0;
     CHECK(c != NULL && coap_next_option(&c->m, &pos, &num, &v, &vl));
@@ -1515,6 +1516,26 @@ static void case_config(void) {
     CHECK_EQ(etag_clears, 1);
 }
 
+/* Why the board started, from the flags of its reset. */
+static void case_start_reason(void) {
+    static const struct {
+        uint32_t         csr;
+        enum board_start is;
+    } reset[] = {
+        {0, BOARD_START_UNKNOWN},
+        {WDG_CSR_PORRSTF | WDG_CSR_BORRSTF, BOARD_START_POWER},
+        {WDG_CSR_BORRSTF, BOARD_START_BROWNOUT},
+        {WDG_CSR_IWDGRSTF, BOARD_START_WATCHDOG},
+        {WDG_CSR_SFTRSTF, BOARD_START_SOFTWARE},
+    };
+    uint32_t before = reset_csr;
+    for (unsigned i = 0; i < sizeof reset / sizeof reset[0]; i++) {
+        reset_csr = reset[i].csr;
+        CHECK_EQ(board_start_reason_get(), reset[i].is);
+    }
+    reset_csr = before;
+}
+
 /* ---------------------------------------------------------------------------------------------------------------
  */
 static const struct {
@@ -1526,6 +1547,7 @@ static const struct {
     {"waits for the records and the network", case_waits_for_records},
     {"no identity", case_no_identity},
     {"no server", case_no_server},
+    {"why it started", case_start_reason},
     {"login refused", case_login_refused},
     {"login not answered", case_login_not_answered},
     {"server unreachable", case_server_unreachable},

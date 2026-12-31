@@ -11,7 +11,7 @@ A first step: the bridge framework (`bridge/`) runs on an ESP32-S3, so far only 
 | Pairing | Refused, as it would have to send |
 | Listener | On the config page the board can be set to listen to a home's own tado bridge instead, and to log what it hears. It sends nothing ([`docs/debug-log.md`](../../docs/debug-log.md)) |
 | Network | Wi-Fi by default (`main/network_wifi.c`), with its details from a phone. It is only built so far, as the emulator has no Wi-Fi: there an Ethernet of its own takes the place (`main/network_emulator.c`) |
-| The time | Works: from the time server the router names, or a public one. The IB01's own checks of each answer (`common/coord_sntp.c`) |
+| The time | Works: from the time server the router names, or a public one. The IB01's own checks of each answer (`network/coord_sntp.c`) |
 | Config page | Works: `http://<address>/`, as on the IB01. The log has the address |
 | Updates | From the config page, with the old image back if the new one fails. In the emulator only so far |
 | Bridge identity and network | Read from the partition `radio`, if they are there. Nothing puts them there yet, except in the emulator |

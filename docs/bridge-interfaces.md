@@ -8,7 +8,7 @@ Pairing, updates and a restart are not a server's business alone. HomeKit, Matte
 
 - **One core in every image.** It relays messages and manages the bridge: the pairing window, new devices, updates, versions, restart.
 - **Three parts to add:** the model, the coordinator and a page in the browser.
-- **One interface to the board**, `board_interface.h`, which only the framework uses.
+- **One interface to the board**, `board_interface.h`, which only the framework uses. What the machine offers whatever runs on it, such as random numbers and the log, is in `board_system.h`, for protocols too.
 - **Nothing changes** for a server or a device: the same messages in the same order. Flash is laid out as today.
 
 ```mermaid
@@ -29,6 +29,7 @@ flowchart TB
     CR["Core<br/>carries every message, manages the bridge"]
     DL["Debug log<br/>planned"]
     BI["Board interface<br/>board_interface.h"]
+    BS["What the machine offers<br/>board_system.h"]
   end
   FI["Firmware<br/>radio, pairing, flash, network<br/>on this bridge or an ESP32-S3"]
   LI["Listener<br/>in place of the firmware's radio part,<br/>only on an ESP32-S3"]
@@ -54,6 +55,8 @@ flowchart TB
   PG -.->|shows| DL
   DL -.->|takes copies| CR
   ST <--> BI
+  MA --> BS
+  BS --> FI
   CR <-->|every message| BI
   BI <-->|messages, time, storage, sending| FI
   FI <-->|radio| DE
@@ -201,15 +204,16 @@ An image with no server has none of these.
 
 ### The board: `board_interface.h`
 
-"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead.
+"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Nine of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, and any other file of a board's but `store_layout.h`.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |
 | Core | 26 | Sending to a device, its messages, the device list, new devices, pairing window, network key, updates, identity, what the bridge is, restart, light, log, borrowing memory, whether the network and the device list are there |
 | Model | 10 | Storage, whether an update is confirmed, locks, a device's serial, random numbers |
 | Coordinator | 1 | Removing a device |
+| Matter | 1 | Why the board started |
 | Config page | 1 | SHA-256, for the integrations' key |
-| **Total** | **38** | |
+| **Total** | **39** | |
 
 The status page needs none of its own. The page's build, server and uptime come from `bridge_info_get()`, with the serial and the images.
 
@@ -265,7 +269,7 @@ With the debug probe attached, for every image, as none has run on a bridge.
 
 - **Before** `session.c` did two jobs: it talked to the server, and it reached into about ten of the firmware's modules to do what the server asks of the bridge.
 - **Now** it talks to the server alone, and asks the bridge framework for the rest. The framework's core is in `bridge/core/`: `relay.c` passes messages on and knows the home's devices, `uplink_hold.c` holds a new device's messages, `manage.c` manages the bridge, and `coap.c` is the message format.
-- **The firmware** provides `board_interface.h` in `src/board/`: `core.c` for the core, `model.c` and `storage.c` for the model.
+- **The firmware** provides `board_interface.h` in `boards/ib01/board/`: `core.c` for the core, `model.c` and `storage.c` for the model.
 - **Nothing changes** for a server, a device or a user: the same messages in the same order, and no change to what is kept in flash.
 - **The order around a new device** is the risky part. A test of the whole session came first, and its checks pass unchanged after each step.
 - **This does not finish the ESP32 side.** The TLS connection and two flash records need their own work ("What this leaves").
@@ -332,14 +336,14 @@ The rules are as before.
 | :--- | :--- |
 | `radio/pair_found.[ch]` holds the radio's queue of new devices, and the report's message, answer, repeats and second copies | The queue stayed. The rest is in `protocols/server/joiner_report.[ch]` |
 | `radio/pair_remote.[ch]` holds the request to the radio, and the server's message, its checks and its copies | The request stayed. The rest is in `protocols/server/pair_request.[ch]` |
-| The table of the home's devices was in `session.c`, and again in `src/board/coord_port.c` for no server | Once, in `bridge/core/relay.c`, for every image |
+| The table of the home's devices was in `session.c`, and again in `boards/ib01/board/coord_port.c` for no server | Once, in `bridge/core/relay.c`, for every image |
 | Sending to a device, and reading the device list at boot were written twice, in the same two files | Once, beside that table. Since 2026-12-27 nothing is read at boot: `members_has()` asks the board's list each time. Only the core may send, so nothing goes to a device that is not the home's |
 | The default image relayed by itself, and an image with the framework through it | One relay, `bridge/core/relay.c` |
 | `protocols/server/uplink_hold.[ch]` held the messages of a new device | `bridge/core/uplink_hold.[ch]` |
 | Tado mode's rule against firmware requests was checked before the framework | In the function that takes every message for the server, so no way goes around it |
 | `bridge/core/members.c` also refused firmware for devices in tado mode | That rule is in the session, before the check for the home's devices. Only a server can send firmware |
 | The power light's code for a missing identity, the log line for a full queue of new devices, and the channel in the pairing log line | The firmware does these itself |
-| `report.c` read the update task's state | `src/board/image_report.c` does, for `core.c`, and says it in the framework's own terms |
+| `report.c` read the update task's state | `boards/ib01/board/image_report.c` does, for `core.c`, and says it in the framework's own terms |
 
 The table is the one place where the core and the session share memory. Both use it from the same task. Passing entries through functions instead would mean rewriting how neighbours are reported, for no gain today.
 
@@ -369,9 +373,9 @@ Flash and memory in bytes **[V build]**. The memory is as before, or 16 bytes le
 
 ## What this leaves
 
-- **TLS.** `tls.c` calls lwIP directly from its own task. An ESP32 runs lwIP in a task of its own, so that file needs changes there, or a small layer for the network connection.
+- **TLS.** `network/tls.h` is the same for every board and knows nothing of the server. `tls_lwip.c` calls lwIP directly from the network task. An ESP32 runs lwIP in a task of its own, so it gets a version of its own, on ESP-IDF's `esp-tls`, not built yet.
 - **Two flash records.** `server_cfg.c` (which server) and `etag.c` read and write this bridge's own record format through `protocols/server/server_records.h`. An ESP32 with a server needs a place for the two in its `store_layout.h` and its partition, and a store port that may write the ETag.
-- **The task.** `session.c`, `ws.c` and `tls.c` use FreeRTOS for the time. ESP-IDF has it too.
+- **The task.** `session.c` and `ws.c` use FreeRTOS for the time. ESP-IDF has it too.
 - **The step after.** With those done the folder can become `servers/`, as in [`bridge-framework.md`](bridge-framework.md).
 
 ## Decided 2026-12-23 (jeverley)

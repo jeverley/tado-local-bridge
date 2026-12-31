@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Enable once per clone with: git config core.hooksPath .githooks
 #
-# 1. Format staged C sources under src/, radio/, common/, bridge/, boards/
+# 1. Format staged C sources under radio/, common/, bridge/, boards/
 #    and protocols/ (not Matter's) with clang-format (.clang-format).
 #    A fully staged file is formatted in place and re-staged. A file with
 #    unstaged changes as well is only checked, so the hook never stages work
@@ -12,7 +12,6 @@ top="$(git rev-parse --show-toplevel)"
 cd "$top"
 
 mapfile -t files < <(git diff --cached --name-only --diff-filter=ACMR -- \
-    'src/*.c' 'src/*.h' 'src/*.cpp' 'src/*.hpp' \
     'radio/*.c' 'radio/*.h' 'common/*.c' 'common/*.h' \
     'protocols/homekit/*.c' 'protocols/homekit/*.h' 'protocols/server/*.c' 'protocols/server/*.h' \
     'bridge/*.c' 'bridge/*.h' 'boards/*.c' 'boards/*.h')

@@ -12,7 +12,7 @@
  * an entry changes in place when it is removed, comes back, or its slot is
  * reused, and devlist_bind() empties the list for a new network. */
 static struct store_devlist list;
-/* A frame handled while the flash works (src/mx25r.h) runs inside
+/* A frame handled while the flash works (boards/ib01/mx25r.h) runs inside
  * devlist_run(), which writes the list as it is: during a write, entries
  * below list.n do not change. A removal, or a removed device pairing
  * again, waits in these until the write ends; a slot is not reused

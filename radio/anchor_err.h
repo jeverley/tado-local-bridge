@@ -29,7 +29,7 @@
  * (radio/csl.h CSL_GUARD_PPM). */
 #define ANCHOR_ERR_PPM 30u
 /* Longest text of a line (without CRLF): one log line holds 189 characters
- * and CRLF (src/log.c, common/log_fmt.h). */
+ * and CRLF (boards/ib01/log.c, common/log_fmt.h). */
 #define ANCHOR_ERR_LINE_MAX 188u
 
 struct anchor_err_sample {

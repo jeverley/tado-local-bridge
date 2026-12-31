@@ -30,12 +30,31 @@ void board_info_get(struct bridge_info *out) {
 void board_restart(void) {
     esp_restart();
 }
+enum board_start board_start_reason_get(void) {
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON:
+            return BOARD_START_POWER;
+        case ESP_RST_BROWNOUT:
+            return BOARD_START_BROWNOUT;
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT:
+            return BOARD_START_WATCHDOG;
+        case ESP_RST_SW:
+        case ESP_RST_PANIC:
+            return BOARD_START_SOFTWARE;
+        default:
+            return BOARD_START_UNKNOWN;
+    }
+}
 void board_light_set(bool on) {
     (void)on;
 }
 void board_log_write(const char *line) {
     ESP_LOGI("bridge", "%s", line);
 }
+/* The loop gives a protocol its turn every few milliseconds anyway (main.c). */
+void board_wake(void) {}
 
 #define MEMORY_KEEP 32768u /* for the board itself */
 void *board_memory_borrow(size_t n) {

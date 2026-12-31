@@ -1,7 +1,7 @@
 /* Little-endian loads and stores at any alignment, for the formats in
- * flash: the slot header and the image descriptor (src/fwimg.c), the
+ * flash: the slot header and the image descriptor (boards/ib01/fwimg.c), the
  * records and the counter log (radio/store.c). The bootloader uses them
- * through those two files and src/boot/bootctl.c. */
+ * through those two files and boards/ib01/boot/bootctl.c. */
 #ifndef LE_H
 #define LE_H
 

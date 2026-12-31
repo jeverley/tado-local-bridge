@@ -1,6 +1,6 @@
 /* mbedTLS configuration for the host tests (#17): only the AES block cipher
- * that radio/ccm.c uses and SHA-256 for the image checks (#24, src/fwimg.c),
- * built from the same vendor/mbedtls sources as the firmware. The firmware's own configuration is src/tado_mbedtls_config.h. */
+ * that radio/ccm.c uses and SHA-256 for the image checks (#24, boards/ib01/fwimg.c),
+ * built from the same vendor/mbedtls sources as the firmware. The firmware's own configuration is boards/ib01/tado_mbedtls_config.h. */
 #ifndef MBEDTLS_HOST_CONFIG_H
 #define MBEDTLS_HOST_CONFIG_H
 

@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 /* The device list record (#61): loaded at boot, bound to the network by
- * network_boot() (radio/network.c logs which), written at a quiet moment
+ * radio_network_boot() (radio/radio_network.c logs which), written at a quiet moment
  * when a device is listed that the flash does not hold yet
  * (radio/devlist.h). A write is one sector erase and one record program, as
  * a network record's (#22: the receiver is served throughout, the

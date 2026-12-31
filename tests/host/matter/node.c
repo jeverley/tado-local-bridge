@@ -2,7 +2,7 @@
 #include "bridge_apps.h"
 #include "home.h"
 
-#include "matter_lwip.h"
+#include "matter_net.h"
 #include "matter_port.h"
 
 #include "lwip/etharp.h"
@@ -154,7 +154,7 @@ static err_t out(struct netif *nif, struct pbuf *p) {
     return ERR_OK;
 }
 
-/* As eth_netif_init() of src/net.c. */
+/* As eth_netif_init() of boards/ib01/net.c. */
 static err_t up(struct netif *nif) {
     static const uint8_t mac[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
     nif->name[0]                = 'e';
@@ -181,7 +181,7 @@ void node_init(uint32_t now, uint64_t seed) {
     netif_set_link_up(&eth);
     home_reset();
     matter_init(now);
-    if (!matter_lwip_init(&eth)) {
+    if (!matter_net_init()) {
         node_log("no room for the ports", 0);
     }
 }
@@ -198,7 +198,7 @@ void node_step(uint32_t now, const uint8_t *frame, size_t n) {
         }
     }
     sys_check_timeouts();
-    matter_lwip_poll();
+    matter_net_poll();
     home_run(now);
     more = matter_poll(now);
     /* The owner presses "Add an app" once, if there is none. */

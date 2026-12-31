@@ -34,7 +34,7 @@
  * The opcode and address rules of all three builds, and the CRC, are in
  * stub_policy.h (host-tested by tests/host/test_swd_policy.c).
  *
- * Pins (docs/boards/ib01/hardware.md "Pin map so far", src/board.h): SPI1 SCK/MISO/MOSI on
+ * Pins (docs/boards/ib01/hardware.md "Pin map so far", boards/ib01/board.h): SPI1 SCK/MISO/MOSI on
  * PA5/PA6/PA7, AF5 (stm32f411ce.txt:2786-2799); radio CSn PA4, kept high
  * the whole time; flash CS# PB9. Only those GPIO fields are written, by
  * read-modify-write; PA13/PA14 (SWD) and PB6/PB7 (HomeKit I2C) are never
@@ -49,7 +49,7 @@
  * `reset init`, whose target/stm32f4x.cfg event (restore.tcl: the same
  * register writes) runs the core at 64 MHz from the HSI through the PLL,
  * APB2 undivided: PCLK2 = 64 MHz. SPI1 at fPCLK/16 = 4 MHz, below the
- * 6 MHz the firmware runs this bus at (src/spi1.c). Any other clock
+ * 6 MHz the firmware runs this bus at (boards/ib01/spi1.c). Any other clock
  * stays safe: 1 MHz on the bare 16 MHz HSI, 6.25 MHz at the 100 MHz
  * maximum, all under the flash's 33 MHz for every command used here
  * (READ, and RDID, RDSR, WREN, WRDI, SE, PP: mx25r1635f.txt:3268-3271). */
@@ -126,7 +126,7 @@ _Static_assert((PB_TOUCHED & ((1u << 6) | (1u << 7))) == 0, "never PB6/PB7 (Home
 /* Bounds of the waits, counted in RDSR polls. One RDSR is 16 SCK periods
  * at least; SCK is PCLK2/16 and PCLK2 is at most 100 MHz, so SCK is at
  * most 6.25 MHz and one poll takes at least 2.56 us at any clock. Twice
- * the worst-case cycle times (as src/mx25r.c): tSE max 240 ms
+ * the worst-case cycle times (as boards/ib01/mx25r.c): tSE max 240 ms
  * (mx25r1635f.txt:3340-3341, 3435-3436) -> 480 ms / 2.56 us = 187500;
  * tPP max 10 ms (:3337-3338) -> 20 ms / 2.56 us = 7813. At the 4 MHz SCK
  * of a `reset init` start the bounds are >= 800 ms and >= 40 ms. */
@@ -251,7 +251,7 @@ static void bus_init(void) {
     field(GPIOB, 0x00u, PB_FLASH_CS, 2u, 1u);
 
     /* PA5-PA7 AF5; MISO pulled up so an undriven line reads 0xFF, as in
-     * src/spi1.c. */
+     * boards/ib01/spi1.c. */
     OTYPER(GPIOA) &= ~((1u << PA_SCK) | (1u << PA_MOSI));
     field(GPIOA, 0x0Cu, PA_MISO, 2u, 1u);
     field(GPIOA, 0x20u, PA_SCK, 4u, 5u);
@@ -360,7 +360,7 @@ static enum status do_read(uint32_t addr, uint32_t len) {
 #ifdef STUB_WRITES
 /* Sector writers: one whole 4 KB sector from buf[0..4095]. The
  * datasheet's program/erase flow with the fail flags (mx25r1635f.txt:
- * 1281-1330, Figure 13), as src/mx25r.c does it: WREN, RDSR until WEL = 1,
+ * 1281-1330, Figure 13), as boards/ib01/mx25r.c does it: WREN, RDSR until WEL = 1,
  * the command, RDSR until WIP = 0, WEL = 0, then RDSCUR fail flag = 0. A
  * program or erase on a protected area is ignored and clears WEL
  * (:1352-1357, 2151-2153, 2325-2326) and sets the fail flag (:2521-2527);

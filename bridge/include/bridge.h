@@ -3,8 +3,8 @@
 
 /* The bridge framework (bridge/) joins the devices' network to local
  * protocols. This is its one interface for those, such as HomeKit or Matter,
- * and for the status page (src/status) (docs/bridge.md). They include this header and nothing else
- * of bridge/, which tests/host/check_layers.sh checks.
+ * and for the status page (bridge/status) (docs/bridge.md). They include this header and nothing
+ * else of bridge/, which tests/host/check_layers.sh checks.
  *
  *   Read       what the home does and how it is set up;
  *   Command    what the owner wants now: a target, off, back to the schedule;

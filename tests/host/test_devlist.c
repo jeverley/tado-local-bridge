@@ -33,7 +33,7 @@ static struct {
     unsigned area_calls;
     unsigned programs, erases, ops;
     uint32_t rnd;
-    /* A frame handled inside flash work (src/mx25r.h: the driver serves the
+    /* A frame handled inside flash work (boards/ib01/mx25r.h: the driver serves the
      * radio between its status polls) may call devlist_heard(): the next
      * program first hears this address. */
     const uint8_t *heard_in_write;
@@ -1031,7 +1031,7 @@ static void test_module(void) {
     boot(true, t, &info);
     CHECK_EQ(devlist_bind(idc), DEVLIST_BIND_OTHER);
 
-    /* A new network after the boot (network_create()): the list loaded
+    /* A new network after the boot (radio_network_create()): the list loaded
      * for the old one is not taken, and the list empties. */
     boot(true, t, &info);
     CHECK_EQ(devlist_bind(idb), DEVLIST_BIND_LOADED);

@@ -1,4 +1,4 @@
-/* Host test for src/fwupd_task.c, the real file: the order in which the update
+/* Host test for boards/ib01/fwupd_task.c, the real file: the order in which the update
  * task sees blocks, cancels and results when the net task comes in between at
  * the worst moment. The net task has the higher priority, so it runs wherever
  * the update task is woken or waits; here that is the test's own code. */

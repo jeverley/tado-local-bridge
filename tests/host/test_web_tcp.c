@@ -1,5 +1,5 @@
-/* The status page's port (src/web/web_tcp.c) over the real lwIP
- * with the firmware's options (src/lwipopts.h), against a client in the same
+/* The status page's port (boards/ib01/web/web_tcp.c) over the real lwIP
+ * with the firmware's options (boards/ib01/lwipopts.h), against a client in the same
  * stack: what one interface sends comes back to it. Built a second time with no server, so with
  * the config page (bridge/include/config_page.h) behind the port. */
 #include "web/web_tcp.h"

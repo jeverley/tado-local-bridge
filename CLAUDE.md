@@ -1,6 +1,6 @@
 # tado-local-bridge
 
-A bridge framework for tado's devices (`bridge/`), with protocols (`protocols/`: Matter, HomeKit, a server), for more than one board. The first board is the tado Internet Bridge (IB01): STM32F411 + CC110L radio + ENC28J60 Ethernet + MX25R1635F flash, with its code in `src/`. The second is an ESP32-S3 (`boards/esp32s3/`). Both share the radio code in `radio/` and small helpers in `common/`, which holds only what more than one part uses. It is a project of its own, which began as a fork of aavdiere/tado-bridge-firmware. That fork, jeverley/tado-bridge-firmware, stays for its open pull requests to the original project, and nothing new is developed there. The owner has no bench, so nothing since v0.1.0 has run on hardware (`docs/decisions.md`).
+A bridge framework for tado's devices (`bridge/`), with protocols (`protocols/`: Matter, HomeKit, a server), for more than one board. The first board is the tado Internet Bridge (IB01): STM32F411 + CC110L radio + ENC28J60 Ethernet + MX25R1635F flash, with its code in `boards/ib01/`. The second is an ESP32-S3 (`boards/esp32s3/`). Both share the radio code in `radio/`, the home network's side in `network/` and small helpers in `common/`, which holds only what more than one part uses. It is a project of its own, which began as a fork of aavdiere/tado-bridge-firmware. That fork, jeverley/tado-bridge-firmware, stays for its open pull requests to the original project, and nothing new is developed there. The owner has no bench, so nothing since v0.1.0 has run on hardware (`docs/decisions.md`).
 
 "The owner" in these rules, and where the notes repeat them, is who runs this project and works with Claude, today jeverley. A name with a date says who took a decision.
 
@@ -11,8 +11,10 @@ A bridge framework for tado's devices (`bridge/`), with protocols (`protocols/`:
 - `docs/open-questions.md`: what is still open, with a status summary at the top.
 - `docs/boards/ib01/test-bench.md`: bench setup, what Claude may do on hardware, and how the stock network is protected.
 - `docs/hardware-plan.md`: the way to real hardware. The plan of each part is in its own note.
-- `docs/history/prototype-plan.md` and `docs/history/status.md`: the stages up to v0.1.0, as history. Their milestones and issue numbers (`#N`) are the original project's. This repo has no issues.
+- `docs/history/prototype-plan.md` and `docs/history/status.md`: the stages up to v0.1.0, as history. Their milestones and issue numbers (`#N`) are the original project's. The issues here are others: so far only upstream changes for the IB01 (`docs/build.md`, "IB01: upstream changes").
 - Source citations such as `freedo/...`, `tanoclo/...`, `Tado_Hardware_Teardown.wiki/...` refer to sibling folders of this repo (`../freedo`, `../tanoclo`, ...).
+
+**Each board's own rules are in `boards/<board>/CLAUDE.md`,** where it has any. Read them before working on that board. Also, before you move, rename, split, merge or remove a file in any folder, or move code from one file to another, look whether `boards/ib01/upstream-files.tsv` names it. If so, follow `boards/ib01/CLAUDE.md`.
 
 Before changing code, read the docs for that part, found through `docs/README.md`. For anything in `bridge/`, start with `docs/bridge-framework.md` and `docs/bridge-interfaces.md`, and add `docs/coordinator.md` for rooms, schedules and `SERVER_MODE=none`. If the docs and the code disagree, say so before building on either.
 

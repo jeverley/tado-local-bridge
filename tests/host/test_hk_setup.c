@@ -33,7 +33,7 @@ void fw_panic(const char *what, const char *file, int line) {
     printf("panic: %s at %s:%d\n", what, file, line);
     exit(1);
 }
-/* mbedTLS allocates through these (src/tado_mbedtls_config.h). */
+/* mbedTLS allocates through these (boards/ib01/tado_mbedtls_config.h). */
 void *tls_calloc(size_t n, size_t size) {
     return calloc(n, size);
 }

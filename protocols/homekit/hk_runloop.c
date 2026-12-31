@@ -8,7 +8,7 @@
 
 /* --- Clock --------------------------------------------------------------------- */
 /* The 32-bit millisecond count extended to 64 bits. The net task reads it
- * at least every POLL_MS (src/net.c), far more often than every 49 days, so
+ * at least every POLL_MS (boards/ib01/net.c), far more often than every 49 days, so
  * no wrap is missed. Never backwards, as HAPPlatformClock.h requires. */
 static uint32_t clock_last;
 static uint64_t clock_high;

@@ -543,7 +543,7 @@ proc phase_check {} {
         set c [xcrc [expr {$i * $PIECE}] $PIECE]
         if {$c != [lindex $XCRC $i]} {
             incr diff
-            # Update slots 0x000000-0x0FFFFF (src/flash_layout.h), then the
+            # Update slots 0x000000-0x0FFFFF (boards/ib01/flash_layout.h), then the
             # records and the rest.
             if {$i < 256} { incr slots }
             lappend list [format 0x%06x [expr {$i * $PIECE}]]
@@ -568,7 +568,7 @@ proc phase_check {} {
     return 1
 }
 
-# The frame counter log, sectors 0x104000 and 0x105000 (src/flash_layout.h;
+# The frame counter log, sectors 0x104000 and 0x105000 (boards/ib01/flash_layout.h;
 # docs/boards/ib01/design.md "Counter log"): 8-byte entries, reserved_until (u32,
 # little-endian) then its bitwise inverse; an entry is valid if the two
 # match (radio/store.c ctr_scan()). If the bridge's highest valid entry is

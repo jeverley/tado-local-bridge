@@ -8,7 +8,7 @@ What it takes to run Matter beside a server on the original bridge. Findings of 
 
 - **Measure again before building.** The figures are of the code of that day, which has grown since. File and function names may have changed too. "Room" is what the notes now call a zone.
 - **Decided since** (jeverley, 2026-12-30), for an image with a server and Matter alone: Matter writes no schedules there and makes no changes with a duration, so the hot water has no boost there. **With no server Matter has the boost,** and that is built ([`matter.md`](../../matter.md), "Boost and modes of the hot water"). Where "Hot water", "What an app can do" and "Steps" leave the boost open, that counts.
-- **In `main` already:** a frame waits in the Ethernet chip when no receive buffer is free (`src/net_rx.c`). The other savings below are not taken from the trial.
+- **In `main` already:** a frame waits in the Ethernet chip when no receive buffer is free (`boards/ib01/net_rx.c`). The other savings below are not taken from the trial.
 
 **[V]** measured on a bridge, by the original project before Matter. **[V build]** read from an image. **[D]** documented. **[I]** inferred.
 
@@ -26,10 +26,10 @@ The build refuses a server with Matter. The trial had an option of its own to al
 | Change | In which images | Saved |
 | :--- | :--- | ---: |
 | A subscription keeps its paths in 16 bits (`protocols/matter/mt_im.c`) | Both with Matter | 296 |
-| Matter's messages are sent from where they are, not copied into lwIP's heap first (`src/matter/matter_lwip.c`) | Both with Matter | No fixed memory, about 1.3 KB of lwIP's heap at its fullest **[I]** |
-| lwIP remembers 4 destinations, not 12 (`src/lwipopts.h`) | Server and Matter | 320 |
-| 4 receive buffers, not 6 (`src/lwipopts.h`) | Server and Matter | 3,104 |
-| A frame waits in the Ethernet chip when no buffer is free (`src/net_rx.c`) | All | None, it costs up to 16 |
+| Matter's messages are sent from where they are, not copied into lwIP's heap first (`protocols/matter/matter_net.c`) | Both with Matter | No fixed memory, about 1.3 KB of lwIP's heap at its fullest **[I]** |
+| lwIP remembers 4 destinations, not 12 (`boards/ib01/lwipopts.h`) | Server and Matter | 320 |
+| 4 receive buffers, not 6 (`boards/ib01/lwipopts.h`) | Server and Matter | 3,104 |
+| A frame waits in the Ethernet chip when no buffer is free (`boards/ib01/net_rx.c`) | All | None, it costs up to 16 |
 
 **Checked** on a computer, 27 December 2026: all host tests, the seven images and the code that answers a device in time (the same as without the trial), the eight runs with real apps, and 15 minutes of the fuzzer. All of that is with no server. The image with both was only linked. The eight runs and the fuzzer came before frames waited in the chip, whose code they do not have.
 
@@ -51,7 +51,7 @@ Leaving out groups would save 676 and each app 1,128, measured on an older image
 
 ### Are four receive buffers enough?
 
-Yes, now that a frame waits in the Ethernet chip when none is free (`src/net_rx.c`). As it was, not even six were.
+Yes, now that a frame waits in the Ethernet chip when none is free (`boards/ib01/net_rx.c`). As it was, not even six were.
 
 - **Only the server's data holds buffers,** until the session reads it. Matter copies a message and gives its buffer back at once **[D]**.
 - **Each frame takes a whole buffer,** so a few short messages from the server can hold them all while the task is in a long step **[D]**. At most 2 of 6 were in use on a bridge, with a server alone **[V]**.

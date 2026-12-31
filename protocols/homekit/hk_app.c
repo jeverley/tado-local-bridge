@@ -1,8 +1,8 @@
-/* HomeKit on the net task (src/local_protocol.h): the platform, the accessory
+/* HomeKit on the net task (bridge/include/bridge_protocol.h): the platform, the accessory
  * server's storage and the bridge accessory. */
 #include "bridge.h"
 #include "bridge_manage.h"
-#include "local_protocol.h"
+#include "bridge_protocol.h"
 
 #include "hap_crypto_port.h"
 #include "hk_config.h"
@@ -18,12 +18,12 @@
 #include "HAP.h"
 #include "HAPAccessorySetup.h"
 
+#include "board_system.h"
 #include "crc32.h"
 #include "devlist.h"
 #include "log.h"
 #include "lwip/netif.h"
-#include "net.h"
-#include "server/tls.h"
+#include "tls.h"
 #include "watchdog.h"
 
 #include "FreeRTOS.h"
@@ -288,11 +288,7 @@ void hap_crypto_port_breathe(void) {
 }
 
 /* --- Net task --------------------------------------------------------------------- */
-void local_protocol_boot(void) {
-    while (!bridge_kvs_is_ready()) {
-        watchdog_checkin(WDG_NET);
-        vTaskDelay(pdMS_TO_TICKS(10));
-    }
+void protocol_start(void) {
     struct bridge_info info;
     bridge_info_get(&info);
     snprintf(serial, sizeof serial, "%s", info.serial[0] ? info.serial : "unknown");
@@ -333,7 +329,7 @@ static void start_bridge(void) {
 
 /* What HomeKit would show has changed: once it has stayed so for
  * HK_RELAYOUT_MS (devices come in one by one after a boot), stop the
- * server; state_changed() then sees it idle and local_protocol_poll() starts it with
+ * server; state_changed() then sees it idle and protocol_poll() starts it with
  * the new list. A controller connected meanwhile reconnects. */
 static void relayout(void) {
     static uint32_t since;
@@ -370,7 +366,8 @@ static void relayout(void) {
     }
 }
 
-static void start(struct netif *netif) {
+static void start(void) {
+    struct netif *netif          = netif_default;
     platform.ip.tcpStreamManager = hk_tcp_manager(HK_TCP_PORT);
     platform.ip.serviceDiscovery = hk_sd_init(netif, netif_get_hostname(netif));
 
@@ -384,7 +381,7 @@ static void start(struct netif *netif) {
     start_bridge();
 }
 
-void local_protocol_reset_request(bool everything) {
+void protocol_reset_request(bool everything) {
     /* The domains HAPRestoreFactorySettings() purges
      * (HAPAccessoryServer+Reset.c); provisioning and the manufacturer's
      * domains, the setup information among them, stay. */
@@ -395,12 +392,12 @@ void local_protocol_reset_request(bool everything) {
         BRIDGE_KVS_DOMAIN_FRAMEWORK, /* last: only with everything */
     };
     bridge_kvs_reset_request(drop, everything ? sizeof drop : sizeof drop - 1u);
-    net_wake();
+    board_wake();
 }
 
-bool local_protocol_poll(struct netif *netif, bool has_addr) {
+bool protocol_poll(uint32_t now_ms, bool has_address) {
     if (bridge_kvs_reset_is_pending()) {
-        bridge_kvs_reset_apply(xTaskGetTickCount());
+        bridge_kvs_reset_apply(now_ms);
     }
     if (bridge_kvs_reset_is_applied()) {
         return false; /* the bridge restarts in a moment; the ADK runs no more */
@@ -408,9 +405,9 @@ bool local_protocol_poll(struct netif *netif, bool has_addr) {
     if (!booted) {
         return false;
     }
-    if (!started && has_addr) {
+    if (!started && has_address) {
         started = true;
-        start(netif);
+        start();
     }
     if (!started) {
         return false;
@@ -449,11 +446,12 @@ bool local_protocol_poll(struct netif *netif, bool has_addr) {
     return more || hk_runloop_callbacks() != 0;
 }
 
-uint32_t local_protocol_next_ms(void) {
+uint32_t protocol_next_ms(uint32_t now_ms) {
+    (void)now_ms;
     return started && !bridge_kvs_reset_is_applied() ? hk_runloop_next_ms() : UINT32_MAX;
 }
 
-void local_protocol_address_changed(void) {
+void protocol_address_changed(void) {
     if (started) {
         hk_sd_netif_changed();
     }
