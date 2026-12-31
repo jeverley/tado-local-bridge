@@ -6,11 +6,14 @@
 #include "store.h"
 
 #include "devlist.h"
+#include "flash_layout.h"
 #include "fwupd.h"
 #include "mx25r.h"
 #include "server/etag.h"
 
 _Static_assert(STORE_XFER_MAX == MX25R_XFER_MAX, "store chunks are driver transactions");
+_Static_assert(STORE_SECTOR == FLASH_SECTOR && STORE_PAGE == FLASH_PAGE,
+               "the store's sector and page are the flash's");
 _Static_assert((int)FWUPD_AREA_DEFAULT == (int)MX25R_AREA_RECORDS
                    && (int)FWUPD_AREA_BOOT == (int)MX25R_AREA_BOOT
                    && (int)FWUPD_AREA_SLOTS == (int)MX25R_AREA_SLOTS,

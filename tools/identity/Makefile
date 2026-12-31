@@ -4,7 +4,7 @@
 # tree's tracked files: build/host-tools/identity.
 CC      ?= gcc
 ROOT    := ../..
-# src/ is for flash_layout.h, which store.c reads.
+# src/ is for store_layout.h, which store.c reads.
 CODE    := $(ROOT)/radio $(ROOT)/common $(ROOT)/src
 STORE   := $(ROOT)/radio/store.c
 OUT     := $(ROOT)/build/host-tools

@@ -62,6 +62,16 @@ found=$(cd "$root/radio" && grep -n '' $shared | grep -vE '^[^:]+:[0-9]+:[[:spac
     | grep -E "$chip")
 [ -z "$found" ] || { echo "check_layers: the radio's shared files may not know the chip:"
     echo "$found"; fail=1; }
+# The shared code takes nothing from a board but the two headers that every board
+# with the radio code has under the same name.
+found=$(cd "$root" && grep -HoE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[^"]+"' radio/*.[ch] common/*.[ch] \
+    | sed 's/"$//; s/:.*"/ /' | while read -r file name; do
+        case "$name" in radio_pins.h|store_layout.h) continue ;; esac
+        [ -f "radio/$name" ] || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
+            || [ -z "$(find src boards -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
+    done)
+[ -z "$found" ] || { echo "check_layers: radio/ and common/ may use a board only through radio_pins.h and store_layout.h:"
+    echo "$found"; fail=1; }
 # The factory reset, which no host test runs, clears a protocol's keys in every image, the network last.
 order=$(sed -n '/^void factory_reset/,/^}/p' "$root/src/radio_flash.c" \
     | grep -oE 'bridge_clear\(true\)|bridge_protocol_storage_erase\(\)|network_factory_reset\(\)' | tr '\n' ' ')

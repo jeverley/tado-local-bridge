@@ -1,5 +1,5 @@
 /* Server record provisioning tool (#93), host side. Builds the server
- * record (radio/store.h store_srv_*) with the firmware's own radio/store.c,
+ * record (src/server/server_records.h) with the firmware's own code,
  * against an image of the two server record sectors read from the bridge,
  * so the record is written by the same code and rules as the firmware's
  * records: CRC-32, seq, A/B slots, the older or invalid slot erased and
@@ -23,6 +23,7 @@
  *
  *   <ca.der>: one X.509 certificate in DER (provision.sh converts and
  *   checks a PEM file with openssl first). Nothing here is secret. */
+#include "server/server_records.h"
 #include "store.h"
 
 #include "flash_layout.h"
@@ -267,7 +268,7 @@ static int cmd_show(char **a) {
                       | (uint32_t)win[FLASH_SECTOR + 11] << 24;
         uint32_t sa = (uint32_t)win[8] | (uint32_t)win[9] << 8 | (uint32_t)win[10] << 16
                       | (uint32_t)win[11] << 24;
-        newest      = sb == seq && sa != seq ? 1u : 0u;
+        newest = sb == seq && sa != seq ? 1u : 0u;
     }
     printf("erase");
     for (unsigned k = 0; k < 2; k++) {

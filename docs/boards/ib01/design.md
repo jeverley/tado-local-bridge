@@ -50,6 +50,8 @@ A backup exists, so stock contents need not be preserved.
 
 ### Slotted records (identity, network, config ETag, device list, server)
 
+The format and the identity, network, counter and device list records are in `radio/store.c`, and the two of a server, the config ETag and the server record, in `src/server/server_records.c`. `src/store_layout.h` tells both where they are.
+
 Stock also keeps active and backup configuration partitions (`tanoclo/patch_ib_firmware/extract_channel.js:6`).
 
 Format: `magic u32 | version u16 | length u16 | seq u32 | payload | CRC-32`. The F411 has a CRC unit (`stm32f411ce.txt:43`).
@@ -285,7 +287,7 @@ bss +11908 B in both: `relay` 6320 to 12464 (+6144, 48 peers of 128 B), the CSL 
 
 **Where [I]:** `0x10C000` (slot A) and `0x10D000` (slot B), the two sectors after the device list record (`src/flash_layout.h:98-99`), blank in the bench unit's P0 image ("Stock contents of the external flash" above: nothing after `0x102FFF` holds data, the counter log aside). Like the identity sectors they lie in none of the flash driver's writable areas, so `src/mx25r.c` panics on an erase or program there, and `_Static_assert`s in `src/flash_layout.h` keep every area below `0x10C000`. The firmware never writes the record; `store_srv_write()` is for the host tool and is not linked into the image (nothing calls it). The factory reset does not touch it; an update does not either (it writes the slots and the boot state only), so the record survives an OTA update and a rollback (an image from before #93, after a rollback, ignores it and uses its own build values). `0x10E000-0x1FFFFF` stays unassigned and in no area.
 
-**Layout v1 [I]:** the slotted record format (`magic | version | length | seq | payload | CRC-32`), magic `0x31565253` ("SRV1"), version 1, payload 1608 bytes, 1624 bytes in all (`radio/store.h:358-391`):
+**Layout v1 [I]:** the slotted record format (`magic | version | length | seq | payload | CRC-32`), magic `0x31565253` ("SRV1"), version 1, payload 1608 bytes, 1624 bytes in all (`src/server/server_records.h`, "Server record"):
 
 | Offset | Size | Field |
 | :--- | :--- | :--- |
@@ -326,7 +328,7 @@ Larger than the 64-byte buffer of the small records, so it is read and written i
 
 **Log, not secrets:** host, port, CA length and the CA's subject are logged; nothing in the record is secret (the CA is a public certificate).
 
-**Provisioning (`tools/server/provision.sh`) [I]:** SWD only, with the same stub and guards as the identity (#21): build `server-record` (plain gcc, linked with `radio/store.c`); convert the CA to DER with openssl and check it (one certificate, no private key, EC P-256; a note if not CA:TRUE; prints subject, SHA-256 fingerprint and expiry); build our SRAM stub (`tools/swd-read/record.sh`, as for the identity); read both sectors, each until two reads agree; build the new sector (the record written into the older or invalid slot, the rest `0xFF`), or stop with "nothing written" if the newest record already holds exactly this server; ask; write that one 4 KB sector (the stub erases, programs and compares it); read both sectors again and check that the record loads as the firmware loads it, that the written sector reads back as built and that the other sector did not change; reset. `--show` prints what the firmware would find. `--erase` blanks both sectors, the older first and the newest last, so a cut erase leaves the newest record, never an older one; the firmware then uses the build values. `record.tcl` with `R_RECORD server` writes only `0x10C000` or `0x10D000`; both sector pairs are fixed in the script, never taken from the caller. Same questions, `--yes`, log and resets as the identity.
+**Provisioning (`tools/server/provision.sh`) [I]:** SWD only, with the same stub and guards as the identity (#21): build `server-record` (plain gcc, linked with `radio/store.c` and `src/server/server_records.c`); convert the CA to DER with openssl and check it (one certificate, no private key, EC P-256; a note if not CA:TRUE; prints subject, SHA-256 fingerprint and expiry); build our SRAM stub (`tools/swd-read/record.sh`, as for the identity); read both sectors, each until two reads agree; build the new sector (the record written into the older or invalid slot, the rest `0xFF`), or stop with "nothing written" if the newest record already holds exactly this server; ask; write that one 4 KB sector (the stub erases, programs and compares it); read both sectors again and check that the record loads as the firmware loads it, that the written sector reads back as built and that the other sector did not change; reset. `--show` prints what the firmware would find. `--erase` blanks both sectors, the older first and the newest last, so a cut erase leaves the newest record, never an older one; the firmware then uses the build values. `record.tcl` with `R_RECORD server` writes only `0x10C000` or `0x10D000`; both sector pairs are fixed in the script, never taken from the caller. Same questions, `--yes`, log and resets as the identity.
 
 ```
 tools/server/provision.sh ~/ib01-backups/server-YYYY-MM-DD --host tanoclo.example.org --port 988 --ca ca.pem

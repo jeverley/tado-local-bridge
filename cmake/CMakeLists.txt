@@ -516,6 +516,7 @@ add_executable(${BINARY}
     ../src/store_port.c
     ../radio/identity.c
     ../src/server/server_cfg.c
+    ../src/server/server_records.c
     ../src/server/etag.c
     ../radio/devlist.c
     ../radio/network.c

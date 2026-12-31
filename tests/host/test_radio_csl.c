@@ -24,12 +24,12 @@
 #include "radio_internal.h"
 
 #include "anchor_err.h"
-#include "board.h"
 #include "cc110l.h"
 #include "cca.h"
 #include "csl.h"
 #include "drv_model.h"
 #include "link.h"
+#include "pair_led.h"
 #include "radio_pins.h"
 #include "txgate.h"
 #include "watchdog.h"
@@ -57,14 +57,14 @@ void delay_us(uint32_t us) {
     clk += us;
 }
 
-TaskHandle_t           radio_self;
-uint32_t               pending_bits;
-struct counters        radio_minute, radio_total;
+TaskHandle_t             radio_self;
+uint32_t                 pending_bits;
+struct counters          radio_minute, radio_total;
 struct anchor_err_minute radio_aerr;
-volatile bool          gdo_irq_on = true;
-volatile uint32_t      gdo0_edges;
-struct radio_rx        radio_rx;
-struct fe_sample       fe_sample;
+volatile bool            gdo_irq_on = true;
+volatile uint32_t        gdo0_edges;
+struct radio_rx          radio_rx;
+struct fe_sample         fe_sample;
 
 static bool     pkt_arriving; /* a frame is being received */
 static unsigned flushes, leds, checkins, reports, logs;
@@ -82,8 +82,7 @@ bool rx_flush_and_arm(void) {
 int rssi_x2(uint8_t raw) {
     return cca_rssi_x2(raw);
 }
-void board_led(enum led led, bool on) {
-    (void)led;
+void radio_pairing_light(bool on) {
     (void)on;
     leds++;
 }
@@ -105,7 +104,7 @@ void log_printf(const char *fmt, ...) {
     logs++;
 }
 static struct csl_report last_report;
-void link_on_report(const struct csl_report *r) {
+void                     link_on_report(const struct csl_report *r) {
     last_report = *r;
     reports++;
 }
@@ -114,12 +113,12 @@ void link_on_report(const struct csl_report *r) {
  * The rules for frames of ours from tests/host/drv_model.h; the chip's
  * side as the port needs it: a frame of the task is on the air from its
  * stamp for its nominal time (MARCSTATE TX until then), then RX. */
-static struct drv_model drv;
+static struct drv_model     drv;
 static enum radio_tx_result force = RADIO_TX_OK; /* a refusal of the checks before the rules */
-static bool     task_active;                   /* the task's frame, until cc110l_tx_done() */
-static uint64_t task_end;                      /* its end on the air */
-static bool     rssi_busy, rssi_fail, verify_fail;
-static int      marc = -1; /* the chip's state while a frame should be out, if not CC_MARC_TX */
+static bool                 task_active;         /* the task's frame, until cc110l_tx_done() */
+static uint64_t             task_end;            /* its end on the air */
+static bool                 rssi_busy, rssi_fail, verify_fail;
+static int      marc = -1;   /* the chip's state while a frame should be out, if not CC_MARC_TX */
 static uint64_t txbytes_end; /* until then the chip says it has bytes left to send */
 static unsigned starts, starts_cca, aborts, dones, frames_out;
 static unsigned toff_asks; /* txrules_toff_left_us() and the follow-up's */
@@ -184,8 +183,8 @@ enum radio_tx_result radio_tx_start_cca(const uint8_t *frame, size_t len, unsign
     return tx_begin(frame, len, flags, true, false);
 }
 #if RADIO_PSA && RADIO_FP_COALESCE
-static unsigned starts_fu;
-static uint32_t fu_lead_us; /* the lead of the last txrules_followup_toff_left_us() */
+static unsigned      starts_fu;
+static uint32_t      fu_lead_us; /* the lead of the last txrules_followup_toff_left_us() */
 enum radio_tx_result radio_tx_followup(const uint8_t *frame, size_t len, unsigned flags) {
     starts_fu++;
     return tx_begin(frame, len, flags, true, true);
@@ -203,9 +202,9 @@ txrules_followup_toff_left_us(const uint8_t dst[MAC_EUI_LEN], size_t len, uint32
 }
 #endif
 enum radio_tx_result radio_tx_answer(const uint8_t *frame,
-                                       size_t         len,
-                                       const uint8_t  answered[MAC_HDR_LEN],
-                                       unsigned       flags) {
+                                     size_t         len,
+                                     const uint8_t  answered[MAC_HDR_LEN],
+                                     unsigned       flags) {
     (void)frame;
     (void)len;
     (void)answered;
@@ -294,7 +293,7 @@ static void reset_world(void) {
     gdo_irq_on                                         = true;
     creep_us                                           = 0;
     starts = starts_cca = aborts = flushes = dones = frames_out = toff_asks = 0;
-    air_us                                            = 0;
+    air_us                                                                  = 0;
     memset(&radio_minute, 0, sizeof radio_minute);
     memset(&radio_total, 0, sizeof radio_total);
     clk += 10000000u; /* any frame of an earlier test long past */
@@ -367,8 +366,8 @@ static void test_send(void) {
     for (unsigned i = 0; i < 2u; i++) {
         clk += PSA_TOFF_US + AIRTIME_FRAME_US(n);
         radio_rx.assembling = radio_rx.in_packet = fe_sample.valid = true;
-        txbytes_end         = clk + 30000u;
-        pin                 = i != 0;
+        txbytes_end                                                = clk + 30000u;
+        pin                                                        = i != 0;
         CHECK(csl_port_send(w, n, 0));
         CHECK(clk >= txbytes_end);
         CHECK(!radio_rx.assembling);
@@ -393,13 +392,13 @@ static void test_send(void) {
     /* Each refusal of the driver: false, the chip untouched (no abort, no
      * flush), counted, and not a busy listen. */
     static const enum radio_tx_result refusals[] = {RADIO_TX_DISABLED,
-                                                     RADIO_TX_REFUSED,
-                                                     RADIO_TX_BUSY,
-                                                     RADIO_TX_NO_LOCK,
-                                                     RADIO_TX_DUTY,
-                                                     RADIO_TX_NO_PA,
-                                                     RADIO_TX_TOFF,
-                                                     RADIO_TX_TON};
+                                                    RADIO_TX_REFUSED,
+                                                    RADIO_TX_BUSY,
+                                                    RADIO_TX_NO_LOCK,
+                                                    RADIO_TX_DUTY,
+                                                    RADIO_TX_NO_PA,
+                                                    RADIO_TX_TOFF,
+                                                    RADIO_TX_TON};
     for (unsigned i = 0; i < sizeof refusals / sizeof refusals[0]; i++) {
         reset_world();
         force = refusals[i];

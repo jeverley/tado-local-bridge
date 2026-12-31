@@ -1,5 +1,7 @@
 #include "board.h"
 
+#include "pair_led.h"
+
 #include <libopencm3/stm32/gpio.h>
 #include <libopencm3/stm32/rcc.h>
 
@@ -156,6 +158,10 @@ static void led_write(enum led led, bool on) {
 void board_led(enum led led, bool on) {
     led_req[led] = on;
     led_write(led, led_overridden(led) ? led_ovr == 2 : on);
+}
+
+void radio_pairing_light(bool on) {
+    board_led(LED_PAIRING, on);
 }
 
 void board_led_override(bool active, bool on) {

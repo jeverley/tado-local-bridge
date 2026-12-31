@@ -1,9 +1,9 @@
 /* What the shared radio code (radio/) calls of its board, beside the bus and the
  * pins: the clock, the log, random numbers, the watchdog and a light. */
 #include "support.h"
-#include "board.h"
 #include "log.h"
 #include "log_fmt.h"
+#include "pair_led.h"
 #include "rng.h"
 #include "timebase.h"
 #include "watchdog.h"
@@ -105,6 +105,6 @@ void watchdog_checkin(enum wdg_task who) {
     (void)who; /* the calling task's own, and only the radio task calls it */
     ESP_ERROR_CHECK(esp_task_wdt_reset());
 }
-void board_led(enum led led, bool on) {
-    (void)led, (void)on; /* none on this board yet */
+void radio_pairing_light(bool on) {
+    (void)on; /* none on this board yet */
 }

@@ -5,6 +5,7 @@
 
 #include "FreeRTOS.h"
 #include "log.h"
+#include "server/server_records.h"
 #include "store.h"
 #include "test.h"
 

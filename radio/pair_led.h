@@ -38,4 +38,7 @@ void pair_led_init(struct pair_led *s, uint32_t paired);
  * counter. Call it with the same clock each time (wrap-safe). */
 bool pair_led_level(struct pair_led *s, bool open, bool engaged, uint32_t paired, uint32_t now_ms);
 
+/* The board's: the pairing light on or off. Radio task only. */
+void radio_pairing_light(bool on);
+
 #endif
