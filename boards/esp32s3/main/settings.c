@@ -129,16 +129,17 @@ static bool space_clear(const char *name) {
     return ok;
 }
 
-/* The next space that has to go, whoever's it is. False if there is none. */
-static bool space_find(bool keep_wifi, char name[NVS_NS_NAME_MAX_SIZE]) {
+/* The next space that has to go, whoever's it is. False if there is none. One without a name is
+ * damage that no handle reaches. */
+static bool space_find(char name[NVS_NS_NAME_MAX_SIZE]) {
     nvs_iterator_t it    = NULL;
     bool           found = false;
     for (esp_err_t e = nvs_entry_find(NVS_DEFAULT_PART_NAME, NULL, NVS_TYPE_ANY, &it);
          e == ESP_OK && !found;
          e = nvs_entry_next(&it)) {
         nvs_entry_info_t info;
-        if (nvs_entry_info(it, &info) == ESP_OK && strcmp(info.namespace_name, RESET) != 0
-            && !(keep_wifi && strcmp(info.namespace_name, SPACE) == 0)) {
+        if (nvs_entry_info(it, &info) == ESP_OK && info.namespace_name[0] != '\0'
+            && strcmp(info.namespace_name, RESET) != 0 && strcmp(info.namespace_name, SPACE) != 0) {
             strlcpy(name, info.namespace_name, NVS_NS_NAME_MAX_SIZE);
             found = true;
         }
@@ -147,17 +148,19 @@ static bool space_find(bool keep_wifi, char name[NVS_NS_NAME_MAX_SIZE]) {
     return found;
 }
 
-bool settings_clear(bool keep_wifi) {
+#define SPACES_MAX 254u /* that NVS can have */
+
+bool settings_clear_but_wifi(void) {
     char name[NVS_NS_NAME_MAX_SIZE];
-    while (space_find(keep_wifi, name)) {
+    for (unsigned i = 0; i < SPACES_MAX && space_find(name); i++) {
         if (!space_clear(name)) {
             return false;
         }
     }
-    if (keep_wifi) {
-        return space_clear(RESET);
-    }
-    /* All is out of use by now, so a power cut in the middle brings nothing back. */
+    return space_clear(RESET);
+}
+
+bool settings_erase(void) {
     return nvs_flash_deinit() == ESP_OK && nvs_flash_erase() == ESP_OK
            && nvs_flash_init() == ESP_OK;
 }

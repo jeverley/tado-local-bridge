@@ -155,10 +155,10 @@ A bridge needs a serial and a radio address before it can send to a device or si
 
 On an ESP32-S3 (jeverley, 2026-12-31), as "Factory reset" under Bridge, also while the board listens. The board's button does it too. Built, and tested on the host, in a browser and in the emulator only (`boards/esp32s3/main/factory_reset.c`).
 
-- **What goes:** the identity, the network with its key and devices, all that the framework keeps (zones, schedules, apps, the integrations' key), and the listener's key and switch. The firmware stays, and Wi-Fi details that were built into it.
+- **What goes:** the identity, the network with its key and devices, all that the framework keeps (zones, schedules, apps, the integrations' key), and the listener's key and switch. The firmware stays, and Wi-Fi details that were built into it. The password of the board's own network for the set-up goes with the Wi-Fi details, and the next one is new.
 - **The Wi-Fi details** go too, unless **Keep the Wi-Fi details** is ticked. It is not ticked at first: forgetting it costs a new set-up, and the other way round a password would stay on a board that is given away. Then the settings storage itself is erased, so no traces stay. With the details kept, old contents of that storage can.
-- **How:** the bridge notes the reset and restarts, and erases all of it before anything has read it. The note goes last, so a reset that a power cut stopped goes on at the next start.
-- **Who may:** as with the identity, the unlocked page alone. Not while new firmware is on trial or about to start, as the other image may not know the note. The same goes for the button, and then only the log says so.
+- **How:** the bridge notes the reset and restarts, and erases all of it before anything has read it. A reset that a power cut stopped goes on at the next start. For the last step, in which the note itself goes, there is a mark in the radio's partition (`tests/host/test_factory_reset.c` cuts at each step).
+- **Who may:** as with the identity, the unlocked page alone. Not while new firmware is on trial or about to start, as the other image may not know the note, and no update can end once the reset is asked for. The same goes for the button, and then only the log says so.
 - **The button** (`main/press.h`): held for 10 s and let go, it opens the Wi-Fi setup (jeverley, 2026-12-31; was: 5 s, too near to a hold that is to open the pairing window). Held for 20 s and let go, it is the factory reset, and nothing is kept, as it cannot ask. The light flashes slowly from 10 s, fast from 17 s and stays on from 20 s, and the Heltec's screen says what letting go would do. Cutting the power cancels it.
 - **The IB01's reset** is its own button alone, and keeps the identity, which is tado's (`boards/ib01/design.md`, "Implementation: factory reset (P6)"). Its page has no such section (`can_reset`).
 
@@ -228,7 +228,7 @@ Heltec's V4 has a small one, 128 by 64 dots, on which four lines of 16 signs fit
 
 - **It lights for a minute** after a start, a new address and a short press of the button, and as long as a browser waits. In the set-up it is 10 minutes. Its dots wear, and it may disturb the radio **[I]**, so it is dark the rest of the time.
 - **To find a good place for the board,** carry it about and look at "Last ... ago". A device reports about every half hour (`bridge/include/bridge.h`, `BRIDGE_QUIET_S`) **[I]**, so give each place time. **It counts every good frame,** also those of your tado bridge and of a neighbour's, so keep away from the tado bridge. Which devices are heard is on the page's Log tab.
-- **It never shows a key, a serial number or a room's name.** The password is that of the board's own Wi-Fi, which is on only for the set-up. It stays the same for later ones, so do not set the board up where a stranger can read it.
+- **It never shows a key, a serial number or a room's name.** The password is that of the board's own Wi-Fi, which is on only for the set-up. It stays the same for later ones until a factory reset that does not keep the Wi-Fi details, so do not set the board up where a stranger can read it.
 - **If it does not answer,** at neither level of its power pin, it is held in reset and so dark, the log says so, and the bridge runs on without it until the next start.
 
 The code is `boards/esp32s3/main/screen.c`, with Espressif's driver, and `screen_text.c`. The font is `font8x8`, in the public domain.

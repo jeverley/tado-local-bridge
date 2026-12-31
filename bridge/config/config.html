@@ -651,7 +651,7 @@ async function factoryReset() {
     el("label", {}, keep, "Keep the Wi-Fi details"))) return;
   statusAt = 0;
   const r = await change("POST", "reset", {keep_wifi: keep.checked});
-  if (r && !r.error) say(keep.checked ? "The bridge is being reset. Reload this page in a minute." : "The bridge is being reset. It then opens its own Wi-Fi for the setup, and this page is no longer available.");
+  if (r && !r.error) say(keep.checked ? "The bridge is being reset. Reload this page in a minute." : "The bridge is being reset. It then opens its own Wi-Fi for the setup, with a new password: on its screen, or in its log over USB.");
 }
 function drawReset() {
   if (!home.can_reset) return [];
