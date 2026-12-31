@@ -4,6 +4,7 @@
  * (devices/). */
 #include "board_interface.h"
 #include "bridge_network.h"
+#include "bridge_protocol.h"
 #include "config_page.h"
 #include "devices.h"
 #include "network.h"
@@ -19,13 +20,26 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#define PASS_MS   10u
+#define PASS_MS   10u /* at most, as a local protocol may be due sooner */
 #define MINUTE_MS 60000u
 /* The chip's own memory. PSRAM is much larger and would hide that this runs out. */
 #define OWN_MEMORY (MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
 
 static uint32_t now_ms(void) {
     return (uint32_t)(esp_timer_get_time() / 1000);
+}
+
+/* The local protocol's turn. Milliseconds until the next. */
+static uint32_t protocol_run(uint32_t now) {
+    static uint32_t known;
+    const uint32_t  address = network_address_raw();
+    if (address != known) {
+        known = address;
+        if (address != 0u) {
+            protocol_address_changed();
+        }
+    }
+    return protocol_poll(now, address != 0u) ? 0u : protocol_next_ms(now);
 }
 
 void app_main(void) {
@@ -37,6 +51,7 @@ void app_main(void) {
     update_start();
     settings_start();
     bridge_flash_boot(true);
+    protocol_start(); /* before the network */
     bridge_boot();
     devices_start();
     network_start();
@@ -49,6 +64,7 @@ void app_main(void) {
         uint32_t now = now_ms();
         devices_poll(now);
         network_poll(now);
+        const uint32_t due = protocol_run(now);
         config_page_poll(now);
         config_button_poll(now);
         screen_poll(now);
@@ -72,6 +88,8 @@ void app_main(void) {
                      (unsigned)uxTaskGetStackHighWaterMark(NULL));
         }
         ESP_ERROR_CHECK(esp_task_wdt_reset());
-        vTaskDelay(pdMS_TO_TICKS(PASS_MS));
+        /* One tick at least, for the tasks of lower priority. */
+        const TickType_t wait = pdMS_TO_TICKS(due < PASS_MS ? due : PASS_MS);
+        vTaskDelay(wait != 0u ? wait : 1u);
     }
 }
