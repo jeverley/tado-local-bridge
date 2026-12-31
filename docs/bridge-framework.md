@@ -179,6 +179,7 @@ void board_device_serial_set(unsigned slot, const uint8_t iid[8], const uint8_t 
 
 /* --- Others ------------------------------------------------------------------- */
 void board_random_get(uint8_t *out, size_t n); /* cryptographic quality */
+uint32_t board_ms_get(void); /* since the start; for protocols */
 void board_sha256_get(const uint8_t *p, size_t n, uint8_t out[32]); /* for the config page */
 
 /* --- For people -------------------------------------------------------------- */
@@ -283,7 +284,7 @@ bool bridge_server_receive(const uint8_t ipv6[16], uint16_t udp_port, const uint
 - **What is checked.** `test_bridge` passes 4,000 messages each way, of any bytes and every length up to the longest. `test_link` compares the datagrams on air with those of the server's whole frame, and `test_ws_send` the bytes to the server. `test_session` runs the session itself against a scripted server.
 - **Only without the coordinator, so far.** An image has a server or the coordinator. Choosing while running needs both in one image, so it suits an ESP32 better than the 448 KB here.
 
-**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `network/` (the home network's side that they share: TLS and the time server's packets), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/`, `network/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is in `boards/ib01/`, with the part of HomeKit that knows its chip and its network task (`boards/ib01/homekit/`). No protocol names a file of a board's but `store_layout.h`, which `check_layers.sh` checks. `protocols/homekit/` and `protocols/server/` still call FreeRTOS and lwIP as the IB01 has them. The server's are to go, as it is wanted on the ESP32-S3 (`decisions.md`, "Server"). The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
+**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `network/` (the home network's side that they share: TLS and the time server's packets), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/`, `network/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is in `boards/ib01/`, with the part of HomeKit that knows its chip (`boards/ib01/homekit/`). No protocol names a file of a board's but `store_layout.h`, which `check_layers.sh` checks. No protocol calls the operating system either. HomeKit's TCP and mDNS are written for lwIP as the IB01 has it (`hk_tcp.c`, `hk_sd.c`). The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
 
 ## Licences
 

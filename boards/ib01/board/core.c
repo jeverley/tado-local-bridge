@@ -20,7 +20,7 @@
 
 #include <string.h>
 
-static uint32_t now_ms(void) {
+uint32_t board_ms_get(void) {
     return (uint32_t)xTaskGetTickCount() * portTICK_PERIOD_MS;
 }
 
@@ -40,7 +40,7 @@ enum bridge_identity_state board_identity_get(const struct store_id **out) {
         case IDENTITY_PENDING:
             return BRIDGE_IDENTITY_PENDING;
         case IDENTITY_NONE:
-            board_led(LED_POWER, fault_led_on(FAULT_IDENTITY, now_ms()));
+            board_led(LED_POWER, fault_led_on(FAULT_IDENTITY, board_ms_get()));
             return BRIDGE_IDENTITY_NONE;
         default:
             *out = identity();

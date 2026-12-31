@@ -39,6 +39,7 @@
  * docs/decisions.md "Relay filter in both server modes"). */
 #include "session.h"
 
+#include "board_system.h"
 #include "bridge_cmd.h"
 #include "bridge_manage.h"
 #include "bridge_network.h"
@@ -61,9 +62,6 @@
 #if SERVER_MODE_TADO
 #include "cloud_guard.h"
 #endif
-
-#include "FreeRTOS.h"
-#include "task.h"
 
 #include "mbedtls/platform_util.h"
 
@@ -111,21 +109,21 @@ static enum phase phase;
 static bool       have_identity;
 /* The identity record holds the auth/token credential (#59): the stock
  * login. Set once, with have_identity. */
-static bool       stock_login;
-static uint8_t    bridge_ipv6[16];
-static TickType_t t_phase, t_attempt, retry_at;
-static uint32_t   backoff_ms = BACKOFF_MIN_MS;
-static uint32_t   attempts, connects;
-static bool       led_blink;
-static TickType_t next_blink;
-static bool       identifying;
-static TickType_t identify_t0;
+static bool     stock_login;
+static uint8_t  bridge_ipv6[16];
+static uint32_t t_phase, t_attempt, retry_at;
+static uint32_t backoff_ms = BACKOFF_MIN_MS;
+static uint32_t attempts, connects;
+static bool     led_blink;
+static uint32_t next_blink;
+static bool     identifying;
+static uint32_t identify_t0;
 
 /* POST d/reboot taken (#59): the restart is asked for REBOOT_DELAY_MS after
  * the first copy's answer; a resent copy only gets the answer again. */
 static struct {
-    bool       due, asked;
-    TickType_t t0;
+    bool     due, asked;
+    uint32_t t0;
 } reboot;
 
 static uint16_t mid;
@@ -166,9 +164,9 @@ static uint32_t down_fw, up_fw, own_fw;
 #define TXT_FOUND_GIVE_UP  "; register the device in tanoclo by hand"
 #endif
 
-static bool       time_valid;
-static uint32_t   time_unix;
-static TickType_t time_tick;
+static bool     time_valid;
+static uint32_t time_unix;
+static uint32_t time_at_ms;
 
 #if !SERVER_MODE_TADO
 /* The POST b/fw request whose block the update task has (#24): it is
@@ -197,7 +195,7 @@ static struct {
     bool                    pending;
     uint32_t                ticket;
     struct pair_request_key key;
-    TickType_t              t0;
+    uint32_t                t0;
 } pr;
 static struct pair_request_seen pr_seen;
 
@@ -244,13 +242,9 @@ static const char *serial(void) {
     return id ? id->serial : "";
 }
 
-/* Fresh tick, signed difference: see elapsed() in protocols/server/ws.c. */
-static bool elapsed(TickType_t since, uint32_t ms) {
-    return (int32_t)(xTaskGetTickCount() - since) > (int32_t)pdMS_TO_TICKS(ms);
-}
-
-static uint32_t now_ms(void) {
-    return (uint32_t)xTaskGetTickCount() * portTICK_PERIOD_MS;
+/* Fresh time, signed difference: see elapsed() in protocols/server/ws.c. */
+static bool elapsed(uint32_t since, uint32_t ms) {
+    return (int32_t)(board_ms_get() - since) > (int32_t)ms;
 }
 
 static void set_phase(enum phase p) {
@@ -263,14 +257,14 @@ static void set_phase(enum phase p) {
         bridge_update_cancel(fw.ticket);
         fw.pending = false;
 #endif
-        report_session(&rep, false, now_ms());
+        report_session(&rep, false, board_ms_get());
     } else if (p == P_READY && phase != P_READY) {
         /* Logged in: the neighbors run and an err report start, and
          * fw/state until one was acknowledged since the boot (#59). */
-        report_session(&rep, true, now_ms());
+        report_session(&rep, true, board_ms_get());
     }
     phase   = p;
-    t_phase = xTaskGetTickCount();
+    t_phase = board_ms_get();
 }
 
 bool session_ready(void) {
@@ -371,7 +365,7 @@ static bool take_time(const uint8_t *p, size_t n, const char *how) {
     uint32_t before;
     bool     had = session_unix_time(&before);
     time_unix    = t;
-    time_tick    = xTaskGetTickCount();
+    time_at_ms   = board_ms_get();
     time_valid   = true;
     unsigned y, mo, d;
     civil(t / 86400u, &y, &mo, &d);
@@ -397,20 +391,20 @@ bool session_unix_time(uint32_t *now) {
     if (!time_valid) {
         return false;
     }
-    *now = time_unix + (uint32_t)(xTaskGetTickCount() - time_tick) / configTICK_RATE_HZ;
+    *now = time_unix + (board_ms_get() - time_at_ms) / 1000u;
     return true;
 }
 
 /* --- Connection lifecycle ----------------------------------------------------- */
 static void schedule_retry(const char *why) {
-    TickType_t now = xTaskGetTickCount();
+    uint32_t now = board_ms_get();
     if (phase == P_READY && elapsed(t_phase, STABLE_MS)) {
         backoff_ms = BACKOFF_MIN_MS;
     }
     /* 75-125 % of the backoff, so many bridges do not retry in step. */
     uint32_t delay = backoff_ms * 3u / 4u + rng_u32() % (backoff_ms / 2u + 1u);
     LOG("session: %s (in %s); retrying in %lu ms", why, phase_name[phase], (unsigned long)delay);
-    retry_at   = now + pdMS_TO_TICKS(delay);
+    retry_at   = now + delay;
     backoff_ms = backoff_ms * 2u > BACKOFF_MAX_MS ? BACKOFF_MAX_MS : backoff_ms * 2u;
     pending    = false;
     have_token = false;
@@ -426,7 +420,7 @@ static void on_reply(const struct coap_msg *m) {
     const uint8_t *v;
     size_t         vl;
     char           b[80];
-    uint32_t       ms = (uint32_t)(xTaskGetTickCount() - t_phase);
+    uint32_t       ms = board_ms_get() - t_phase;
     pending           = false;
 
     switch (phase) {
@@ -504,7 +498,7 @@ static void on_reply(const struct coap_msg *m) {
             LOG("session: ready: authenticated as %s, time set, %lu ms after the connect started "
                 "(attempt %lu, connection %lu)",
                 serial(),
-                (unsigned long)(xTaskGetTickCount() - t_attempt),
+                (unsigned long)(board_ms_get() - t_attempt),
                 (unsigned long)attempts,
                 (unsigned long)connects);
             attempts = 0;
@@ -653,7 +647,7 @@ static void on_fw(const struct coap_msg *m) {
         return;
     }
     if (!bridge_update_is_held(fw.ticket)) {
-        fw.ticket = bridge_update_begin(now_ms());
+        fw.ticket = bridge_update_begin(board_ms_get());
         if (!fw.ticket) {
             (void)fw_answer(
                 m->mid, m->token, m->tkl, COAP_UNAVAILABLE, false, "another update is under way");
@@ -667,7 +661,7 @@ static void on_fw(const struct coap_msg *m) {
     fw.szx  = szx;
     memcpy(fw.token, m->token, m->tkl);
     fw.pending = bridge_update_block(
-        fw.ticket, now_ms(), num, more, m->payload, m->payload_len, phase == P_READY);
+        fw.ticket, board_ms_get(), num, more, m->payload, m->payload_len, phase == P_READY);
     if (!fw.pending) {
         (void)fw_answer(m->mid, m->token, m->tkl, COAP_UNAVAILABLE, false, "update task busy");
     }
@@ -741,8 +735,8 @@ static void on_pair(const struct coap_msg *m) {
         pair_request_key_of(m, dur, &k);
         enum bridge_pairing_result was;
         uint32_t                   secs = 0;
-        enum pair_request_sort     how =
-            pair_request_sort(&pr_seen, pr.pending ? &pr.key : NULL, &k, now_ms(), &was, &secs);
+        enum pair_request_sort     how  = pair_request_sort(
+            &pr_seen, pr.pending ? &pr.key : NULL, &k, board_ms_get(), &was, &secs);
         if (how == PAIR_REQUEST_COPY_IN_WORK) {
             LOG("session: POST pair resent (mid %04x) while the radio task has it: answered when "
                 "done",
@@ -766,7 +760,7 @@ static void on_pair(const struct coap_msg *m) {
             pr.pending = true;
             pr.ticket  = ticket;
             pr.key     = k;
-            pr.t0      = xTaskGetTickCount();
+            pr.t0      = board_ms_get();
             return; /* answered by pair_poll() */
         }
         /* Another request is in work, the server's or another caller's: no ACK, so the server sends
@@ -802,7 +796,7 @@ static void pair_poll(void) {
         return;
     }
     if (bridge_pairing_result_take(pr.ticket, &rc, &secs)) {
-        pair_request_seen_add(&pr_seen, &pr.key, rc, secs, now_ms());
+        pair_request_seen_add(&pr_seen, &pr.key, rc, secs, board_ms_get());
     } else if (elapsed(pr.t0, PAIR_WAIT_MS) && bridge_pairing_withdraw(pr.ticket)) {
         rc = BRIDGE_PAIRING_NO_RADIO; /* never acted on: not remembered */
     } else if (!bridge_pairing_is_known(pr.ticket)) {
@@ -865,7 +859,7 @@ static void on_found_answer(const struct coap_msg *m) {
         m->type == COAP_RST ? "Reset," : "answer",
         (unsigned)(m->code >> 5),
         (unsigned)(m->code & 31u),
-        (unsigned long)(now_ms() - found_tx.first_ms),
+        (unsigned long)(board_ms_get() - found_tx.first_ms),
         (unsigned)found_tx.sends,
         what[a],
         again ? "; the second copy 10 s after the first one's send, as stock" : "");
@@ -914,13 +908,13 @@ static bool found_poll(void) {
      * once the first copies are out. The first copies are bounded by the
      * pairings, so a second copy is not set aside forever. */
     if (found_copy == 2u && (found_tx.active || found_held)
-        && joiner_report_next(now_ms()) == JOINER_REPORT_NEXT_FIRST) {
+        && joiner_report_next(board_ms_get()) == JOINER_REPORT_NEXT_FIRST) {
         if (found_tx.active) {
             LOG("session: POST found (mid %04x, copy 2 of 2): sent %u time(s), %lu ms ago; its "
                 "answer no longer awaited, a newer joiner's first copy goes now",
                 (unsigned)found_tx.mid,
                 (unsigned)found_tx.sends,
-                (unsigned long)(now_ms() - found_tx.first_ms));
+                (unsigned long)(board_ms_get() - found_tx.first_ms));
             found_tx.active = false;
             found_end(false);
         } else {
@@ -935,7 +929,7 @@ static bool found_poll(void) {
     if (!found_tx.active) {
         if (!found_held) {
             struct bridge_joiner    r;
-            enum joiner_report_next nx = joiner_report_next(now_ms());
+            enum joiner_report_next nx = joiner_report_next(board_ms_get());
             if (nx == JOINER_REPORT_NEXT_NONE
                 || !(nx == JOINER_REPORT_NEXT_FIRST ? bridge_server_joiner_peek(&r)
                                                     : joiner_report_second_peek(&r))) {
@@ -955,7 +949,7 @@ static bool found_poll(void) {
             if (found_copy == 1u) {
                 /* It paired with us: a device of our network
                  * (bridge/include/members.h), and a neighbour from now on (#59). */
-                report_heard(&rep, r.ipv6, now_ms());
+                report_heard(&rep, r.ipv6, board_ms_get());
             }
             mbedtls_platform_zeroize(&r, sizeof r);
             if (found_len == 0u) {
@@ -975,7 +969,7 @@ static bool found_poll(void) {
             return true;
         }
         found_held = false;
-        uint32_t t = now_ms();
+        uint32_t t = board_ms_get();
         if (found_copy == 1u) {
             found_again_ms = t + JOINER_REPORT_AGAIN_MS; /* from this send, as stock */
         }
@@ -988,7 +982,7 @@ static bool found_poll(void) {
         return false;
     }
     uint32_t waited = found_tx.timeout_ms;
-    switch (joiner_report_tx_due(&found_tx, now_ms())) {
+    switch (joiner_report_tx_due(&found_tx, board_ms_get())) {
         case JOINER_REPORT_RESEND: {
             bool sent = send_coap(found_msg, found_len);
             LOG("session: POST found (mid %04x): no answer in %lu ms: send %u of %u %s",
@@ -1005,7 +999,7 @@ static bool found_poll(void) {
                 (unsigned)found_tx.mid,
                 found_copy,
                 JOINER_REPORT_SENDS,
-                (unsigned long)((now_ms() - found_tx.first_ms) / 1000u),
+                (unsigned long)((board_ms_get() - found_tx.first_ms) / 1000u),
                 found_copy == 1u ? TXT_FOUND_GIVE_UP : "");
             found_end(false);
             break;
@@ -1057,7 +1051,7 @@ static void on_cmd(const struct coap_msg *m, enum bridge_cmd c) {
     switch (c) {
         case BRIDGE_CMD_IDENTIFY:
             identifying = true;
-            identify_t0 = xTaskGetTickCount();
+            identify_t0 = board_ms_get();
             what        = ": the cloud LED blinks for 5 s";
             break;
         case BRIDGE_CMD_INFO:
@@ -1071,7 +1065,7 @@ static void on_cmd(const struct coap_msg *m, enum bridge_cmd c) {
                 what = ": not restarting before the answer is out";
             } else if (!reboot.due) {
                 reboot.due = true;
-                reboot.t0  = xTaskGetTickCount();
+                reboot.t0  = board_ms_get();
                 what       = ": restarting in 5 s";
             } else {
                 what = ": resent, the restart is already due";
@@ -1186,7 +1180,7 @@ static bool report_etag(uint8_t tag[CONFIG_GET_ETAG_MAX], uint8_t *len) {
 static void report_poll_tx(void) {
     static uint32_t fw_at;
     static bool     fw_once;
-    uint32_t        t = now_ms();
+    uint32_t        t = board_ms_get();
     if (!fw_once || t - fw_at >= REPORT_FW_EVERY_MS) {
         struct bridge_info im;
         struct report_fw   f;
@@ -1206,7 +1200,7 @@ static void report_poll_tx(void) {
     };
     struct report_out o;
     char              what[96];
-    switch (report_poll(&rep, &c, now_ms(), &o)) {
+    switch (report_poll(&rep, &c, board_ms_get(), &o)) {
         case REPORT_SEND:
             /* A send the queue refuses is covered by the resends. */
             (void)send_coap(rep.msg, rep.msg_len);
@@ -1383,7 +1377,7 @@ static void on_message(const uint8_t *d, size_t n) {
         return;
     }
     struct report_out ro;
-    if (to_us && report_answer(&rep, &m, now_ms(), &ro)) {
+    if (to_us && report_answer(&rep, &m, board_ms_get(), &ro)) {
         on_report_answer(&ro);
         return;
     }
@@ -1450,9 +1444,9 @@ static void on_message(const uint8_t *d, size_t n) {
 }
 
 static void leds(void) {
-    TickType_t now = xTaskGetTickCount();
+    uint32_t now = board_ms_get();
     if ((int32_t)(now - next_blink) >= 0) {
-        next_blink = now + pdMS_TO_TICKS(LED_BLINK_MS);
+        next_blink = now + LED_BLINK_MS;
         led_blink  = !led_blink;
     }
     if (identifying && elapsed(identify_t0, IDENTIFY_MS)) {
@@ -1472,7 +1466,7 @@ up_to_server(const uint8_t ipv6[16], uint16_t udp_port, const uint8_t *coap, siz
     uint8_t hdr[FRAME_HDR];
     /* A device of our network, and its source, link-local, is a neighbour
      * (#59, protocols/server/report.h). */
-    report_heard(&rep, ipv6, now_ms());
+    report_heard(&rep, ipv6, board_ms_get());
 #if SERVER_MODE_TADO
     /* A firmware request from it does not go to the cloud
      * (protocols/server/cloud_guard.h rule 1), as the proxy did not let it through.
@@ -1538,13 +1532,13 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
      * comes before the report (#41 review L1). */
     if (!rep_init) {
         rep_init = true;
-        report_init(&rep, bridge_server_devices(), now_ms());
+        report_init(&rep, bridge_server_devices(), board_ms_get());
         static const struct bridge_server to_server = {.send      = up_to_server,
                                                        .must_wait = up_must_wait};
         bridge_server_set(&to_server);
     }
     if (!found_poll()) {
-        bridge_uplink_poll(now_ms());
+        bridge_uplink_poll(board_ms_get());
     }
     report_pairing(&rep, bridge_pairing_is_open());
     report_poll_tx();
@@ -1634,7 +1628,7 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
         return;
     }
 
-    TickType_t now = xTaskGetTickCount();
+    uint32_t now = board_ms_get();
     if (phase == P_OFF) {
         set_phase(P_WAIT);
         retry_at = now;
@@ -1662,7 +1656,7 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
     } else if (phase == P_CONNECT && s == WS_OPEN) {
         LOG("session: WebSocket open on %s after %lu ms",
             SERVER_PATH,
-            (unsigned long)(xTaskGetTickCount() - t_attempt));
+            (unsigned long)(board_ms_get() - t_attempt));
         /* The first login request: auth/token for the stock login, else
          * auth/key (#59). */
         const char *uri = stock_login ? "auth/token" : "auth/key";

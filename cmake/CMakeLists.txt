@@ -710,7 +710,6 @@ if(HOMEKIT_DEF)
         ../protocols/homekit/hk_mfi.c
         ../boards/ib01/homekit/hk_mfi_i2c.c
         ../protocols/homekit/hk_pal.c
-        ../boards/ib01/homekit/hk_port.c
         ../protocols/homekit/hk_runloop.c
         ../protocols/homekit/hk_sd.c
         ../protocols/homekit/hk_tcp.c

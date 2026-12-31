@@ -51,13 +51,17 @@ bool command_send(uint8_t zone, enum bridge_command what, int32_t value) {
     return !cmd.refuse;
 }
 
-/* The device list's EUI-64 as the serial number, as protocols/homekit/hk_app.c
- * gives it; slot 63 has none. */
-bool hk_device_db_port_serial(uint8_t dev, char *buf, size_t n) {
-    if (dev == 63u || n < 17u) {
+/* The device list; slot 63 cannot be read. */
+static uint64_t list_gens, list_removed;
+bool            bridge_device_slot_get(uint8_t dev, struct bridge_device_slot *out) {
+    if (dev >= 63u) {
         return false;
     }
-    snprintf(buf, n, "70AC08FFFE%06X", (unsigned)dev);
+    *out = (struct bridge_device_slot){
+        .iid     = {0x70, 0xAC, 0x08, 0xFF, 0xFE, 0x00, 0x00, dev},
+        .removed = list_removed >> dev & 1u,
+        .gen     = list_gens >> dev & 1u,
+    };
     return true;
 }
 
@@ -337,6 +341,24 @@ static void test_reads_and_events(void) {
     CHECK(read_string(a7, 0x05, str, 8) == kHAPError_OutOfResources); /* too small a buffer */
     /* A device without a serial number answers with an error. */
     CHECK(read_string(&hk_device_accessories[63], 0x06, str, sizeof str) != kHAPError_None);
+
+    /* What the bridged list and the aids are made from: a device that left, one whose slot is
+     * another's now, and one that the list cannot give. */
+    uint64_t shown, gens;
+    hk_device_db_shown_get(&shown, &gens);
+    CHECK_EQ(shown, 1ull << 7 | 1ull << 8);
+    CHECK_EQ(gens, 0);
+    list_gens    = 1ull << 8 | 1ull << 9; /* 9 is not shown */
+    list_removed = 1ull << 7;
+    hk_device_db_shown_get(&shown, &gens);
+    CHECK_EQ(shown, 1ull << 8);
+    CHECK_EQ(gens, 1ull << 8);
+    /* Its serial number stays while it is still in the bridged list. */
+    device_serial_set(7, "");
+    memset(port_serials[7], 0, 8);
+    CHECK(read_string(a7, 0x06, str, sizeof str) == kHAPError_None
+          && strcmp(str, "70AC08FFFE000007") == 0);
+    list_gens = list_removed = 0;
 
     /* Each device its own readings; the zone its measuring device's. */
     float v = 0;

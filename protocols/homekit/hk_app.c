@@ -20,14 +20,10 @@
 
 #include "board_system.h"
 #include "crc32.h"
-#include "devlist.h"
 #include "log.h"
 #include "lwip/netif.h"
 #include "tls.h"
 #include "watchdog.h"
-
-#include "FreeRTOS.h"
-#include "task.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -136,20 +132,6 @@ static void zones_now(uint16_t *l, uint16_t *g) {
     }
 }
 
-/* The device slots HomeKit would show now, and their generations. A device
- * that was removed is not shown; it keeps its slot, and its aid,
- * should it pair again (radio/devlist.h). */
-static void shown_now(uint64_t *l, uint64_t *g) {
-    *l = *g = 0;
-    for (uint8_t d = 0; d < BRIDGE_DEVICES_MAX; d++) {
-        struct devlist_slot s;
-        if (bridge_device_is_shown(d) && devlist_slot(d, &s) && !s.removed) {
-            *l |= (uint64_t)1 << d;
-            *g |= (uint64_t)s.gen << d;
-        }
-    }
-}
-
 static void build_bridged(void) {
     size_t n = 0;
     if (bridge_hot_water_get()) {
@@ -174,7 +156,7 @@ static void build_bridged(void) {
             bridged[n++] = &hk_zone_accessories[HK_ZONE_ACCESSORY(i, zone_gens >> i & 1u)];
         }
     }
-    shown_now(&listed, &gens);
+    hk_device_db_shown_get(&listed, &gens);
     for (uint8_t d = 0; d < BRIDGE_DEVICES_MAX; d++) {
         if (listed >> d & 1u) {
             bridged[n++] = &hk_device_accessories[HK_DEVICE_ACCESSORY(d, gens >> d & 1u)];
@@ -189,20 +171,6 @@ static void build_bridged(void) {
 bool hk_device_db_port_zone_serial(uint8_t zone, char *buf, size_t n) {
     int w = snprintf(buf, n, "%s-Z%u", serial, (unsigned)zone);
     return w > 0 && (size_t)w < n;
-}
-
-/* A device's is its EUI-64 from the device list, the one identity the
- * bridge has for it, until the device names itself with tado's serial
- * (bridge_device_serial_get()) a few minutes after a start. */
-bool hk_device_db_port_serial(uint8_t dev, char *buf, size_t n) {
-    uint8_t eui[8];
-    if (!devlist_entry(dev, eui) || n < 17u) {
-        return false;
-    }
-    for (size_t i = 0; i < 8u; i++) {
-        snprintf(buf + 2u * i, 3, "%02X", (unsigned)eui[i]);
-    }
-    return true;
 }
 
 /* Domain 0x00 is the firmware's own (protocols/homekit/hk_pal.c keys 0-2): the
@@ -240,7 +208,7 @@ static bool config_changed(void) {
     bool changed = !found || len != sizeof old_hash || old_hash != now_hash;
     if (changed) {
         bridge_kvs_set(
-            KVS_DOMAIN_OWN, KVS_KEY_CONFIG_HASH, &now_hash, sizeof now_hash, xTaskGetTickCount());
+            KVS_DOMAIN_OWN, KVS_KEY_CONFIG_HASH, &now_hash, sizeof now_hash, board_ms_get());
     }
     return changed;
 }
@@ -335,7 +303,7 @@ static void relayout(void) {
     static uint32_t since;
     static uint32_t last_check;
     static bool     differs;
-    uint32_t        now = xTaskGetTickCount();
+    uint32_t        now = board_ms_get();
     if (relayout_stopping) {
         if (restart_due) {
             relayout_stopping = restart_due = false;
@@ -344,12 +312,12 @@ static void relayout(void) {
         }
         return;
     }
-    if (now - last_check < pdMS_TO_TICKS(1000)) {
+    if (now - last_check < 1000u) {
         return;
     }
     last_check = now;
     uint64_t l, g;
-    shown_now(&l, &g);
+    hk_device_db_shown_get(&l, &g);
     if (config_hash_of(l, g) == started_hash) {
         differs = false;
         return;
@@ -359,7 +327,7 @@ static void relayout(void) {
         since   = now;
         return;
     }
-    if (now - since >= pdMS_TO_TICKS(HK_RELAYOUT_MS)) {
+    if (now - since >= HK_RELAYOUT_MS) {
         differs           = false;
         relayout_stopping = true;
         HAPAccessoryServerStop(&server);

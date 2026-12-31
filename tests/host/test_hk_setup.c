@@ -2,9 +2,7 @@
  * the salt and verifier are kept in the store alone, and what the ADK is
  * given always goes with the setup code. Over the real store
  * (bridge/storage/kvs.c) and the real SRP. */
-#include "FreeRTOS.h"
 #include <stdlib.h>
-TickType_t xTaskGetTickCount(void); /* not in the shim */
 #include "homekit/hk_pal.c"
 
 #include "board_interface.h"
@@ -23,7 +21,7 @@ void           rng_bytes(void *out, size_t len) {
         ((uint8_t *)out)[i] = (uint8_t)(seed = (uint8_t)(seed * 5u + 77u));
     }
 }
-TickType_t xTaskGetTickCount(void) {
+uint32_t board_ms_get(void) {
     return 1000u;
 }
 void log_printf(const char *fmt, ...) {

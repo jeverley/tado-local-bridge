@@ -5,6 +5,7 @@
 #include "bridge.h"
 #include "hk_db.h"
 
+#include <stdio.h>
 #include <string.h>
 
 /* Instance IDs within a zone or device accessory. 0x01-0x09 are the
@@ -70,6 +71,31 @@ int hk_device_db_dev(const HAPAccessory *a) {
     return a->aid >= HK_AID_DEVICE0 && a->aid < HK_AID_DEVICE(2u * BRIDGE_DEVICES_MAX)
                ? (int)((a->aid - HK_AID_DEVICE0) % BRIDGE_DEVICES_MAX)
                : -1;
+}
+
+void hk_device_db_shown_get(uint64_t *shown, uint64_t *gens) {
+    *shown = *gens = 0;
+    for (uint8_t d = 0; d < BRIDGE_DEVICES_MAX; d++) {
+        struct bridge_device_slot s;
+        if (bridge_device_is_shown(d) && bridge_device_slot_get(d, &s) && !s.removed) {
+            *shown |= (uint64_t)1 << d;
+            *gens |= (uint64_t)s.gen << d;
+        }
+    }
+}
+
+/* A device's serial number is its address in the network, the one identity the
+ * bridge has for it, until the device names itself with tado's serial
+ * (bridge_device_serial_get()) a few minutes after a start. */
+static bool address_serial(uint8_t dev, char buf[17]) {
+    struct bridge_device_slot s;
+    if (!bridge_device_slot_get(dev, &s)) {
+        return false;
+    }
+    for (size_t i = 0; i < sizeof s.iid; i++) {
+        snprintf(buf + 2u * i, 3, "%02X", (unsigned)s.iid[i]);
+    }
+    return true;
 }
 
 int hk_device_db_zone(const HAPAccessory *a) {
@@ -163,11 +189,11 @@ HAPError hk_db_device_serial_read(HAPAccessoryServerRef                    *s,
                                                                      : kHAPError_InvalidState;
     }
     /* tado's serial, as the stock bridge shows it, once the device has
-     * named itself; until then the port's. */
+     * named itself; until then its address. */
     int dev = hk_device_db_dev(rq->accessory);
     if (dev < 0
         || (!bridge_device_serial_get((uint8_t)dev, sn, sizeof sn)
-            && !hk_device_db_port_serial((uint8_t)dev, sn, sizeof sn))) {
+            && !address_serial((uint8_t)dev, sn))) {
         return kHAPError_InvalidState;
     }
     return copy(sn, value, max);

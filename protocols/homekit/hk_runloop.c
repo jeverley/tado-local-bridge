@@ -4,6 +4,8 @@
 
 #include "HAPPlatform.h"
 
+#include "board_system.h"
+
 #include <string.h>
 
 /* --- Clock --------------------------------------------------------------------- */
@@ -14,7 +16,7 @@ static uint32_t clock_last;
 static uint64_t clock_high;
 
 HAPTime HAPPlatformClockGetCurrent(void) {
-    uint32_t ms = hk_runloop_port_ms();
+    uint32_t ms = board_ms_get();
     if (ms < clock_last) {
         clock_high += (uint64_t)1 << 32;
     }
@@ -131,7 +133,7 @@ HAPError HAPPlatformRunLoopScheduleCallback(HAPPlatformRunLoopCallback callback,
     if (contextSize > HK_CALLBACK_CTX) {
         return kHAPError_OutOfResources;
     }
-    hk_runloop_port_lock();
+    board_lock();
     bool ok = q_count < HK_CALLBACKS;
     if (ok) {
         struct callback *c = &queue[(q_head + q_count) % HK_CALLBACKS];
@@ -142,18 +144,18 @@ HAPError HAPPlatformRunLoopScheduleCallback(HAPPlatformRunLoopCallback callback,
         }
         q_count++;
     }
-    hk_runloop_port_unlock();
+    board_unlock();
     if (!ok) {
         return kHAPError_OutOfResources;
     }
-    hk_runloop_port_wake();
+    board_wake();
     return kHAPError_None;
 }
 
 unsigned hk_runloop_callbacks(void) {
-    hk_runloop_port_lock();
+    board_lock();
     unsigned n = q_count;
-    hk_runloop_port_unlock();
+    board_unlock();
     return n;
 }
 
@@ -169,16 +171,16 @@ void hk_runloop_poll(void) {
 
     /* Only the callbacks queued before this call: one that queues another
      * does not keep the net task here. */
-    hk_runloop_port_lock();
+    board_lock();
     unsigned n = q_count;
-    hk_runloop_port_unlock();
+    board_unlock();
     while (n--) {
         struct callback c;
-        hk_runloop_port_lock();
+        board_lock();
         c      = queue[q_head];
         q_head = (q_head + 1u) % HK_CALLBACKS;
         q_count--;
-        hk_runloop_port_unlock();
+        board_unlock();
         c.cb(c.size ? c.ctx : NULL, c.size);
     }
 }

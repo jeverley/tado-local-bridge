@@ -1,12 +1,12 @@
 /* The server the session connects to (#93). See server_cfg.h. */
 #include "server_cfg.h"
 
+#include "board_system.h"
 #include "log.h"
 #include "server/server_records.h"
 #include "server_mode.h"
 #include "store.h"
 
-#include "FreeRTOS.h"
 #include "lwip/opt.h"
 
 #include <string.h>
@@ -53,7 +53,10 @@ void server_cfg_boot(bool flash_ok) {
     if (!flash_ok) {
         LOG("server: flash not usable: server record not read: no server session");
     } else {
-        rec = pvPortMalloc(sizeof *rec); /* never NULL: a shortage panics (boards/ib01/hooks.c) */
+        rec = board_memory_borrow(sizeof *rec);
+        if (rec == NULL) { /* at the start nearly all of it is free */
+            fw_panic("no memory for the server record", __FILE__, __LINE__);
+        }
         switch (store_srv_load(rec, &seq)) {
             case STORE_SRV_OK:
                 s = SERVER_CFG_RECORD;
@@ -128,7 +131,9 @@ bool server_cfg_ca_der(const uint8_t **der, size_t *len) {
 }
 
 void server_cfg_ca_done(void) {
-    vPortFree(rec); /* NULL: nothing to do */
-    rec = NULL;
+    if (rec != NULL) {
+        board_memory_give_back(rec);
+        rec = NULL;
+    }
 }
 #endif

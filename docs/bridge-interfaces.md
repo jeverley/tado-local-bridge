@@ -19,7 +19,7 @@ flowchart TB
   PG["Config page<br/>only with no server"]
   IN["Integrations<br/>any program with the key"]
   subgraph FW["Bridge framework"]
-    PI["Protocol interface<br/>bridge.h"]
+    PI["Bridge interface<br/>bridge.h"]
     MI["Manage interface<br/>bridge_manage.h"]
     SI["Server interface<br/>bridge_server.h"]
     CO["Coordinator<br/>what is decided,<br/>only with no server"]
@@ -35,6 +35,7 @@ flowchart TB
   LI["Listener<br/>in place of the firmware's radio part,<br/>only on an ESP32-S3"]
   DE["tado devices<br/>valves, sensors, thermostat"]
   PG --> PI
+  PG -->|updates| MI
   IN -->|api/v1, beside the page| PG
   HK --> PI
   HK --> MI
@@ -56,6 +57,8 @@ flowchart TB
   DL -.->|takes copies| CR
   ST <--> BI
   MA --> BS
+  HK --> BS
+  SV --> BS
   BS --> FI
   CR <-->|every message| BI
   BI <-->|messages, time, storage, sending| FI
@@ -204,7 +207,7 @@ An image with no server has none of these.
 
 ### The board: `board_interface.h`
 
-"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Nine of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, and any other file of a board's but `store_layout.h`.
+"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Ten of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, the clock, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, any other file of a board's but `store_layout.h`, and the operating system's own calls.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |
@@ -213,7 +216,8 @@ An image with no server has none of these.
 | Coordinator | 1 | Removing a device |
 | Matter | 1 | Why the board started |
 | Config page | 1 | SHA-256, for the integrations' key |
-| **Total** | **39** | |
+| The server, HomeKit | 1 | The clock |
+| **Total** | **40** | |
 
 The status page needs none of its own. The page's build, server and uptime come from `bridge_info_get()`, with the serial and the images.
 

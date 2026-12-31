@@ -90,6 +90,17 @@ bool device_slot_iid_get(uint8_t dev, uint8_t iid[8]) {
     return true;
 }
 
+bool bridge_device_slot_get(uint8_t dev, struct bridge_device_slot *out) {
+    struct board_device d;
+    if (dev >= BRIDGE_DEVICES_MAX || !board_device_get(dev, &d)) {
+        return false;
+    }
+    memcpy(out->iid, d.iid, sizeof out->iid);
+    out->removed = d.removed;
+    out->gen     = d.gen;
+    return true;
+}
+
 void device_slot_serial_get(uint8_t dev, uint8_t packed[8]) {
     struct board_device d;
     if (dev < BRIDGE_DEVICES_MAX && board_device_get(dev, &d)) {
