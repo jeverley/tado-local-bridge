@@ -19,7 +19,7 @@ flowchart TB
   PG["Config page<br/>only with no server"]
   IN["Integrations<br/>any program with the key"]
   subgraph FW["Bridge framework"]
-    PI["Protocol interface<br/>bridge.h"]
+    PI["Bridge interface<br/>bridge.h"]
     MI["Manage interface<br/>bridge_manage.h"]
     SI["Server interface<br/>bridge_server.h"]
     CO["Coordinator<br/>what is decided,<br/>only with no server"]
