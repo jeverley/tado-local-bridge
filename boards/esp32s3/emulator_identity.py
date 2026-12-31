@@ -1,5 +1,5 @@
 """For test_emulator.sh: asks the emulated board for an identity, as the config page does
-(docs/config-page.md). emulator_identity.py PORT [keep|all]: then for a factory reset"""
+(docs/config-page.md). emulator_identity.py PORT [both|wifi|none]: then for a factory reset that keeps that"""
 import http.client
 import json
 import sys
@@ -35,5 +35,5 @@ print("asked:", code, text)
 if code == 204:
     print("again:", *ask("POST", "v1/identity", key))
 if len(sys.argv) > 2:
-    keep = json.dumps({"keep_wifi": sys.argv[2] == "keep"})
+    keep = json.dumps({"keep_wifi": sys.argv[2] != "none", "keep_identity": sys.argv[2] == "both"})
     print("reset:", *ask("POST", "v1/reset", key, keep))

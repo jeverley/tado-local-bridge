@@ -333,7 +333,7 @@ All under `/api/v1`. A change that worked is answered with 204, and one that mad
 | `POST /apps/window`, `DELETE /apps/window` | Lets one more app be added, or stops that. The first needs the button |
 | `POST /key`, `DELETE /key` | Makes a key, `{"key":"..."}`, in place of the one before, or removes it. Both need the button |
 | `POST /identity` | Generates an identity, after which the bridge restarts. 409 `not_here` if it has one or cannot. Needs the button ([`config-page.md`](config-page.md), "A generated identity") |
-| `POST /reset` | `{"keep_wifi": true}` or `false`: the factory reset. The bridge restarts and erases all it keeps, with `true` all but the Wi-Fi details. 503 while new firmware is on trial, 409 `not_kept` if it is about to start. Also while it listens. Needs the button ([`config-page.md`](config-page.md), "The factory reset") |
+| `POST /reset` | `{"keep_wifi": false, "keep_identity": true}`, both of them: the factory reset. The bridge restarts and erases all it keeps, but the Wi-Fi details and its identity where that says `true`. 503 while new firmware is on trial, 409 `not_kept` if it is about to start. Also while it listens. Needs the button ([`config-page.md`](config-page.md), "The factory reset") |
 
 - **One setting in each `PATCH`.** The framework saves each by itself, so with two the first could be saved and the second refused. With one, a change is made or not **[I]**.
 - **The same again is no change.** Setting a week today always writes the flash (`bridge/coordinator/schedule.c`, `schedule_set()`) **[D]**. The API first compares it with the one that is there, so a program that sends it every minute does not wear the flash.

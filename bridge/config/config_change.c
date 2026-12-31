@@ -69,13 +69,13 @@ static enum bridge_rc identity_new(void) {
                                                  : BRIDGE_NOT_KEPT;
 }
 
-static enum bridge_rc factory_reset(bool keep_wifi) {
+static enum bridge_rc factory_reset(uint8_t keep) {
     struct bridge_info info;
     bridge_info_get(&info);
-    return !info.can_reset                   ? BRIDGE_NOT_HERE
-           : info.on_trial                   ? BRIDGE_BUSY
-           : bridge_factory_reset(keep_wifi) ? BRIDGE_OK
-                                             : BRIDGE_NOT_KEPT;
+    return !info.can_reset              ? BRIDGE_NOT_HERE
+           : info.on_trial              ? BRIDGE_BUSY
+           : bridge_factory_reset(keep) ? BRIDGE_OK
+                                        : BRIDGE_NOT_KEPT;
 }
 
 bool config_change_is_off(enum change_what what) {
@@ -184,7 +184,7 @@ enum bridge_rc config_change_do(enum change_what          what,
         case IDENTITY_NEW:
             return identity_new();
         case FACTORY_RESET:
-            return factory_reset(w->yes);
+            return factory_reset(w->keep);
         case TIME_ZONE:
             return bridge_time_zone_set(w->name, now_ms);
         default:

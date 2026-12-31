@@ -199,8 +199,8 @@ void            bridge_info_get(struct bridge_info *out) {
 }
 
 static bool info_can_generate, info_can_reset;
-bool        bridge_factory_reset(bool keep_wifi) {
-    (void)keep_wifi;
+bool        bridge_factory_reset(uint8_t keep) {
+    (void)keep;
     return true;
 }
 static char info_serial[BRIDGE_INFO_SERIAL_MAX];

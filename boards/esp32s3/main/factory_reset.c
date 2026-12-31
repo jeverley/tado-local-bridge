@@ -1,6 +1,7 @@
 /* The factory reset (factory_reset.h). */
 #include "factory_reset.h"
 
+#include "../devices/radio/store_layout.h"
 #include "board_interface.h"
 #include "settings.h"
 #include "update.h"
@@ -23,9 +24,9 @@ static const esp_partition_t *find(const char *name) {
 }
 
 /* A unit at a time, as all of it takes seconds. */
-static bool erase(const esp_partition_t *p) {
+static bool erase(const esp_partition_t *p, uint32_t from) {
     bool ok = p != NULL;
-    for (uint32_t at = 0; ok && at < p->size; at += p->erase_size) {
+    for (uint32_t at = from; ok && at < p->size; at += p->erase_size) {
         ok = esp_partition_erase_range(p, at, p->erase_size) == ESP_OK;
         ESP_ERROR_CHECK(esp_task_wdt_reset());
     }
@@ -33,32 +34,40 @@ static bool erase(const esp_partition_t *p) {
 }
 
 /* The settings storage goes page by page, and the note with one of them. So before that step
- * another mark is made, at the start of the radio's partition, which is empty by then. */
+ * another mark is made in the radio's partition, in the network's place, which is empty by then.
+ * The identity before it may be kept. */
+#define MARK_AT STORE_AT_NET
 static const char MARK[16] = "factory reset 1";
 
 static bool mark_is_there(const esp_partition_t *radio) {
     char is[sizeof MARK];
-    return radio != NULL && esp_partition_read(radio, 0, is, sizeof is) == ESP_OK
+    return radio != NULL && esp_partition_read(radio, MARK_AT, is, sizeof is) == ESP_OK
            && memcmp(is, MARK, sizeof is) == 0;
 }
 static bool all_settings_erase(const esp_partition_t *radio) {
-    return settings_erase() && esp_partition_erase_range(radio, 0, radio->erase_size) == ESP_OK;
+    return settings_erase()
+           && esp_partition_erase_range(radio, MARK_AT, radio->erase_size) == ESP_OK;
 }
 
 void factory_reset_run(void) {
-    const esp_partition_t *radio     = find("radio");
-    bool                   keep_wifi = false;
-    const bool             goes_on   = mark_is_there(radio);
-    if (!goes_on && !settings_reset_is_asked(&keep_wifi)) {
+    const esp_partition_t *radio   = find("radio");
+    uint8_t                keep    = 0;
+    const bool             goes_on = mark_is_there(radio);
+    if (!goes_on && !settings_reset_is_asked(&keep)) {
         return;
     }
-    ESP_LOGW(TAG, "factory reset: erases everything%s", keep_wifi ? " but the Wi-Fi details" : "");
+    const bool keep_wifi = keep & BRIDGE_KEEP_WIFI, keep_identity = keep & BRIDGE_KEEP_IDENTITY;
+    ESP_LOGW(TAG,
+             "factory reset: %s%s%s",
+             goes_on ? "goes on" : "erases everything",
+             keep_wifi ? ", keeps the Wi-Fi details" : "",
+             keep_identity ? ", keeps the identity" : "");
     bool ok = true;
     if (!goes_on) {
         /* Both, also if one fails. */
-        ok = erase(radio);
-        ok = erase(find("bridge")) && ok;
-        ok = ok && (keep_wifi || esp_partition_write(radio, 0, MARK, sizeof MARK) == ESP_OK);
+        ok = erase(radio, keep_identity ? STORE_AT_NET : STORE_AT_ID);
+        ok = erase(find("bridge"), 0) && ok;
+        ok = ok && (keep_wifi || esp_partition_write(radio, MARK_AT, MARK, sizeof MARK) == ESP_OK);
     }
     if (ok && (keep_wifi ? settings_clear_but_wifi() : all_settings_erase(radio))) {
         ESP_LOGW(TAG, "factory reset: done");
@@ -67,8 +76,8 @@ void factory_reset_run(void) {
     }
 }
 
-bool factory_reset_ask(bool keep_wifi) {
-    if (!board_image_is_confirmed() || update_is_done() || !settings_reset_ask(keep_wifi)) {
+bool factory_reset_ask(uint8_t keep) {
+    if (!board_image_is_confirmed() || update_is_done() || !settings_reset_ask(keep)) {
         ESP_LOGW(TAG, "factory reset: not now");
         return false;
     }
@@ -79,8 +88,8 @@ bool factory_reset_ask(bool keep_wifi) {
 bool factory_reset_is_asked(void) {
     return restarts;
 }
-bool board_factory_reset(bool keep_wifi) {
-    return factory_reset_ask(keep_wifi);
+bool board_factory_reset(uint8_t keep) {
+    return factory_reset_ask(keep);
 }
 
 void factory_reset_poll(uint32_t now_ms) {

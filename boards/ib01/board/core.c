@@ -54,8 +54,8 @@ bool board_identity_generate(void) {
 }
 
 /* The reset button alone does it (boards/ib01/app.c). */
-bool board_factory_reset(bool keep_wifi) {
-    (void)keep_wifi;
+bool board_factory_reset(uint8_t keep) {
+    (void)keep;
     return false;
 }
 
