@@ -2,7 +2,7 @@
 #define TXKIND_H
 
 /* What the transmitter sent each minute, by kind, with its airtime (S2-2,
- * #69, docs/polite-access-plan.md "Stage S2"). Every attempt of the
+ * #69, docs/history/polite-access-plan.md "Stage S2"). Every attempt of the
  * coordinator that put at least one frame on the air counts once under its
  * kind, with the charge of all its frames (wake-up frames and the frame,
  * src/csl.h struct csl_report air_us); an attempt after the first counts

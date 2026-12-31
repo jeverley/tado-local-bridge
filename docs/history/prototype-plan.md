@@ -295,7 +295,7 @@ Owner decision 2026-11-20 (`docs/decisions-history.md`): the tanoclo pull reques
 
 ### P11: Airtime: polite access and traffic cuts
 
-Owner decision 2026-12-15 (`docs/decisions.md`). Milestone "P11 Airtime: polite access and traffic cuts". Plan and scope: `docs/polite-access-plan.md`.
+Owner decision 2026-12-15 (`docs/decisions.md`). Milestone "P11 Airtime: polite access and traffic cuts". Plan and scope: `docs/history/polite-access-plan.md`.
 
 - **Stage 1 (#67):** airtime admission, defer, ACK reserve, anchored retry, gates at 27 s (commits `5c93ebc`..`6c58bde`); open until bench-verified.
 - **S2 measure (#68-#71), S3 traffic cuts (#72-#77), S4 polite access behind `RADIO_PSA`, default 1 since 2026-12-16 (#78-#85), S5 PSA bench run and default decision (#86, #87).**

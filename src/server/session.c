@@ -438,8 +438,8 @@ static void on_reply(const struct coap_msg *m) {
                 return;
             }
             /* 0x0261: 16 bytes, random, AES-128-ECB under the device's
-             * factory_key if tanoclo has one (handlers.js:135-147). What stock
-             * does with it is open (docs/open-questions.md row 11); not used. */
+             * factory_key if tanoclo has one (handlers.js:135-147). Stock
+             * sends no auth/key (docs/server-api.md), so nothing is known to use it. */
             LOG("session: auth/key accepted in %lu ms (serial echo %s, 0x0261 %s)",
                 (unsigned long)ms,
                 tlv_find(m->payload, m->payload_len, FID_SERIAL, &v, &vl) && vl == strlen(serial())

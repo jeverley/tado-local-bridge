@@ -54,8 +54,7 @@ Names are unique, so a note may name another without its folder.
 | [`decisions-history.md`](decisions-history.md) | Decisions that are done, ended or replaced. |
 | [`open-questions.md`](open-questions.md) | Master list of what is still required for the IB01 firmware. Start here. |
 | [`server-api.md`](server-api.md) | Bridge-to-server API the firmware must implement. |
-| [`radio-runtime.md`](radio-runtime.md) | How to drive the CC110L after init: RX, TX, ACKs, wake trains, anchors. |
-| [`polite-access-plan.md`](polite-access-plan.md) | Plan (owner, 2026-12-15): cut radio traffic and build EN 300 220 polite spectrum access (LBT) behind `RADIO_PSA`; requirements, gaps, airtime model, stages S2-S5, decisions. |
+| [`radio-runtime.md`](radio-runtime.md) | How to drive the CC110L after init: RX, TX, ACKs, wake trains, anchors. Polite spectrum access: what EN 300 220 asks for, and what the bridge does. |
 | [`build.md`](build.md) | Build, flash (OpenOCD) and RTT log commands. |
 | [`bridge.md`](bridge.md) | The bridge framework, off by default: what the bridge keeps of its devices, its interface, how it is fed beside a server and how commands go out, what is kept over a restart. Host-tested only. |
 | [`homekit.md`](homekit.md) | HomeKit on the bridge framework (`HOMEKIT=1`): Apple's ADK, how it fits the IB01, the MFi coprocessor, setup code, what a controller sees, stages, open questions. Host-tested only. |
@@ -104,6 +103,7 @@ Finished plans and records. No rules for today.
 | File | Covers |
 | :--- | :--- |
 | [`status.md`](history/status.md) | Development history, stage by stage (P0-P12). |
+| [`polite-access-plan.md`](history/polite-access-plan.md) | Plan (P11, 2026-12-15): cut radio traffic and build polite spectrum access. The airtime model, the cuts C1 to C7, stages S2 to S5 with their results. Built; the rules are in `radio-runtime.md`. |
 | [`frame-pending-trial.md`](history/frame-pending-trial.md) | Frame Pending coalescing trial (S3-5, C4, #76): design, timing, bench result. |
 | [`bench-radio.md`](history/bench-radio.md) | Bench radio and over-the-air records: channel scan, demodulator, stock network reference, first transmit, pairing, ACK timing, joiner report, P7.1 channel 26 plan (split off `test-bench.md`, 2026-12-15). |
 | [`bench-flash-update.md`](history/bench-flash-update.md) | Bench flash, bootloader, update and identity records: flash work during traffic, bootloader, self-update, identity v2, P8 images, power cut, batch C, P8.2 step 6 (split off `test-bench.md`, 2026-12-15). |

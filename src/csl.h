@@ -113,7 +113,7 @@
  * an anchored one stays centred on the sample. For len = MAC_FRAME_MAX
  * that is 955 ms, about 236 wake-up frames instead of 248; a device whose
  * sample falls in the 45 ms not covered misses that train (about 4.5 % of
- * full trains) and gets the retry [I] (docs/polite-access-plan.md G5).
+ * full trains) and gets the retry [I] (docs/radio-runtime.md G5).
  * Admission then charges a train by its span (the driver does, G7): the
  * span, those frames, the slack, and PSA_SETUP_US (src/txrules.c) per
  * frame. */
@@ -124,7 +124,7 @@
 #define CSL_AIRTIME_RECHECK_US  10000000u
 #define CSL_AIRTIME_LIFETIME_US 93000000u
 
-/* Frame Pending coalescing (C4, S3-5, #76; docs/polite-access-plan.md),
+/* Frame Pending coalescing (C4, S3-5, #76; docs/history/polite-access-plan.md),
  * behind the build option RADIO_FP_COALESCE (cmake option, default ON since
  * the owner's decision of 2026-12-19 after the S3-5 bench trial; `make RADIO_FP_COALESCE=0` builds
  * without it). With 0 nothing below is compiled in and the coordinator is the same code as before.
@@ -452,7 +452,7 @@ enum csl_outcome {
     CSL_NO_AIRTIME, /* waited CSL_AIRTIME_LIFETIME_US for airtime: dropped, not sent */
 };
 
-/* The anchor error of an Enhanced ACK (S2-1, #68; docs/polite-access-plan.md
+/* The anchor error of an Enhanced ACK (S2-1, #68; docs/history/polite-access-plan.md
  * S2): where the device's sample really was (the new anchor, placed from
  * the ACK's CSL phase and its end-of-frame stamp) against where the anchor
  * it replaces put it (that anchor's sample plus whole periods). Positive:

@@ -52,7 +52,7 @@
  *   bench saw it taken (src/csl_steer.h), and the prediction follows each
  *   device's clock drift, estimated from its anchor errors. freedo starts
  *   the train at the anchor's sample less the guard.
- * - Polite access (docs/polite-access-plan.md stage S4): a busy listen is
+ * - Polite access (docs/radio-runtime.md stage S4): a busy listen is
  *   deferred at random (csl.h CSL_DEFER_*), the first frame follows the
  *   listen's verdict in the same step with the listen's last sample
  *   (CSL_SEND_CCA); in a RADIO_PSA build (src/psa.h) no listen starts

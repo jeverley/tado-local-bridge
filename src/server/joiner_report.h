@@ -1,7 +1,7 @@
 #ifndef JOINER_REPORT_H
 #define JOINER_REPORT_H
 
-/* The joiner report (#41; owner decision 2026-11-20, docs/open-questions.md
+/* The joiner report (#41; owner decision 2026-11-20, docs/history/open-questions-v0.1.0.md
  * row 28a): after a device has taken the network key (the target's 2.04
  * to d/pair, LINK_RX_PAIRED, src/pair.h), the bridge tells the server with
  * CON POST d/I/IB0000FT0100<digits>/pair/found, the stock bridge's URI

@@ -41,7 +41,7 @@
 
 /* Channels a network may have. The limits on time on air (src/airtime.h, 1 %
  * or polite access, at most 25 mW) are those of 865-868 MHz and 868.0-868.6 MHz
- * (docs/polite-access-plan.md, "The rules"). Channels 10 (865.124 MHz) to 27
+ * (docs/radio-runtime.md, "What EN 300 220 asks for"). Channels 10 (865.124 MHz) to 27
  * (868.524 MHz) lie inside with the whole signal; the plan's others, 0-9 and
  * 28-49, have other rules [I]. */
 #define TXGATE_MIN_CHANNEL 10u

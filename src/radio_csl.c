@@ -201,7 +201,7 @@ uint32_t csl_port_airtime_used_us(void) {
 }
 
 /* Listen before transmit (owner decision 2026-11-11; dense since stage S4,
- * #78, docs/polite-access-plan.md G1, G9). Busy if:
+ * #78, docs/radio-runtime.md G1, G9). Busy if:
  *   - a packet was on the air at any time during the listen: a sync word
  *     (GDO0 edges), a frame still being read, or a frame of our own (an
  *     Enhanced ACK) on the air;

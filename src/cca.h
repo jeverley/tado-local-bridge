@@ -1,5 +1,5 @@
 /* Clear channel assessment from RSSI samples (stage S4, #78, #83;
- * docs/polite-access-plan.md G1, G6, G9). Plain C, no hardware: the caller
+ * docs/radio-runtime.md G1, G6, G9). Plain C, no hardware: the caller
  * reads the CC110L's RSSI register and feeds each reading with its time.
  *
  * The RSSI register updates continuously in RX until a sync word freezes
@@ -8,7 +8,7 @@
  * about every 59 us, each value the average of the channel over those 59
  * us (cc110l.txt:2123-2127; TI DN505 SWRA114D Equation 8, T2 <= 59.7 us
  * with AGCCTRL2 0x43). A listen must sample the register at most
- * CCA_GAP_MAX_US apart from its start to its verdict (the plan's G1 rule).
+ * CCA_GAP_MAX_US apart from its start to its verdict (gate G1).
  * The coordinator's listen samples about every 50 us and the Enhanced
  * ACK's about every 6 us, both below the 59.7 us between updates, so they
  * read every update the chip makes inside the listen [I].
@@ -34,7 +34,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Largest gap between two samples of one listen (polite-access-plan G1:
+/* Largest gap between two samples of one listen (radio-runtime.md G1:
  * the pulsed-carrier test of V3.3.1 5.6.2.4.1 switches the carrier off for
  * 120-160 us every 10 times that; a listen that reads at least every 100
  * us cannot pass a carrier that is on for the rest). */
@@ -42,7 +42,7 @@
 
 /* Shortest listen that counts: the minimum CCA interval of EN 300 220-2
  * V3.3.1 Table 18 and EN 300 220-1 V3.1.1 Table 48, 160 us
- * (docs/polite-access-plan.md:45). Every listen of ours is planned longer
+ * (docs/radio-runtime.md "What EN 300 220 asks for"). Every listen of ours is planned longer
  * (coordinator 3.968 ms, Enhanced ACK 240 us, Enhanced Beacon about
  * 3.2 ms); this catches one that started late. */
 #define CCA_MIN_US 160u

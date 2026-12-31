@@ -97,7 +97,7 @@ static uint8_t plain[MAC_FRAME_MAX];
 static uint8_t down_msg[RELAY_MSG_MAX];
 
 /* Router Advertisements: every 600-900 s (#74, C3 of
- * docs/polite-access-plan.md; stock and Contiki: 200-600 s, freedo
+ * docs/history/polite-access-plan.md; stock and Contiki: 200-600 s, freedo
  * docs/PROTOCOL.md:1618-1620), and soon after a Router Solicitation. A
  * device stops reporting after about 20 minutes without one (:1620-1622):
  * 900 s leaves 300 s; a device that misses one solicits and gets one
@@ -134,7 +134,7 @@ _Static_assert(RA_OVERDUE_MS + CSL_AIRTIME_LIFETIME_US / 1000u + CSL_AIRTIME_REC
 static volatile uint32_t router_gw, router_dns; /* written by the net task */
 static uint32_t          ra_due_ms, ra_last_ms, heard_ms, ra_went_ms;
 static bool              ra_armed, ra_sent_once, heard, ra_went;
-/* Unicast advertisements (#73, C2 of docs/polite-access-plan.md): a member
+/* Unicast advertisements (#73, C2 of docs/history/polite-access-plan.md): a member
  * of our network that solicits, and whose anchor we hold, gets the
  * advertisement on a short train to it (RFC 4861 6.2.6) instead of the 1 s
  * broadcast train; a device without an anchor, one that is no member, a
@@ -1486,7 +1486,7 @@ bool link_pair_open(const uint8_t key[CCM_KEY_LEN],
     if (!link_ready() || link_pair_frames_queued() || !pair_open(key, rnd, now_ms, window_ms)) {
         return false;
     }
-    /* No advertisement pair now (#75, C6 of docs/polite-access-plan.md):
+    /* No advertisement pair now (#75, C6 of docs/history/polite-access-plan.md):
      * stock sends one before any frame of the joiner (freedo
      * docs/PROTOCOL.md:872-873), 2 s of airtime whether or not a device
      * joins. The joiner's solicitation asks for one, or its d/pair sends

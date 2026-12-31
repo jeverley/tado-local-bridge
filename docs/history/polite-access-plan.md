@@ -1,5 +1,7 @@
 # Polite spectrum access and airtime plan (2026-12-15)
 
+**History.** Built and measured in December 2026. What EN 300 220 asks for, the state of the gates and what the bridge does today: [`radio-runtime.md`](../radio-runtime.md), "Polite spectrum access". Today's rules: [`decisions.md`](../decisions.md). The summary and the design below say "default off" and leave out channel 26, which the owner changed on 2026-12-16 and 2026-12-28.
+
 Plan for two owner goals of 2026-12-15: **(A) cut the bridge's radio traffic** and **(B) build compliant polite spectrum access (listen before talk)**, so that the bridge may use more than the 1 % duty cycle where EN 300 220 allows it. Research and plan; stage S4 (the polite access function) is built since 2026-12-16 (status at its items below; design and declarations in `radio-runtime.md`, "Polite spectrum access (stage S4, #78-#85)"). The airtime work already under way (stage 1: admission instead of drop, ACK reserve, thresholds 24/27/30 s, anchored retry before a full train, z/extui and zone relay gates at 27 s; `src/airtime.h:29-57`, `src/csl.h` "Airtime admission") is the starting point and is not repeated here.
 
 Tags: **[V]** measured on hardware, **[D]** documented in a cited source, **[I]** our inference. ETSI texts were read from the ETSI download server (URLs below); clause, table and page numbers are those of the cited version.
@@ -83,7 +85,7 @@ Freedo's reading agrees on two points: "the standard has no text that exempts an
 - Busy: no attempt counted, retry 20 ms later with a new backoff; 10 busy listens in a row end the attempt (`src/csl.c:693-699`, `src/csl.h:43-44`). An anchored transaction snaps its start to the device's next sample (`src/csl.c:777-783`), so the random part of the backoff disappears there **[I]**.
 - The Enhanced ACK goes 0-1 ms after the device's frame with no listen (`docs/radio-runtime.md:217`; median 226 µs, `docs/open-questions.md` status item 2) **[V]**.
 - A full train: 248 wake-ups at a 4.05 ms step, 1.0035 s from first to last; from the first preamble to the frame's end the channel is held 1.023 s, of which the radio is keyed 0.93 s (`docs/history/bench-radio.md:193,289`) **[V]**. Gaps between wake-ups about 0.37 ms **[I]** (4.05 - 3.68 ms).
-- Airtime is charged per frame, (11 + length) × 161 µs + 100 µs (`src/airtime.h:64-74`); a full train is charged 0.96 s (`docs/open-questions.md:114`) **[V]**.
+- Airtime is charged per frame, (11 + length) × 161 µs + 100 µs (`src/airtime.h:64-74`); a full train is charged 0.96 s (`docs/open-questions.md` row 46) **[V]**.
 
 ### Gaps (PSA mode, strict reading)
 
@@ -94,7 +96,7 @@ Freedo's reading agrees on two points: "the standard has no text that exempts an
 | G3 | Deferral after busy: 20 ms + random backoff, but anchored transactions snap to the next sample, so the retry is deterministic | After busy, defer by a random 1-4 device sample periods (anchored) or random 1-8 × 20 ms (full trains, broadcasts); declare unit 640 µs, minimum 20 ms | Yes |
 | G4 | No minimum off-time: the next transaction listens 4-8 ms after the last ends; RA pair copies back to back; an Enhanced ACK at any time; a train can follow an ACK at once | One "last own TX end" stamp in the driver; no listen starts before it + 100 ms; the coordinator schedules around it; in PSA mode an Enhanced ACK within 100 ms of our last TX end is prepared only if it continues a dialogue with the same device of at most 4 s (owner decision 2026-12-16, Decisions item 2), else refused (counted, the device repeats its frame); in a `RADIO_FP_COALESCE` build the same for the Frame Pending follow-up Data frame to that device (owner decision 2026-12-17, #76) | Trains: yes. **ACKs: under the dialogue reading** (Ton_max 4 s for a dialogue, Toff after it); under the strict reading only by refusing them, which hurts fragmented uplinks if the device's fragments come less than 100 ms apart (to measure, issue S2-3) |
 | G5 | A full train with its frame holds the channel 1.023 s > 1 s | In PSA mode cap the train so that first preamble to frame end ≤ 0.99 s: span ≈ 0.96 s, about 237 wake-ups | Yes, at a cost: a train shorter than the 1 s sample period misses a device whose sample falls in the gap, about 3-4 % of full trains [I] (retry, or the next advertisement). Measure (S4-6) |
-| G6 | The Enhanced ACK goes without CCA; neither V3.1.1 nor V3.3.1 exempts it (V2.4.1 9.2.4 did) | In PSA mode: after the frame's CRC, back to RX, wait for a valid RSSI (about 3 updates, ~180 µs [I]), ≥ 160 µs of samples, then `STX`: the ACK lands about 0.6-0.8 ms after the frame [I] | **Uncertain**, less so than first written: freedo says the device waits 0-1 ms (`freedo/docs/PROTOCOL.md:2070-2072`) **[D]**, but devices accept the stock coordinator's ACKs 1.50-1.99 ms after the Data frame (n=56, `open-questions.md` row 16, `bench-radio.md:52`) **[V]**, so the device's window reaches at least 1.99 ms; conflict recorded (`radio-runtime.md`, "Listen before the Enhanced ACK"). Our own limit is the owner's 1 ms target (`radio.md` "ACK timing", decision 2026-11-11). Bench: ACKs too late and device repeats must stay at today's level |
+| G6 | The Enhanced ACK goes without CCA; neither V3.1.1 nor V3.3.1 exempts it (V2.4.1 9.2.4 did) | In PSA mode: after the frame's CRC, back to RX, wait for a valid RSSI (about 3 updates, ~180 µs [I]), ≥ 160 µs of samples, then `STX`: the ACK lands about 0.6-0.8 ms after the frame [I] | **Uncertain**, less so than first written: freedo says the device waits 0-1 ms (`freedo/docs/PROTOCOL.md:2070-2072`) **[D]**, but devices accept the stock coordinator's ACKs 1.50-1.99 ms after the Data frame (n=56, `open-questions-v0.1.0.md` row 16, `bench-radio.md:52`) **[V]**, so the device's window reaches at least 1.99 ms; conflict recorded (`radio-runtime.md`, "Listen before the Enhanced ACK"). Our own limit is the owner's 1 ms target (`radio.md` "ACK timing", decision 2026-11-11). Bench: ACKs too late and device repeats must stay at today's level |
 | G7 | Charge per frame (0.96 s per full train) while a transmission counts from first emission to last, gaps < Tdisregard included (1.023 s) | In PSA mode Tdisregard must cover the 0.37 ms gaps (else every wake-up is a transmission and G4 breaks inside the train), so charge a train by its span; 1 % mode: declare Tdisregard below the gap [I], per-frame charge stays, and 30 s charged is at most 32 s held, below 36 s [I] | Yes |
 | G8 | RX sensitivity limit for PSA, -97.6 dBm at the measured 87.8 kHz OCW [V] | Nothing to build | Likely met (CC110L -104 dBm typical at 38.4 kBaud) [I]; **not verifiable** on the bench |
 | G9 | Dead time (V3.1.1 only, ≤ 5 ms) | The first frame follows the listen's verdict in the same task step, about 0.1-0.3 ms [I]; with G1 the last RSSI sample is the verdict | Yes |
@@ -136,7 +138,7 @@ Built in full, host-tested; what costs delivery runs only in PSA mode.
 
 ### Per-device airtime model [I]
 
-Costs per transmission as charged (`docs/open-questions.md:114`) [V]: full train 0.96 s (248 wake-ups at 3.80 ms), short train 0.08-0.10 s (21-23), Enhanced ACK about 6.5 ms (92 ACKs, 0.6 s), beacon 7 ms. Rates from the 2026-12-15 run (2 devices, 20:13:57-20:55:56, 0.70 h, same row), with the pairing-window items left out:
+Costs per transmission as charged (`docs/open-questions.md` row 46) [V]: full train 0.96 s (248 wake-ups at 3.80 ms), short train 0.08-0.10 s (21-23), Enhanced ACK about 6.5 ms (92 ACKs, 0.6 s), beacon 7 ms. Rates from the 2026-12-15 run (2 devices, 20:13:57-20:55:56, 0.70 h, same row), with the pairing-window items left out:
 
 | Item | Rate | Cost | Today (before stage 1) | After stage 1 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -149,7 +151,7 @@ Costs per transmission as charged (`docs/open-questions.md:114`) [V]: full train
 | z/extui | about one read per member and boot | - | 0.1 | 0.1 |
 | **Per device** | | | **about 7.3 s/h** | **about 4.9 s/h** |
 
-Check: today's model gives 8.6 + 2 × 7.3 ≈ 23.2 s per hour for 2 devices, against 23.5 s measured with no window open (`docs/open-questions.md:114`) [V].
+Check: today's model gives 8.6 + 2 × 7.3 ≈ 23.2 s per hour for 2 devices, against 23.5 s measured with no window open (`docs/open-questions.md` row 46) [V].
 
 Total T(N) = fixed + N × per device:
 

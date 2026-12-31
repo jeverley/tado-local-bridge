@@ -416,7 +416,7 @@ bool cc110l_read_rxfifo(uint8_t *dst, size_t n) {
  *   fXOSC / 2^16 x FREQ + CHAN x fXOSC / 2^18 x (256 + CHANSPC_M) x 2^CHANSPC_E
  *   + fXOSC / 2^14 x FREQOFF
  * FREQOFF, the offset trim, may correct a crystal: at most MAX_TRIM units of
- * 1.587 kHz, 50.8 kHz or 59 ppm at 865 MHz (docs/open-questions.md row 7); stock
+ * 1.587 kHz, 50.8 kHz or 59 ppm at 865 MHz (docs/history/open-questions-v0.1.0.md row 7); stock
  * writes 0.
  * Always inlined: the interrupt's path to the ACK's STX must not gain a call. */
 #define MAX_TRIM 32
@@ -858,7 +858,7 @@ static bool rx_back_from_isr(void) {
 #if RADIO_PSA
 /* --- Listen before the Enhanced ACK (polite access G6, #83) -------------------
  * PSA builds only. EN 300 220-2 V3.3.1 4.6 and EN 300 220-1 V3.1.1 5.21
- * have no exemption for an acknowledgement (docs/polite-access-plan.md),
+ * have no exemption for an acknowledgement (docs/radio-runtime.md),
  * so the ACK gets a listen of its own: the chip stays in RX after the
  * frame (MCSM1 RXOFF_MODE 11, src/radio_bringup.c), the interrupt waits
  * for a valid RSSI, reads it for at least the CCA interval, and only then
@@ -897,7 +897,7 @@ static bool rx_back_from_isr(void) {
  *     after the frame, at most about 0.84 ms: inside the owner's 1 ms
  *     target (docs/radio.md "ACK timing"), and inside what devices are
  *     seen to accept: our 1 % ACKs at 0.23 ms and the stock coordinator's
- *     at 1.50-1.99 ms (n=56, docs/open-questions.md row 16 [V]). freedo
+ *     at 1.50-1.99 ms (n=56, docs/history/open-questions-v0.1.0.md row 16 [V]). freedo
  *     says the device waits 0-1 ms (freedo docs/PROTOCOL.md:2070-2072);
  *     the stock measurement contradicts that upper end (conflict recorded
  *     in docs/radio-runtime.md). To be measured with the SDR.

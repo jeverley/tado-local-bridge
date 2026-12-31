@@ -2,7 +2,7 @@
 #define PAIR_REQUEST_H
 
 /* The server's remote pairing trigger (#40; owner decision 2026-11-17,
- * docs/open-questions.md row 28a): tanoclo's CON POST
+ * docs/history/open-questions-v0.1.0.md row 28a): tanoclo's CON POST
  * d/I/IB0000FT0100<digits>/pair opens the pairing window the pair button
  * opens (#19, src/pair.h), or with duration 0 closes it. Hardware
  * independent: the request's checks, the CoAP code of each outcome and the

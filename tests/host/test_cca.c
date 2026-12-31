@@ -1,5 +1,5 @@
 /* Host tests for the listen's verdict from RSSI samples, src/cca.c (stage
- * S4, #78, #83; docs/polite-access-plan.md G1, G6). The channel is a model
+ * S4, #78, #83; docs/radio-runtime.md G1, G6). The channel is a model
  * of the CC110L's RSSI register: every T2 = 59.7 us it takes the mean power
  * of the last 59.7 us (TI DN505 SWRA114D Equation 8 with our registers;
  * cc110l.txt:2123-2127), and a read returns the last update. The carrier

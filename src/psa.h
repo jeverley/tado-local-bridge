@@ -1,5 +1,5 @@
 /* Radio access mode: polite spectrum access (default) or the 1 % duty cycle
- * (EN 300 220, docs/polite-access-plan.md, stage S4, #78-#87).
+ * (EN 300 220, docs/radio-runtime.md, stage S4, #78-#87).
  *
  * RADIO_PSA comes from the build, never from here: the CMake option
  * RADIO_PSA (cmake/CMakeLists.txt, default ON; owner decision 2026-12-16,
@@ -19,8 +19,8 @@
  *      dialogue, PSA_TON_DLG_US), at most PSA_TON_US per transmission, a
  *      listen before the Enhanced ACK, and the listen threshold
  *      PSA_CCA_BUSY_DBM. The default since the owner decision of
- *      2026-12-16 (#87), although the plan's gates G2, G6 and G8 cannot be
- *      closed on this bench (docs/polite-access-plan.md "Gaps").
+ *      2026-12-16 (#87), although gates G2, G6 and G8 cannot be
+ *      closed on this bench (docs/radio-runtime.md "The gates").
  * The same on every channel a network may have (src/txgate.h). */
 #ifndef PSA_H
 #define PSA_H
@@ -37,11 +37,11 @@
  * cc110l.txt:600-603) and below the -41 to -72 dBm of the tado frames on
  * the bench (docs/radio-runtime.md, P2). PSA mode: -88 dBm. The limit is
  * the RX sensitivity limit + 15 dB: S = 10 log OCW[kHz] - 117 dBm (V3.3.1
- * Table 11, Table 17), -97 dBm at an estimated 100 kHz occupied width,
- * so -82 dBm; EN 300 220-1 V3.1.1 Table 32/45 with the 135 kHz RX filter:
- * -80.7 dBm. -88 dBm keeps 6-7 dB for the RSSI offset of this unit (74 dB
+ * Table 11, Table 17), -97.6 dBm at the measured 87.8 kHz occupied width,
+ * so -82.6 dBm; EN 300 220-1 V3.1.1 Table 32/45 with the 135 kHz RX filter:
+ * -80.7 dBm. -88 dBm keeps 5-7 dB for the RSSI offset of this unit (74 dB
  * typical, no spread given, cc110l.txt:2140-2144) and the unknown antenna
- * gain [I] (docs/polite-access-plan.md G2). */
+ * gain [I] (docs/radio-runtime.md G2). */
 #if RADIO_PSA
 #define PSA_CCA_BUSY_DBM (-88)
 #else
@@ -73,7 +73,7 @@
  *     (src/radio_chip.h radio_tx_followup()). Every other transmission keeps
  *     PSA_TOFF_US after our last one, dialogue ACK included. V3.3.1 does
  *     not define "dialogue"; a lab could take the strict reading
- *     (docs/polite-access-plan.md, Decisions item 2).
+ *     (docs/radio-runtime.md "Dialogues").
  *   PSA_TON_US: Ton_max, 1 s per transmission, the driver's hard limit
  *     (G5); the coordinator plans its trains to PSA_TON_PLAN_US.
  *   PSA_TDISREGARD_US: Tdisregard (EN 300 220-1 V3.1.1 3.1, 5.4.1): two

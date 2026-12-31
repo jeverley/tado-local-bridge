@@ -119,7 +119,7 @@ endif()
 message("Radio: a new network is on channel ${RADIO_NET_CHANNEL}; one the bridge has keeps its own")
 
 ################################################################################
-# Radio access mode (stage S4, #80; docs/polite-access-plan.md, src/psa.h):
+# Radio access mode (stage S4, #80; docs/radio-runtime.md "Polite spectrum access", src/psa.h):
 # ON builds polite spectrum access, 90 s per hour with Toff 100 ms, Ton 1 s,
 # trains charged by span and a listen before the Enhanced ACK; OFF keeps the
 # 1 % duty cycle, 30 s per hour. ON by default (owner decision 2026-12-16,
@@ -143,7 +143,7 @@ endif()
 
 ################################################################################
 # Frame Pending follow-ups (#76, stage S3-5; docs/history/frame-pending-trial.md,
-# docs/polite-access-plan.md C4, src/csl.h): ON sends a device's next queued
+# docs/history/polite-access-plan.md C4, src/csl.h): ON sends a device's next queued
 # frame right after its Enhanced ACK to a frame with Frame Pending, without a
 # wake-up train; OFF sends every frame behind a train. ON by default (owner
 # decision 2026-12-19, #76). Passed to every application source as RADIO_FP_COALESCE=0 or 1.

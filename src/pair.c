@@ -327,7 +327,7 @@ bool pair_note_joiner(uint32_t now_ms) {
     return started;
 }
 
-/* No pair at the window's opening (#75, C6 of docs/polite-access-plan.md):
+/* No pair at the window's opening (#75, C6 of docs/history/polite-access-plan.md):
  * the joiner's solicitation asks for one (freedo docs/PROTOCOL.md:875-876:
  * within 1.4 s), or the d/pair does (pair_dpair_wants_ra(), #88). Stock
  * sends one before any joiner frame (:872-873); without a joiner it is 2 s
