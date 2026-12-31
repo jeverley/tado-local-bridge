@@ -90,9 +90,9 @@ void matter_port_groups_changed(void) {
     }
 }
 
-bool matter_lwip_init(struct netif *netif) {
+bool matter_lwip_init(void) {
     ip6_addr_t group;
-    nif      = netif;
+    nif      = netif_default;
     messages = port_open(MATTER_PORT);
     mdns     = port_open(MATTER_PORT_MDNS);
     IP6_ADDR(&group, PP_HTONL(0xff020000), 0, 0, PP_HTONL(0xfb));

@@ -8,7 +8,7 @@ Pairing, updates and a restart are not a server's business alone. HomeKit, Matte
 
 - **One core in every image.** It relays messages and manages the bridge: the pairing window, new devices, updates, versions, restart.
 - **Three parts to add:** the model, the coordinator and a page in the browser.
-- **One interface to the board**, `board_interface.h`, which only the framework uses.
+- **One interface to the board**, `board_interface.h`, which only the framework uses. What the machine offers whatever runs on it, such as random numbers and the log, is in `board_system.h`, for protocols too.
 - **Nothing changes** for a server or a device: the same messages in the same order. Flash is laid out as today.
 
 ```mermaid
@@ -29,6 +29,7 @@ flowchart TB
     CR["Core<br/>carries every message, manages the bridge"]
     DL["Debug log<br/>planned"]
     BI["Board interface<br/>board_interface.h"]
+    BS["What the machine offers<br/>board_system.h"]
   end
   FI["Firmware<br/>radio, pairing, flash, network<br/>on this bridge or an ESP32-S3"]
   LI["Listener<br/>in place of the firmware's radio part,<br/>only on an ESP32-S3"]
@@ -54,6 +55,8 @@ flowchart TB
   PG -.->|shows| DL
   DL -.->|takes copies| CR
   ST <--> BI
+  MA --> BS
+  BS --> FI
   CR <-->|every message| BI
   BI <-->|messages, time, storage, sending| FI
   FI <-->|radio| DE
@@ -201,15 +204,16 @@ An image with no server has none of these.
 
 ### The board: `board_interface.h`
 
-"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead.
+"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Eight of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |
 | Core | 26 | Sending to a device, its messages, the device list, new devices, pairing window, network key, updates, identity, what the bridge is, restart, light, log, borrowing memory, whether the network and the device list are there |
 | Model | 10 | Storage, whether an update is confirmed, locks, a device's serial, random numbers |
 | Coordinator | 1 | Removing a device |
+| Matter | 1 | Why the board started |
 | Config page | 1 | SHA-256, for the integrations' key |
-| **Total** | **38** | |
+| **Total** | **39** | |
 
 The status page needs none of its own. The page's build, server and uptime come from `bridge_info_get()`, with the serial and the images.
 

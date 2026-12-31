@@ -114,6 +114,16 @@ void board_restart(void) {
     fwupd_task_restart();
 }
 
+/* A power cut sets the flag of a brown-out too, so it is asked for first. */
+enum board_start board_start_reason_get(void) {
+    uint32_t csr = watchdog_reset_csr();
+    return (csr & WDG_CSR_IWDGRSTF) != 0u  ? BOARD_START_WATCHDOG
+           : (csr & WDG_CSR_SFTRSTF) != 0u ? BOARD_START_SOFTWARE
+           : (csr & WDG_CSR_PORRSTF) != 0u ? BOARD_START_POWER
+           : (csr & WDG_CSR_BORRSTF) != 0u ? BOARD_START_BROWNOUT
+                                           : BOARD_START_UNKNOWN;
+}
+
 void board_light_set(bool on) {
     board_led(LED_CLOUD, on);
 }

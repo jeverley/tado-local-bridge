@@ -384,7 +384,7 @@ flowchart LR
 
 - **An own small stack in C.** The official one is too big. For comparison, rs-matter, a small one in Rust, gives 600 to 650 KB of flash and about 80 KB of memory for its smallest build (S8) **[D]**.
 - **A folder of its own,** `protocols/matter/`, that knows no board and no operating system. `MATTER=1` chooses it, and the default stays off. It is refused together with `HOMEKIT=1` or a server (one with a server is wanted later, with no schedules or timed changes: `decisions.md`, 2026-12-30), and it needs `BRIDGE_SEND=1` to change anything.
-- **No new task.** It runs in the network task, through the same hooks as HomeKit (`boards/ib01/local_protocol.h`). That is the framework's own task, so nothing has to be handed over.
+- **No new task.** It runs in the network task, through the same hooks as HomeKit (`bridge/include/bridge_protocol.h`). That is the framework's own task, so nothing has to be handed over.
 - **Known code for the cryptography,** mbedTLS, which is already in the image. Only the protocols around it are new.
 
 **The radio.** One step of the cryptography takes up to 366 ms on the bridge (`design.md:573-575`) **[V]**. The radio task has the higher priority and is not held up. The framework shares the network task and does wait, so Matter does one step at a time and lets the rest run between them. A new connection takes about 1.5 to 2 seconds of work **[I]**. After a power cut, 15 of them take about half a minute, one after another.
@@ -405,7 +405,7 @@ jeverley agreed to A, B and C in principle (24 December 2026). **All three are b
 | Not waiting | Reading and writing answer "done", "not yet" or "failed". On "not yet" Matter calls again, so the network task never waits for the flash, and one is under way at a time |
 | How long | Under 1 second for reading and 5 seconds for writing, as an app waits for the answer |
 | Reading | Straight into the caller's memory, as a new connection reads the certificates each time |
-| Removing | One record. And all of them on a factory reset and on "forget the controllers", over a power cut too, through `local_protocol_reset_request()` |
+| Removing | One record. And all of them on a factory reset and on "forget the controllers", over a power cut too, through `protocol_reset_request()` |
 | How often | Only when an app is paired, removed or changes its rules, and when a zone or device comes or goes. No counter is written regularly |
 | Secret | The records hold private keys. They must not show in a log, a backup of the settings or on the page |
 
@@ -705,7 +705,7 @@ Each step ends with its tests passing and new sizes in this file.
 
 ## If it moves to the ESP32-S3
 
-The same `protocols/matter/` folder would run there, with another port, so M1 is not wasted. The official stack is the other choice:
+The same `protocols/matter/` folder would run there, so M1 is not wasted. `matter_bridge.c` connects it to the framework and `matter_lwip.c` to lwIP, and neither knows the board. ESP-IDF runs lwIP in a task of its own, so `matter_lwip.c` needs a lock around its calls there **[I]**, not tried. The official stack is the other choice:
 
 - esp-matter `release/v1.6` is the newest that recommends ESP-IDF 5.5. `release/v1.6.1` recommends 6.0 (S9) **[D]**. The board uses 5.5.7.
 - **It cannot do schedules yet.** Issue 923, from 2024, was about the older weekly commands and is closed. Issue 1929 is the one that matters and is still open: reading gives an empty list, and writing gives "not implemented". A fix is under review (S9) **[D]**. The official project has had schedules since October 2026 (S10) **[D]**.

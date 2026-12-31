@@ -59,6 +59,8 @@ bridge/
     bridge_network.h    what the firmware calls
     bridge_server.h     where a server's connection plugs in
     board_interface.h   what the board provides
+    board_system.h      the part of it that protocols may call too
+    bridge_protocol.h   what a local protocol provides, and the board calls
     bridge_manage.h     pairing, updates and a restart
     members.h           which devices are the home's, and when each was heard
     status_page.h       the page's text, for the board to serve, beside a server
@@ -123,7 +125,7 @@ The left column is the code before step 1.
 | Before | Then |
 | :--- | :--- |
 | `src/local/local.h`, `local.c`, `local_configure.c` | `bridge/`, without the part a protocol provides |
-| `src/local/local.h`, "What a protocol provides", and `no_protocol.c` | The firmware: it names lwIP's `struct netif`, which an ESP32 firmware may not share |
+| `src/local/local.h`, "What a protocol provides", and `no_protocol.c` | The firmware, as it named lwIP's `struct netif`. Since 2026-12-31 without it: `bridge/include/bridge_protocol.h` and `protocols/no_protocol.c` |
 | The neutral files of `src/local/model/` and `src/local/coordinator/` | `bridge/`, in `model/`, `messaging/`, `coordinator/` and `storage/` |
 | `src/local/local_port.c` | Split. Choosing what becomes of a command, noticing a reused device slot and the log lines go to the framework; reading the device list and the locks stay, in `boards/ib01/board/` |
 | `src/local/coordinator/coord_port.c` | Split. The order in which a device's message is answered goes to the framework; members, joiners, the time server and the LED stay, in `boards/ib01/board/` |
@@ -281,7 +283,7 @@ bool bridge_server_receive(const uint8_t ipv6[16], uint16_t udp_port, const uint
 - **What is checked.** `test_bridge` passes 4,000 messages each way, of any bytes and every length up to the longest. `test_link` compares the datagrams on air with those of the server's whole frame, and `test_ws_send` the bytes to the server. `test_session` runs the session itself against a scripted server.
 - **Only without the coordinator, so far.** An image has a server or the coordinator. Choosing while running needs both in one image, so it suits an ESP32 better than the 448 KB here.
 
-**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is in `boards/ib01/`, with the parts of Matter and HomeKit that know its chip and its network code (`boards/ib01/matter/`, `boards/ib01/homekit/`). What `protocols/homekit/` and `protocols/server/` still take from there, such as `net.h`, `local_protocol.h` and the mbedTLS settings, is to be untangled. The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
+**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/` and `common/` need nothing of a board but what `boards/esp32s3/esp32-radio.md`, "One copy, used where it is", lists. The IB01's own code is in `boards/ib01/`, with the part of HomeKit that knows its chip and its network task (`boards/ib01/homekit/`). What `protocols/homekit/` and `protocols/server/` still take from there, such as `net.h`, `log.h` and the mbedTLS settings, is to be untangled. The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
 
 ## Licences
 

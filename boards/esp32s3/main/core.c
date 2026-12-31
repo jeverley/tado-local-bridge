@@ -30,6 +30,23 @@ void board_info_get(struct bridge_info *out) {
 void board_restart(void) {
     esp_restart();
 }
+enum board_start board_start_reason_get(void) {
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON:
+            return BOARD_START_POWER;
+        case ESP_RST_BROWNOUT:
+            return BOARD_START_BROWNOUT;
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT:
+            return BOARD_START_WATCHDOG;
+        case ESP_RST_SW:
+        case ESP_RST_PANIC:
+            return BOARD_START_SOFTWARE;
+        default:
+            return BOARD_START_UNKNOWN;
+    }
+}
 void board_light_set(bool on) {
     (void)on;
 }

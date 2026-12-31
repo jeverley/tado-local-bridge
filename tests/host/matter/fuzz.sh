@@ -11,7 +11,7 @@ flags=(-std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -D
     -DBRIDGE_COORDINATOR=1 -DBRIDGE_SEND=1 -I../../bridge/include -I../../bridge -I. -I../../boards/ib01 -I../../common -I../../radio -I../../protocols/matter
     -I../../protocols/matter/include -I../../vendor/mbedtls/include
     '-DMBEDTLS_CONFIG_FILE="tado_mbedtls_config.h"' -Wno-everything)
-for f in ../../protocols/matter/*.c; do
+for f in ../../protocols/matter/mt_*.c; do
     clang "${flags[@]}" -fsanitize=fuzzer-no-link -c "$f" -o "$O/$(basename "$f" .c).s.o"
 done
 ld -r -o "$O/stack.O" "$O"/*.s.o

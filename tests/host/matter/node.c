@@ -181,7 +181,7 @@ void node_init(uint32_t now, uint64_t seed) {
     netif_set_link_up(&eth);
     home_reset();
     matter_init(now);
-    if (!matter_lwip_init(&eth)) {
+    if (!matter_lwip_init()) {
         node_log("no room for the ports", 0);
     }
 }

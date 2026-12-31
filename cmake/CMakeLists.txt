@@ -635,7 +635,7 @@ if(BRIDGE_MODEL_DEF)
         ../boards/ib01/board/model.c
     )
     if(NOT HOMEKIT_DEF AND NOT MATTER)
-        target_sources(${BINARY} PRIVATE ../boards/ib01/board/no_protocol.c)
+        target_sources(${BINARY} PRIVATE ../protocols/no_protocol.c)
     endif()
 endif()
 # In every image: the factory reset clears what a local protocol kept.
@@ -779,8 +779,8 @@ if(MATTER)
         ../protocols/matter/mt_tlv.c
         ../protocols/matter/mt_water.c
         ../protocols/matter/mt_week.c
-        ../boards/ib01/matter/matter_board.c
-        ../boards/ib01/matter/matter_lwip.c
+        ../protocols/matter/matter_bridge.c
+        ../protocols/matter/matter_lwip.c
         ${MATTER_MBEDTLS_SRCS}
         ${LWIP_DIR}/src/core/ipv6/ethip6.c
         ${LWIP_DIR}/src/core/ipv6/icmp6.c
