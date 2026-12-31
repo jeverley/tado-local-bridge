@@ -89,7 +89,7 @@ bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
  * most 1536 bytes, about 2.4 times tado's root (639 B DER) and 3.7 times
  * the bench CA (410 B) (docs/boards/ib01/design.md "Heap in tado mode"). This build's
  * mbedTLS verifies ECDSA on P-256 only (boards/ib01/tado_mbedtls_config.h), so
- * the CA must carry a P-256 key; the store does not parse it (protocols/server/tls.c
+ * the CA must carry a P-256 key; the store does not parse it (network/tls_lwip.c
  * does, and fails closed). */
 #define STORE_SRV_MAGIC      0x31565253u /* "SRV1" */
 #define STORE_SRV_VERSION    1u
@@ -111,7 +111,7 @@ struct store_srv {
  * letters, digits and hyphens, separated by
  * single dots, a label never starting or ending with a hyphen, no dot at
  * either end (RFC 1123 2.1). An IPv4 address in dotted form passes; the
- * firmware's TCP is IPv4 only (protocols/server/tls.c), so ':' never does. Not
+ * firmware's TCP is IPv4 only (network/tls_lwip.c), so ':' never does. Not
  * NUL-terminated within STORE_SRV_HOST_FIELD bytes: refused. */
 bool store_srv_host_ok(const char *host);
 /* Shape of one DER certificate: ca_len in STORE_SRV_CA_MIN..MAX, an outer

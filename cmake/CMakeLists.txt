@@ -51,7 +51,7 @@ set(NTP_SERVER "pool.ntp.org" CACHE STRING "Time server with SERVER_MODE=none")
 # fallback for bench builds, as is SERVER_CA_PEM below. A valid record
 # replaces host, port and CA. The bench server is 10.42.0.1
 # (docs/boards/ib01/test-bench.md "Bench network"). The server certificate must carry
-# this name or address in its subjectAltName (protocols/server/tls.c). Fixed in tado
+# this name or address in its subjectAltName (network/tls_lwip.c). Fixed in tado
 # mode (below), which never reads the record.
 set(NET_SERVER_HOST "10.42.0.1" CACHE STRING "tanoclo server host name or IPv4 address")
 # tanoclo's TLS WebSocket port (tanoclo/ws-server/lib/config.js:47)
@@ -587,7 +587,7 @@ if(SERVER_MODE_NONE_DEF)
         ../bridge/storage/flash_pair.c
         ../bridge/storage/schedule_store.c
         ../bridge/coordinator/utc_clock.c
-        ../common/coord_sntp.c
+        ../network/coord_sntp.c
         ../boards/ib01/board/coord_port.c
     )
     if(BRIDGE_RECORDS)
@@ -597,7 +597,8 @@ if(SERVER_MODE_NONE_DEF)
         NTP_SERVER="${NTP_SERVER}")
 else()
     target_sources(${BINARY} PRIVATE
-        ../protocols/server/tls.c
+        ../network/tls_lwip.c
+        ../protocols/server/server_trust.c
         ../protocols/server/ws.c
         ../protocols/server/ws_ping.c
         ../protocols/server/session.c
@@ -805,6 +806,7 @@ target_include_directories(${BINARY} PRIVATE
     ../boards/ib01
     ../boards/ib01/board
     ../radio
+    ../network
     ../common
     ../protocols
     ../bridge/include # all that the firmware sees of it

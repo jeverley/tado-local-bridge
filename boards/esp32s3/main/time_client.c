@@ -1,5 +1,5 @@
 /* The time from a time server (network.h), with the same requests and checks
- * as the IB01 (common/coord_sntp.h). It has a task of its own, as looking up a
+ * as the IB01 (network/coord_sntp.h). It has a task of its own, as looking up a
  * name can take seconds. The bridge's task gives the answer to the framework. */
 #include "bridge_network.h"
 #include "coord_sntp.h"

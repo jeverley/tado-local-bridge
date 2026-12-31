@@ -33,7 +33,7 @@
 #include "server/pair_request.h"
 #include "server/server_cfg.h"
 #include "server/session.h"
-#include "server/tls.h"
+#include "server/server_trust.h"
 #include "server/ws.h"
 #include "server/server_mode.h"
 #include "test.h"
@@ -288,7 +288,7 @@ const char *ws_reason(void) {
     return "the test closed it";
 }
 static bool tls_ok = true;
-bool        tls_setup(void) {
+bool        server_trust_setup(void) {
     return tls_ok;
 }
 

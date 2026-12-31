@@ -148,7 +148,7 @@ Code: `boards/ib01/pa3_adc.c` (ADC1 channel 3 on PA3, register level), `boards/i
 
 ## P4: TLS and WebSocket (#15)
 
-Code: `protocols/server/tls.c`, `protocols/server/ws.c`, `bridge/core/coap.c`, `protocols/server/session.c`; mbedTLS options in `boards/ib01/tado_mbedtls_config.h`. Design and the reasons for each choice: `design.md`, "TLS and WebSocket (#15)". The net task runs it after DHCP and the server lookup (`boards/ib01/net.c`).
+Code: `network/tls_lwip.c`, `protocols/server/ws.c`, `bridge/core/coap.c`, `protocols/server/session.c`; mbedTLS options in `boards/ib01/tado_mbedtls_config.h`. Design and the reasons for each choice: `design.md`, "TLS and WebSocket (#15)". The net task runs it after DHCP and the server lookup (`boards/ib01/net.c`).
 
 **Provisioning: `config/local.cmake` (gitignored).** Since #93 optional for tanoclo: the server record in flash gives host, port and CA (above, "Server record (#93)"), and `SERVER_CA_PEM` here is only the fallback for a bridge without a record. Copy `config/local.cmake.example` and fill in `SERVER_CA_PEM`. `PAIR_TARGET_EUI64` in the same file is read by `tools/sdr/` only. CMake writes them to `build/generated/provision.h`. It refuses a PEM file that holds a private key. Run `make clean` once after creating the file. `build/` and `config/local.cmake` are ignored. **Since #21 (2026-11-18) the serial and EUI-64 are not build values:** they come from the identity record in external flash ("Identity record (#21)" below); `BRIDGE_SERIAL` and `BRIDGE_EUI64` in `config/local.cmake` are ignored with a CMake warning. Until #21 CMake wrote them into `provision.h`. The serial and EUI-64 must never enter git (`CLAUDE.md`).
 How the two values are read from the backup (`tools/identity/identity.c` does the same):

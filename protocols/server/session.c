@@ -55,8 +55,8 @@
 #include "rng.h"
 #include "server_cfg.h"
 #include "server_mode.h"
+#include "server_trust.h"
 #include "session_req.h"
-#include "tls.h"
 #include "ws.h"
 #if SERVER_MODE_TADO
 #include "cloud_guard.h"
@@ -1570,11 +1570,11 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
         /* Tado's cloud takes only the stock login; it does not answer
          * auth/key with the serial alone (#44, docs/server-api.md), so
          * without the credential nothing goes to it at all. */
-        bool tls = have_identity && stock_login && have_server && tls_setup();
+        bool tls = have_identity && stock_login && have_server && server_trust_setup();
 #else
-        bool tls = have_identity && have_server && tls_setup();
+        bool tls = have_identity && have_server && server_trust_setup();
 #endif
-        server_cfg_ca_done(); /* tls_setup() copied it, or it is not wanted */
+        server_cfg_ca_done(); /* it was copied, or it is not wanted */
         if (!have_identity) {
             LOG("session: no bridge identity (no valid identity record in flash, "
                 "radio/identity.h): "
@@ -1591,7 +1591,7 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
                 "connecting");
             have_identity = false;
         } else if (!tls) {
-            have_identity = false; /* tls.c logged why */
+            have_identity = false; /* logged why */
         } else {
             LOG("session: bridge %s, server wss://%s:%u%s (%s)",
                 serial(),

@@ -50,7 +50,7 @@ uint32_t rng_u32(void);
 #define LWIP_DHCP_DOES_ACD_CHECK 1 /* probe the offered address before using it (RFC 5227) */
 #define LWIP_DNS                 1
 /* With no server the bridge asks a time server, the router's first
- * (common/coord_sntp.h): option 42 of the lease. */
+ * (network/coord_sntp.h): option 42 of the lease. */
 #define LWIP_DHCP_GET_NTP_SRV     SERVER_MODE_NONE
 #define LWIP_DHCP_MAX_NTP_SERVERS 1
 #define LWIP_AUTOIP               0

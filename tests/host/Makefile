@@ -7,7 +7,7 @@ ROOT    := ../..
 SRC     := $(ROOT)/boards/ib01
 # The firmware's folders. $(call code,mac.c board/core.c) gives each file with its
 # folder, so that a test names it alone; one that is in none counts as missing from the IB01's.
-CODE     := $(ROOT)/radio $(ROOT)/common $(ROOT)/protocols $(SRC)
+CODE     := $(ROOT)/radio $(ROOT)/network $(ROOT)/common $(ROOT)/protocols $(SRC)
 CODE_INC := $(addprefix -I,$(CODE))
 code      = $(foreach f,$1,$(firstword $(wildcard $(addsuffix /$f,$(CODE))) $(SRC)/$f))
 # The bridge framework, and all that the firmware sees of it.
@@ -378,7 +378,7 @@ $(OUT)/framework-neutral.stamp: $(addprefix $(FW)/,$(FRAMEWORK_NEUTRAL)) $(FRAME
 	touch $@
 
 SESSION_TESTS := $(foreach m,tanoclo tado,$(foreach f,0 1,$(OUT)/test_session_$(m)_$(f)))
-PROGRAMS := $(addprefix $(OUT)/,$(TESTS)) $(OUT)/test_tls_trust $(OUT)/test_tls_timeout $(OUT)/test_ws_send $(OUT)/test_msgq $(SESSION_TESTS) $(OUT)/test_hap_crypto $(OUT)/test_hk_setup $(OUT)/test_hk_runloop $(OUT)/test_model $(OUT)/test_exchange $(OUT)/test_hk_mfi $(OUT)/test_hk_events $(OUT)/test_hk_accessories $(OUT)/test_hk_send_0 $(OUT)/test_hk_send_1 $(foreach m,server none,$(foreach s,0 1,$(OUT)/test_command_$(m)_$(s) $(OUT)/test_bridge_$(m)_$(s))) $(OUT)/test_zone_config $(OUT)/test_zone_random $(OUT)/test_schedule $(OUT)/test_manual $(OUT)/test_records $(OUT)/test_configure $(OUT)/test_configure_server $(OUT)/test_config_page $(OUT)/test_config_page_send $(OUT)/test_web_tcp $(OUT)/test_config_tcp $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6 $(OUT)/test_hk_tcp $(OUT)/test_matter $(OUT)/test_matter_random $(OUT)/test_matter_attacks $(OUT)/test_matter_week $(OUT)/test_matter_group $(OUT)/test_matter_event $(OUT)/test_matter_bridge $(OUT)/test_page_update
+PROGRAMS := $(addprefix $(OUT)/,$(TESTS)) $(OUT)/test_tls_trust $(OUT)/test_server_trust_tanoclo $(OUT)/test_server_trust_tado $(OUT)/test_tls_timeout $(OUT)/test_ws_send $(OUT)/test_msgq $(SESSION_TESTS) $(OUT)/test_hap_crypto $(OUT)/test_hk_setup $(OUT)/test_hk_runloop $(OUT)/test_model $(OUT)/test_exchange $(OUT)/test_hk_mfi $(OUT)/test_hk_events $(OUT)/test_hk_accessories $(OUT)/test_hk_send_0 $(OUT)/test_hk_send_1 $(foreach m,server none,$(foreach s,0 1,$(OUT)/test_command_$(m)_$(s) $(OUT)/test_bridge_$(m)_$(s))) $(OUT)/test_zone_config $(OUT)/test_zone_random $(OUT)/test_schedule $(OUT)/test_manual $(OUT)/test_records $(OUT)/test_configure $(OUT)/test_configure_server $(OUT)/test_config_page $(OUT)/test_config_page_send $(OUT)/test_web_tcp $(OUT)/test_config_tcp $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6 $(OUT)/test_hk_tcp $(OUT)/test_matter $(OUT)/test_matter_random $(OUT)/test_matter_attacks $(OUT)/test_matter_week $(OUT)/test_matter_group $(OUT)/test_matter_event $(OUT)/test_matter_bridge $(OUT)/test_page_update
 # make run, and side by side make -j4 run: each test is a target of its own, run-<test>,
 # such as run-test_store. All of them run even if one fails. The slow ones come first,
 # so that none is left alone at the end.
@@ -444,7 +444,7 @@ $(OUT)/sha256.o: $(MBEDTLS)/library/sha256.c mbedtls_host_config.h | $(OUT)
 
 # The firmware's TLS against a self-signed server certificate as its only
 # trust anchor (docs/boards/ib01/install.md steps 3 and 7): a handshake in memory with
-# the client of protocols/server/tls.c on mbedTLS built with boards/ib01/tado_mbedtls_config.h
+# network/tls_lwip.c itself (included by the test) over a fake TCP, on mbedTLS built with boards/ib01/tado_mbedtls_config.h
 # (mbedtls_tls_config.h adds the test's server). The mbedTLS files are the
 # firmware's list, read from cmake/CMakeLists.txt, plus the TLS 1.2 server.
 # test_tls_trust.sh makes the certificates and runs it.
@@ -457,15 +457,23 @@ $(OUT)/tls:
 	mkdir -p $@
 $(OUT)/tls/%.o: $(MBEDTLS)/library/%.c mbedtls_tls_config.h $(SRC)/tado_mbedtls_config.h | $(OUT)/tls
 	$(CC) $(TLS_MBEDTLS_CFLAGS) -c $< -o $@
-$(OUT)/test_tls_trust: test_tls_trust.c test.h $(TLS_OBJS) | $(OUT)
-	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -Wall -Wextra -Werror -Wshadow -Wconversion -Wno-sign-conversion \
+# What boards/ib01/lwipopts.h asks of the build, and tls_lwip.c does not depend on.
+TLS_LWIP := -Ishim -I$(ROOT)/vendor/lwip/src/include -DHOMEKIT=0 -DMATTER=0 -DSTATUS_PAGE=0 -DBRIDGE_MODEL=0 -DSERVER_MODE_NONE=0
+$(OUT)/test_tls_trust: test_tls_trust.c test.h $(ROOT)/network/tls_lwip.c $(ROOT)/network/tls.h shim/FreeRTOS.h shim/task.h $(TLS_OBJS) | $(OUT)
+	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -Wall -Wextra -Werror $(TLS_LWIP) -DSERVER_MODE_TADO=0 \
 	    $< $(TLS_OBJS) -o $@
 
-# The connection's time limits: protocols/server/tls.c itself (included by the test) over
+# Which certificate the server must have, for tanoclo with none built in and for
+# tado's cloud with its own: protocols/server/server_trust.c, included by the test.
+$(OUT)/test_server_trust_tanoclo $(OUT)/test_server_trust_tado: $(OUT)/test_server_trust_%: test_server_trust.c test.h $(ROOT)/protocols/server/server_trust.c $(ROOT)/protocols/server/cloud_guard.c $(ROOT)/network/tls.h shim/provision.h | $(OUT)
+	$(BUILD) $(CFLAGS) $(TLS_LWIP) -I$(ROOT)/protocols/server -DSERVER_MODE_TADO=$(if $(filter tado,$*),1,0) \
+	    $< $(if $(filter tado,$*),$(ROOT)/protocols/server/cloud_guard.c $(ROOT)/bridge/core/coap.c) -o $@
+
+# The connection's time limits: network/tls_lwip.c itself (included by the test) over
 # a fake TCP, with the same mbedTLS.
-$(OUT)/test_tls_timeout: test_tls_timeout.c test.h $(ROOT)/protocols/server/tls.c $(ROOT)/protocols/server/tls.h shim/FreeRTOS.h shim/task.h shim/provision.h $(TLS_OBJS) | $(OUT)
-	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -Wall -Wextra -Werror -DSERVER_MODE_TADO=0 -DSERVER_MODE_NONE=0 -DBRIDGE_MODEL=0 -DSTATUS_PAGE=0 -DHOMEKIT=0 -DMATTER=0 \
-	    -Ishim -I$(ROOT)/vendor/lwip/src/include $< $(TLS_OBJS) -o $@
+$(OUT)/test_tls_timeout: test_tls_timeout.c test.h $(ROOT)/network/tls_lwip.c $(ROOT)/network/tls.h shim/FreeRTOS.h shim/task.h $(TLS_OBJS) | $(OUT)
+	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -Wall -Wextra -Werror $(TLS_LWIP) -DSERVER_MODE_TADO=0 \
+	    $< $(TLS_OBJS) -o $@
 
 # Sending over the WebSocket: protocols/server/ws.c itself, over a fake TLS.
 $(OUT)/test_ws_send: test_ws_send.c test.h $(ROOT)/protocols/server/ws.c $(ROOT)/protocols/server/ws.h $(ROOT)/protocols/server/ws_ping.c shim/FreeRTOS.h shim/task.h $(TLS_OBJS) | $(OUT)
