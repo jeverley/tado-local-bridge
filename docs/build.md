@@ -45,7 +45,8 @@ That project is firmware for the IB01 alone, so its changes matter to that board
 
 - **Close the issue when it has been dealt with.** While it is open, later changes come as a comment on it. After that, they open a new one.
 - **Leave the hidden mark in the issue's text.** It holds the last commit and release told. With the issue deleted, everything that is not in our history is listed again.
-- **Where a file is here is a guess,** by git's likeness of the two (40 %) **[I]**. A file that was split or rewritten shows as "no direct match here".
+- **Where a file is here** comes from `boards/ib01/upstream-files.tsv`, which has each file of their `src/` and, for one that was split, which part is where. Its rules are in `boards/ib01/CLAUDE.md`, and `test_upstream_files.sh` checks it.
+- **"Perhaps here" is a guess,** by git's likeness of the two (40 %) **[I]**, for files that the map does not have, such as tests and tools.
 - **A fix that was ported by hand is still listed,** as its commit is another one. Our own commits that were merged there are not.
 - **GitHub stops a timed workflow after 60 days without activity** in a public repository **[D]** (GitHub's docs, "Disabling and enabling a workflow"). The Actions tab turns it on again.
 - **To try it:** `tools/ib01-upstream-changes.sh --dry-run` prints the text and writes nothing.

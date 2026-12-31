@@ -1,0 +1,190 @@
+# Where the original project's files are here: aavdiere/tado-bridge-firmware, src/, the IB01's
+# firmware. Read by tools/ib01-upstream-changes.sh, checked by tests/host/test_upstream_files.sh,
+# kept by the rule in boards/ib01/CLAUDE.md. Fields are divided by tabs:
+#   their file, ours (or - for a part that is not here), and which part of theirs it is.
+# A file in more than one place has a line for each, all with the part. Give it in words, with a
+# few names from our file: those written name() or IN_CAPITALS are looked for in it.
+src/FreeRTOSConfig.h	boards/ib01/FreeRTOSConfig.h
+src/airtime.c	radio/airtime.c
+src/airtime.h	radio/airtime.h
+src/anchor_err.c	radio/anchor_err.c
+src/anchor_err.h	radio/anchor_err.h
+src/app.c	boards/ib01/app.c
+src/app.h	boards/ib01/app.h
+src/arch/cc.h	boards/ib01/arch/cc.h
+src/board.c	boards/ib01/board.c
+src/board.h	boards/ib01/board.h
+src/boot/bl_hw.c	boards/ib01/boot/bl_hw.c
+src/boot/bl_hw.h	boards/ib01/boot/bl_hw.h
+src/boot/bl_mbedtls_config.h	boards/ib01/boot/bl_mbedtls_config.h
+src/boot/bootctl.c	boards/ib01/boot/bootctl.c
+src/boot/bootctl.h	boards/ib01/boot/bootctl.h
+src/boot/main.c	boards/ib01/boot/main.c
+src/bridge_cmd.c	protocols/server/bridge_cmd.c
+src/bridge_cmd.h	protocols/server/bridge_cmd.h
+src/build_id.c	boards/ib01/build_id.c
+src/build_id.h	boards/ib01/build_id.h
+src/button.c	common/button.c
+src/button.h	common/button.h
+src/cc110l.c	radio/cc110l.c	the driver, and what only the chip can know before it sends
+src/cc110l.c	radio/txrules.c	what may be sent and when: airtime, pauses, dialogues, followup_in_dialogue(), txrules_verdict()
+src/cc110l.h	radio/cc110l.h	the driver and its registers
+src/cc110l.h	radio/txrules.h	what may be sent and when, RADIO_TX_ALLOWED; txrules_verdict(), txrules_toff_left_us()
+src/cc110l.h	radio/radio_chip.h	the sending functions, as the shared radio code calls them
+src/cca.c	radio/cca.c
+src/cca.h	radio/cca.h
+src/ccm.c	radio/ccm.c
+src/ccm.h	radio/ccm.h
+src/clock.c	boards/ib01/clock.c
+src/clock.h	boards/ib01/clock.h
+src/cloud_guard.c	protocols/server/cloud_guard.c
+src/cloud_guard.h	protocols/server/cloud_guard.h
+src/coap.c	bridge/core/coap.c
+src/coap.h	bridge/include/coap.h
+src/config_get.c	protocols/server/config_get.c
+src/config_get.h	protocols/server/config_get.h
+src/csl.c	radio/csl.c
+src/csl.h	radio/csl.h
+src/csl_guard.h	radio/csl_guard.h
+src/csl_steer.h	radio/csl_steer.h
+src/devlist.c	radio/devlist.c
+src/devlist.h	radio/devlist.h
+src/enc28j60.c	boards/ib01/enc28j60.c
+src/enc28j60.h	boards/ib01/enc28j60.h
+src/entropy.c	boards/ib01/entropy.c
+src/entropy.h	boards/ib01/entropy.h
+src/etag.c	protocols/server/etag.c
+src/etag.h	protocols/server/etag.h
+src/extui.c	radio/extui.c
+src/extui.h	radio/extui.h
+src/fault_led.h	boards/ib01/fault_led.h
+src/faults.c	boards/ib01/faults.c
+src/faults.h	boards/ib01/faults.h
+src/flash_layout.h	boards/ib01/flash_layout.h
+src/freqoff.c	radio/freqoff.c
+src/freqoff.h	radio/freqoff.h
+src/fwimg.c	boards/ib01/fwimg.c
+src/fwimg.h	boards/ib01/fwimg.h
+src/fwupd.c	boards/ib01/fwupd.c
+src/fwupd.h	boards/ib01/fwupd.h
+src/fwupd_task.c	boards/ib01/fwupd_task.c
+src/fwupd_task.h	boards/ib01/fwupd_task.h
+src/handoff.c	boards/ib01/handoff.c
+src/handoff.h	boards/ib01/handoff.h
+src/hooks.c	boards/ib01/hooks.c
+src/icmp6.c	radio/icmp6.c
+src/icmp6.h	radio/icmp6.h
+src/identity.c	radio/identity.c
+src/identity.h	radio/identity.h
+src/image_desc.c	boards/ib01/image_desc.c
+src/image_desc.h	boards/ib01/image_desc.h
+src/le.h	common/le.h
+src/link.c	radio/link.c
+src/link.h	radio/link.h
+src/log.c	boards/ib01/log.c
+src/log.h	common/log.h
+src/log_fmt.h	common/log_fmt.h
+src/lowpan.c	radio/lowpan.c
+src/lowpan.h	radio/lowpan.h
+src/lwip_port.c	boards/ib01/lwip_port.c
+src/lwipopts.h	boards/ib01/lwipopts.h
+src/mac.c	radio/mac.c
+src/mac.h	radio/mac.h
+src/main.c	boards/ib01/main.c
+src/members.c	bridge/core/members.c
+src/members.h	bridge/include/members.h
+src/minute_slots.h	radio/minute_slots.h
+src/msgq.c	radio/msgq.c
+src/msgq.h	radio/msgq.h
+src/mx25r.c	boards/ib01/mx25r.c
+src/mx25r.h	boards/ib01/mx25r.h
+src/mx25r_ops.h	boards/ib01/mx25r_ops.h
+src/net.c	boards/ib01/net.c
+src/net.h	boards/ib01/net.h
+src/network.c	radio/radio_network.c
+src/network.h	radio/radio_network.h
+src/pa3_adc.c	boards/ib01/pa3_adc.c
+src/pa3_adc.h	boards/ib01/pa3_adc.h
+src/pair.c	radio/pair.c
+src/pair.h	radio/pair.h
+src/pair_found.c	radio/pair_found.c	the queue of joiners: pair_found_post() to pair_found_unsent()
+src/pair_found.c	protocols/server/joiner_report.c	the report to the server: joiner_report_next(), joiner_report_answer()
+src/pair_found.h	radio/pair_found.h	the queue of joiners
+src/pair_found.h	protocols/server/joiner_report.h	the report to the server: joiner_report_build(), JOINER_REPORT_SENDS
+src/pair_led.c	radio/pair_led.c
+src/pair_led.h	radio/pair_led.h
+src/pair_remote.c	radio/pair_remote.c	the hand-over to the radio task: pair_remote_post(), pair_remote_claim(), pair_remote_result()
+src/pair_remote.c	protocols/server/pair_request.c	the server's request: pair_request_path(), pair_request_code(), pair_request_same()
+src/pair_remote.h	radio/pair_remote.h	the hand-over to the radio task
+src/pair_remote.h	protocols/server/pair_request.h	the server's request: pair_request_check(), pair_request_seen_add()
+src/phy.h	radio/phy.h
+src/psa.h	radio/psa.h
+src/radio.c	radio/radio.c	the radio task's loop
+src/radio.c	boards/ib01/radio_flash.c	the flash work at boot and the log of it each minute: flash_records_boot(), flash_minute_log()
+src/radio.h	radio/radio.h
+src/radio_bringup.c	radio/radio_bringup.c
+src/radio_csl.c	radio/radio_csl.c	the port of the CSL scheduler: csl_port_send(), csl_port_listen_begin()
+src/radio_csl.c	radio/radio_cc110l_tx.c	waiting for the CC110L to finish a frame: tx_failed(), radio_tx_finish()
+src/radio_flash.c	boards/ib01/radio_flash.c	the flash work of the radio task: flash_check(), factory_reset(), update_op_run()
+src/radio_flash.c	radio/radio_devlist.c	the device list: devlist_flash_boot(), devlist_flash_run()
+src/radio_internal.h	radio/radio_internal.h	what the radio task's files share
+src/radio_internal.h	radio/radio_chip.h	what a chip offers: radio_configure(), rx_service(), health_check()
+src/radio_internal.h	radio/radio_cc110l.h	what the CC110L's files share: gdo_irq_enable(), rssi_x2()
+src/radio_pair.c	radio/radio_pair.c
+src/radio_rx.c	radio/radio_cc110l_rx.c	the interrupts and the FIFO: gdo_edge_from_isr(), rx_pump(), frame_done()
+src/radio_rx.c	radio/radio_rx.c	what is done with a frame: the Enhanced ACK, wake_flush(), stamp64()
+src/radio_rx.c	boards/ib01/board/radio_pins.h	the pins and their interrupts: GDO_IRQ_PRIO
+src/relay.c	radio/relay.c
+src/relay.h	radio/relay.h
+src/report.c	protocols/server/report.c	the report
+src/report.c	boards/ib01/board/image_report.c	the firmware images in it: same_id()
+src/report.h	protocols/server/report.h	the report
+src/report.h	boards/ib01/board/image_report.h	the firmware images in it
+src/rng.c	boards/ib01/rng.c
+src/rng.h	common/rng.h
+src/rtt.c	boards/ib01/rtt.c
+src/rtt.h	boards/ib01/rtt.h
+src/server_cfg.c	protocols/server/server_cfg.c
+src/server_cfg.h	protocols/server/server_cfg.h
+src/server_mode.h	protocols/server/server_mode.h
+src/session.c	protocols/server/session.c	the server session: session_poll(), on_config(), report_poll_tx()
+src/session.c	bridge/core/relay.c	uplinks on their way to the server, held for a joiner: bridge_uplink_poll(), on_hold(), deliver()
+src/session.c	radio/devices.c	the calls on the radio: uplinks, joiners, pairing; board_uplink_peek(), board_joiner_peek()
+src/session.c	boards/ib01/board/core.c	the calls on the board: update, restart, identity; board_update_block(), board_identity_get()
+src/session.c	boards/ib01/board/coord_port.c	its place in an image without a server: session_poll(), leds()
+src/session.h	protocols/server/session.h
+src/session_req.c	protocols/server/session_req.c
+src/session_req.h	protocols/server/session_req.h
+src/spi1.c	boards/ib01/spi1.c
+src/spi1.h	radio/spi1.h
+src/store.c	radio/store.c	identity, network, counter and device list records
+src/store.c	protocols/server/server_records.c	the server's records: store_etag_load(), store_srv_write()
+src/store.c	radio/store_record.h	what they share: which slot is written, erase and check
+src/store.h	radio/store.h	identity, network, counter and device list records
+src/store.h	protocols/server/server_records.h	the server's records: STORE_ETAG_LEN, store_srv_load()
+src/store_port.c	boards/ib01/store_port.c
+src/syscalls.c	boards/ib01/syscalls.c
+src/tado_mbedtls_config.h	boards/ib01/tado_mbedtls_config.h
+src/timebase.c	boards/ib01/timebase.c
+src/timebase.h	common/timebase.h
+src/tls.c	network/tls_lwip.c	the connection: tls_open(), tls_read(), bio_send()
+src/tls.c	protocols/server/server_trust.c	the trust anchor and its expiry: server_trust_setup(), is_expired()
+src/tls.c	protocols/server/ws.c	a record that was refused: log_record_refused()
+src/tls.c	boards/ib01/mbed_heap.c	the heap: tls_calloc(), tls_free()
+src/tls.h	network/tls.h
+src/txgate.c	radio/txgate.c	the gate: txgate_check_frame(), txgate_check_channel()
+src/txgate.c	-	the distance to a protected channel 26: no channel is special here (docs/decisions.md)
+src/txgate.h	radio/txgate.h	the gate: txgate_check_frame()
+src/txgate.h	-	the protected channel and the distance to it: no channel is special here (docs/decisions.md)
+src/txkind.c	radio/txkind.c
+src/txkind.h	radio/txkind.h
+src/uplink_hold.c	bridge/core/uplink_hold.c
+src/uplink_hold.h	bridge/core/uplink_hold.h
+src/watchdog.c	boards/ib01/watchdog.c
+src/watchdog.h	common/watchdog.h
+src/ws.c	protocols/server/ws.c
+src/ws.h	protocols/server/ws.h
+src/ws_ping.c	protocols/server/ws_ping.c
+src/ws_ping.h	protocols/server/ws_ping.h
+src/zone.c	radio/zone.c
+src/zone.h	radio/zone.h

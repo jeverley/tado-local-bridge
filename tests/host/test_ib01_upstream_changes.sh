@@ -58,6 +58,7 @@ echo '[{"tag_name": "v1", "published_at": "2026-01-01T00:00:00Z"}]' > "$T/releas
 
 git init -q -b main "$T/up"
 seq 1 40 > "$T/up/src/radio.c"; seq 100 140 > "$T/up/src/gone.c"; echo x > "$T/up/Makefile"
+echo s > "$T/up/src/split.c"
 up base
 git -C "$T/up" tag v1
 git clone -q "$T/up" "$T/here"
@@ -65,19 +66,28 @@ mkdir "$T/here/radio"
 git -C "$T/here" mv src/radio.c radio/radio.c
 git -C "$T/here" rm -q src/gone.c
 echo 41 >> "$T/here/radio/radio.c"
+mkdir -p "$T/here/boards/ib01"
+printf '# theirs, ours, part\nsrc/split.c\tradio/one.c\tthe rest\nsrc/split.c\tradio/two.c\ttwo()\nsrc/split.c\t-\tno use\n' \
+    > "$T/here/boards/ib01/upstream-files.tsv"
+git -C "$T/here" add -A
 git -C "$T/here" commit -qam ours
 
 run "nothing new, and a release we have" ""
 
 echo 0 >> "$T/up/src/radio.c"; echo 0 >> "$T/up/src/gone.c"; echo 0 >> "$T/up/Makefile"
-echo 0 > "$T/up/src/new.c"; up 'fix `it` for @someone, closes #1'
+echo 0 > "$T/up/src/new.c"; echo 0 >> "$T/up/src/split.c"; up 'fix `it` for @someone, closes #1'
 echo n > "$T/up/docs/n.md"; up "a note"
 run "a dry run" "" --dry-run
 run "the first changes" "$open"
 has "2 commit(s)"
 has "IB01"
 has "\`fix 'it' for @someone, closes #1\`"
-has '`src/radio.c`: here `radio/radio.c`'
+has '`src/radio.c`: perhaps here `radio/radio.c`'
+has '`src/split.c`: in parts'
+has '    - here `radio/one.c`, the rest'
+has '    - here `radio/two.c`, two()'
+has '    - not here, no use'
+hasnt ': ;'
 has '`src/gone.c`: no direct match here'
 has '`src/new.c`: new there'
 has '`Makefile`: same place here'

@@ -45,7 +45,10 @@ fi
 range=("$new" "^HEAD")
 if [[ -n $seen ]] && git cat-file -e "$seen^{commit}" 2> /dev/null; then range+=("^$seen"); fi
 
-# Where each of their files went here, by what git takes for a rename since we parted.
+# Where each of their files is here: by our map, and for one that it does not name, such as
+# a test or a tool, by what git takes for a rename since we parted.
+map=boards/ib01/upstream-files.tsv
+[[ -f $map ]] || map=/dev/null
 git ls-tree -r --name-only "$base" > "$tmp/shared"
 git -c core.quotePath=false diff --name-status -M40% -l5000 --diff-filter=RD "$base" HEAD > "$tmp/moved"
 git -c core.quotePath=false log --reverse --no-merges --no-renames --name-only --date=short \
@@ -53,13 +56,22 @@ git -c core.quotePath=false log --reverse --no-merges --no-renames --name-only -
 
 # Their text is in code marks, so that a name or #number in it notifies and links nothing.
 # An issue holds 65536 characters, so a long list is cut.
-awk -F '\t' -v url="https://github.com/$upstream" -v notes="$tmp/notes" '
+awk -F '\t' -v url="https://github.com/$upstream" -v notes="$tmp/notes" -v mapfile="$map" '
     function code(s) { gsub(/`/, "\047", s); return "`" s "`" }
+    function plain(s) { gsub(/[<>@#`]/, "", s); return s }
     function flush() {
         if (entry == "") return
         if (is_code) { if (size + length(entry files) < 40000) { size += length(entry files); printf "%s%s", entry, files } else cut++ }
         else { if (nsize + length(entry) < 15000) { nsize += length(entry); printf "%s", entry > notes } else cut++ }
         entry = ""
+    }
+    FILENAME == mapfile {
+        if (/^#/) next
+        place = ($2 == "-") ? "not here" : "here " code($2)
+        if ($3 != "") place = place ", " plain($3)
+        if (!places[$1]++) mapped[$1] = place
+        else mapped[$1] = mapped[$1] "\n    - " place
+        next
     }
     FILENAME == ARGV[1] { shared[$0] = 1; next }
     FILENAME == ARGV[2] { to[$2] = ($1 == "D") ? "" : $3; next }
@@ -72,14 +84,15 @@ awk -F '\t' -v url="https://github.com/$upstream" -v notes="$tmp/notes" '
     $0 == "" { next }
     {
         if ($0 !~ /\.md$/ && $0 !~ /^docs\//) is_code = 1
-        if (!($0 in shared)) where = "new there"
+        if ($0 in mapped) where = (places[$0] > 1 ? "in parts\n    - " : "") mapped[$0]
+        else if (!($0 in shared)) where = "new there"
         else if (!($0 in to)) where = "same place here"
         else if (to[$0] == "") where = "no direct match here"
-        else where = "here " code(to[$0])
+        else where = "perhaps here " code(to[$0])
         files = files "  - " code($0) ": " where "\n"
     }
     END { flush(); if (cut) print "\n" cut " more did not fit. The link at the top shows them all." }
-' "$tmp/shared" "$tmp/moved" "$tmp/log" > "$tmp/code"
+' "$tmp/shared" "$tmp/moved" "$map" "$tmp/log" > "$tmp/code"
 commits=$(grep -c $'^\001' "$tmp/log" || true)
 
 gh api "repos/$upstream/releases?per_page=100" > "$tmp/releases"
@@ -115,7 +128,7 @@ if [[ $state == open ]]; then
 else
     {
         cat "$tmp/text"
-        printf '\nThat project is firmware for the tado Internet Bridge (IB01) alone. A change to its radio or other code that is in a shared folder here can matter to other boards too.\n\nNothing is merged from there: a useful fix is ported by hand (`docs/decisions.md`, "A standalone project"). Where a file is here is a guess by likeness. Later changes come as a comment until this is closed.\n\n%s\n' "$mark"
+        printf '\nThat project is firmware for the tado Internet Bridge (IB01) alone. A change to its radio or other code that is in a shared folder here can matter to other boards too.\n\nNothing is merged from there: a useful fix is ported by hand (`docs/decisions.md`, "A standalone project"). Where a file is here is from `boards/ib01/upstream-files.tsv`. "Perhaps" is a guess by likeness. Later changes come as a comment until this is closed.\n\n%s\n' "$mark"
     } > "$tmp/body"
     what="a new issue"
 fi
