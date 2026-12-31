@@ -35,6 +35,7 @@ flowchart TB
   LI["Listener<br/>in place of the firmware's radio part,<br/>only on an ESP32-S3"]
   DE["tado devices<br/>valves, sensors, thermostat"]
   PG --> PI
+  PG -->|updates| MI
   IN -->|api/v1, beside the page| PG
   HK --> PI
   HK --> MI
@@ -56,6 +57,8 @@ flowchart TB
   DL -.->|takes copies| CR
   ST <--> BI
   MA --> BS
+  HK --> BS
+  SV --> BS
   BS --> FI
   CR <-->|every message| BI
   BI <-->|messages, time, storage, sending| FI
