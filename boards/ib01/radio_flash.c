@@ -17,7 +17,7 @@
 #include "identity.h"
 #include "log.h"
 #include "mx25r.h"
-#include "network.h"
+#include "radio_network.h"
 #include "server/etag.h"
 #include "server/server_cfg.h"
 #include "watchdog.h"
@@ -185,7 +185,7 @@ void factory_reset(void) {
     /* An earlier image may have had a local protocol: its keys go too. */
     ok = bridge_protocol_storage_erase();
 #endif
-    ok = network_factory_reset() && ok;
+    ok = radio_network_factory_reset() && ok;
     LOG("factory reset: %s; restarting",
         ok ? "done" : "FAILED (an erase failed or did not read back blank); hold the button again");
     vTaskDelay(pdMS_TO_TICKS(FACTORY_LOG_MS));

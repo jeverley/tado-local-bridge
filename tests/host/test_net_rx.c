@@ -2,7 +2,7 @@
  * options: short messages from a server, which keep their buffers until the session reads them, and
  * among them messages to groups, which nobody sends again. The chip and the server are modelled:
  * the chip has the ENC28J60's room, and the server sends again what is not acknowledged. The
- * session reads as protocols/server/tls.c does. Encryption is left out.
+ * session reads as network/tls_lwip.c does. Encryption is left out.
  *   test_net_rx            the checks
  *   test_net_rx compare    how many messages are lost, for docs/boards/ib01/design.md */
 #include "enc28j60.h"

@@ -1,6 +1,6 @@
-/* The bridge's network (#37). See network.h, docs/boards/ib01/design.md "Persistent
+/* The bridge's network (#37). See radio_network.h, docs/boards/ib01/design.md "Persistent
  * storage (#27)". */
-#include "network.h"
+#include "radio_network.h"
 
 #include "devlist.h"
 #include "link.h"
@@ -22,18 +22,18 @@ static uint32_t limit, retry_ms;
 static uint32_t active_seq; /* seq of the record whose key is set */
 static uint8_t  net_channel = TXGATE_NEW_CHANNEL;
 
-/* What the boot found (#19): network_create() runs only on NET_NONE. */
+/* What the boot found (#19): radio_network_create() runs only on NET_NONE. */
 static enum { NET_UNKNOWN, NET_NONE, NET_RECORD } found = NET_UNKNOWN;
 
-bool network_active(void) {
+bool radio_network_active(void) {
     return active;
 }
 
-bool network_absent(void) {
+bool radio_network_absent(void) {
     return found == NET_NONE && !active;
 }
 
-uint8_t network_channel(void) {
+uint8_t radio_network_channel(void) {
     return net_channel;
 }
 
@@ -76,7 +76,7 @@ static bool activate(const struct store_net *n, uint32_t seq) {
     return true;
 }
 
-void network_boot(void) {
+void radio_network_boot(void) {
     active = false;
     found  = NET_UNKNOWN;
     if (!link_own()) {
@@ -102,7 +102,7 @@ void network_boot(void) {
     mbedtls_platform_zeroize(&n, sizeof n);
 }
 
-bool network_key(uint8_t key_out[CCM_KEY_LEN]) {
+bool radio_network_key(uint8_t key_out[CCM_KEY_LEN]) {
     struct store_net n;
     uint32_t         seq = 0;
     bool ok = active && store_net_load(&n, &seq) && seq == active_seq && n.channel == net_channel;
@@ -113,13 +113,13 @@ bool network_key(uint8_t key_out[CCM_KEY_LEN]) {
     return ok;
 }
 
-bool network_create(uint8_t key_out[CCM_KEY_LEN]) {
+bool radio_network_create(uint8_t key_out[CCM_KEY_LEN]) {
     uint8_t channel = net_channel; /* the one the radio is on */
     if (!link_own()) {
         LOG("network: create refused: no identity");
         return false;
     }
-    if (!network_absent()) {
+    if (!radio_network_absent()) {
         LOG("network: create refused: a network record exists, or the flash was not read at "
             "boot");
         return false;
@@ -161,13 +161,13 @@ bool network_create(uint8_t key_out[CCM_KEY_LEN]) {
     return ok;
 }
 
-bool network_service_due(uint32_t now_ms) {
+bool radio_network_service_due(uint32_t now_ms) {
     return active && !(failing && (int32_t)(now_ms - retry_ms) < 0)
            && store_counter_due(link_counter(), limit);
 }
 
-void network_service(uint32_t now_ms) {
-    if (!network_service_due(now_ms)) {
+void radio_network_service(uint32_t now_ms) {
+    if (!radio_network_service_due(now_ms)) {
         return;
     }
     uint32_t lim = limit;
@@ -188,12 +188,12 @@ void network_service(uint32_t now_ms) {
         RETRY_MS / 1000u);
 }
 
-bool network_factory_reset(void) {
+bool radio_network_factory_reset(void) {
     link_clear_key(); /* also closes a pairing window */
     txrules_no_net();
     active  = false;
     failing = false;
-    found   = NET_RECORD; /* no network_create() until the next boot */
+    found   = NET_RECORD; /* no radio_network_create() until the next boot */
     bool ok = store_factory_reset();
     /* The device list belongs to the network (#61): erased after it. A
      * list that survives a cut here is bound to the old key and never

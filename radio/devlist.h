@@ -32,8 +32,8 @@
  * next boot, as it still holds the network key.
  *
  *   radio task: devlist_boot() after flash_boot(), devlist_bind() when a
- *               network is activated (radio/network.c), devlist_publish()
- *               after network_boot(), devlist_heard() from radio/link.c,
+ *               network is activated (radio/radio_network.c), devlist_publish()
+ *               after radio_network_boot(), devlist_heard() from radio/link.c,
  *               devlist_due() / devlist_run() at a quiet moment of its
  *               loop, devlist_erase() in the factory reset;
  *   net task:   devlist_ready(), devlist_count(), devlist_entry().
@@ -70,7 +70,7 @@ void devlist_port_area(bool devlist);
 
 /* The value a list is bound to: the first STORE_DEVLIST_ID bytes of
  * SHA-256("tado-bridge device list v1" | PAN u16 LE | channel u8 | key).
- * A new network has a new random key (radio/network.c), so its value
+ * A new network has a new random key (radio/radio_network.c), so its value
  * differs from every earlier one's; the key cannot be got back from it. */
 void devlist_net_id(uint16_t      pan,
                     uint8_t       channel,
@@ -85,7 +85,7 @@ struct devlist_boot_info {
     uint32_t seq;   /* its seq */
 };
 /* Once, after flash_boot() (flash_ok: it succeeded), before
- * network_boot(): loads the record if flash_ok. The list is empty and
+ * radio_network_boot(): loads the record if flash_ok. The list is empty and
  * bound to no network until devlist_bind(). */
 void devlist_boot(bool flash_ok, uint32_t now_ms, struct devlist_boot_info *info);
 
@@ -96,14 +96,14 @@ enum devlist_bind_rc {
                           * a later bind): no devices */
     DEVLIST_BIND_SAME,   /* already bound to this network: unchanged */
 };
-/* A network was activated with its key set (radio/network.c activate(), at
- * boot and after network_create()): the list is this network's from now
+/* A network was activated with its key set (radio/radio_network.c activate(), at
+ * boot and after radio_network_create()): the list is this network's from now
  * on. The first bind after devlist_boot() takes the loaded record's
  * devices if net_id is the record's; any other bind to a new value
  * empties the list. */
 enum devlist_bind_rc devlist_bind(const uint8_t net_id[STORE_DEVLIST_ID]);
 
-/* After network_boot(): the list as it now is goes to the net task
+/* After radio_network_boot(): the list as it now is goes to the net task
  * (devlist_ready()). Never false again once published. */
 void devlist_publish(void);
 
@@ -191,7 +191,7 @@ enum devlist_run_rc devlist_run(uint32_t now_ms, bool pairing, unsigned *n, uint
  * an update go in one write. No flash access; radio task. */
 void devlist_poll(void);
 
-/* Factory reset (radio/network.c network_factory_reset()): nothing is added
+/* Factory reset (radio/radio_network.c radio_network_factory_reset()): nothing is added
  * or written from now on, and both slots are erased in the device list
  * area. False if an erase failed or a sector did not read back blank. */
 bool devlist_erase(void);

@@ -1,5 +1,6 @@
-/* TLS 1.2 client over lwIP raw TCP (#15). Design: docs/boards/ib01/design.md "TLS
- * settings" and "TLS and WebSocket (#15)"; mbedTLS options:
+/* The TLS client (network/tls.h) over lwIP raw TCP (#15), for a board that has
+ * lwIP in its own network task (NO_SYS) and little memory: the IB01. Design:
+ * docs/boards/ib01/design.md "TLS settings" and "TLS and WebSocket (#15)"; mbedTLS options:
  * boards/ib01/tado_mbedtls_config.h.
  *
  * Why not lwIP's altcp_tls_mbedtls: it builds its own entropy context and a
@@ -11,15 +12,8 @@
 #include "tls.h"
 
 #include "log.h"
-#include "provision.h"
 #include "rng.h"
-#include "server_cfg.h"
-#include "server_mode.h"
 #include "timebase.h"
-#if SERVER_MODE_TADO
-#include "cloud_guard.h"
-#include "session.h"
-#endif
 
 #include "lwip/pbuf.h"
 #include "lwip/tcp.h"
@@ -49,6 +43,7 @@
 
 /* --- State ------------------------------------------------------------------ */
 static mbedtls_x509_crt    ca;
+static tls_expired_fn      is_expired; /* NULL: no dates are checked */
 static mbedtls_ssl_config  conf;
 static mbedtls_ssl_context ssl;
 static bool                configured, ssl_live;
@@ -83,61 +78,19 @@ const char *tls_error(int *code) {
     return err_where;
 }
 
-#if SERVER_MODE_TADO
-/* tado's cloud ignores max_fragment_length (docs/history/direct-cloud-plan.md,
- * "Stage 0 result, rerun with the stock login"): its records may be up to
- * 16 KB, although all seen were under 1.5 KB. The receive buffer stays as
- * it is (MBEDTLS_SSL_IN_CONTENT_LEN, boards/ib01/tado_mbedtls_config.h; decision of
- * 2026-12-10, docs/decisions.md): mbedTLS refuses a larger
- * record, -0x7100 if it does not fit the buffer
- * (vendor/mbedtls/library/ssl_msg.c:2165-2167 from :5122), -0x7200 if its
- * plaintext is over the limit (:4309-4311). Both also mean other faults
- * (a malformed record), so the line says either. The connection then fails,
- * and the session reconnects after its backoff (protocols/server/session.c
- * schedule_retry()). */
-static void log_record_refused(const char *where, int ret) {
-    if (ret == MBEDTLS_ERR_SSL_BAD_INPUT_DATA || ret == MBEDTLS_ERR_SSL_INVALID_RECORD) {
-        LOG("tls: %s: record refused (-0x%04x): larger than the %u-byte receive buffer (the "
-            "cloud ignores max_fragment_length) or malformed; closing, the session reconnects",
-            where,
-            (unsigned)-ret,
-            (unsigned)MBEDTLS_SSL_IN_CONTENT_LEN);
-    }
-}
-
-/* Certificate expiry in tado mode (#46; plan gap 4, docs/history/direct-cloud-plan.md).
- * mbedTLS checks no dates here (no MBEDTLS_HAVE_TIME_DATE,
- * boards/ib01/tado_mbedtls_config.h): the bridge has no RTC, and its time comes from
- * the cloud's GET time after the handshake. So from the second connection of
- * a boot on, each certificate of the chain, the pinned root included, must
- * not have expired at the time the cloud gave in an earlier session
- * (protocols/server/session.h session_unix_time()); the first connection after a restart
- * is not checked. Expiry only, why: cloud_guard_expired(). Called by mbedTLS
- * for each certificate of the verified chain (mbedtls_ssl_conf_verify());
- * an expired one fails the handshake with flag MBEDTLS_X509_BADCERT_EXPIRED
- * (tls_poll() logs the flags), and the session tries again after its
- * backoff. */
+/* mbedTLS checks no dates itself (no MBEDTLS_HAVE_TIME_DATE,
+ * boards/ib01/tado_mbedtls_config.h), as the board has no clock of its own. Called
+ * for each certificate of the verified chain, the trusted one included; an
+ * expired one fails the handshake with MBEDTLS_X509_BADCERT_EXPIRED. */
 static int verify_expiry(void *ctx, mbedtls_x509_crt *crt, int depth, uint32_t *flags) {
     (void)ctx;
-    uint32_t                 now;
-    const mbedtls_x509_time *t = &crt->valid_to;
-    if (session_unix_time(&now)
-        && cloud_guard_expired(t->year, t->mon, t->day, t->hour, t->min, t->sec, now)) {
+    const mbedtls_x509_time *t   = &crt->valid_to;
+    const struct tls_date    end = {t->year, t->mon, t->day, t->hour, t->min, t->sec};
+    if (is_expired(&end, depth)) {
         *flags |= MBEDTLS_X509_BADCERT_EXPIRED;
-        LOG("tls: certificate at depth %d expired %04d-%02d-%02d %02d:%02d:%02d UTC, before the "
-            "time the cloud gave in an earlier session (unix %lu): refused",
-            depth,
-            t->year,
-            t->mon,
-            t->day,
-            t->hour,
-            t->min,
-            t->sec,
-            (unsigned long)now);
     }
     return 0;
 }
-#endif
 
 /* --- lwIP callbacks (run inside the net task, from netif input or timers) --- */
 static err_t on_recv(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t err) {
@@ -229,46 +182,24 @@ static int bio_recv(void *ctx, unsigned char *buf, size_t len) {
 }
 
 /* --- API ------------------------------------------------------------------- */
-/* The trust anchor (#93, protocols/server/server_cfg.h): the server record's CA (one
- * certificate in DER) if there is a valid record, else the PEM built in
- * (SERVER_CA_PEM; in tado mode tado's pinned root), else none. Never both:
- * with a record a CA built in is not used. */
-static int ca_parse(const char **from) {
-    mbedtls_x509_crt_init(&ca);
-    const uint8_t *der;
-    size_t         der_len;
-    if (server_cfg_ca_der(&der, &der_len)) {
-        *from = "server record";
-        /* Copies the certificate (x509_crt.h mbedtls_x509_crt_parse_der()). */
-        return mbedtls_x509_crt_parse_der(&ca, der, der_len);
-    }
-#ifdef PROVISION_CA_PEM
-    static const char pem[] = PROVISION_CA_PEM;
-    *from                   = "built in";
-    /* PEM input must include the terminating NUL (x509_crt.h). */
-    return mbedtls_x509_crt_parse(&ca, (const unsigned char *)pem, sizeof pem);
-#else
-    *from = NULL;
-    return 0;
-#endif
-}
-
-bool tls_setup(void) {
-    const char *from = NULL;
-    int         ret  = ca_parse(&from);
-    if (from == NULL) {
-        LOG("tls: no trust anchor: no server record (tools/server/provision.sh) and none built in "
-            "(SERVER_CA_PEM in config/local.cmake, docs/build.md P4)");
+bool tls_setup(const struct tls_trust *trust) {
+    configured = false;
+    is_expired = NULL;
+    if (trust == NULL || trust->ca == NULL || trust->ca_len == 0u) {
         return false;
     }
+    mbedtls_x509_crt_init(&ca);
+    /* Both copy the certificate (x509_crt.h). */
+    int ret = trust->ca_is_pem ? mbedtls_x509_crt_parse(&ca, trust->ca, trust->ca_len)
+                               : mbedtls_x509_crt_parse_der(&ca, trust->ca, trust->ca_len);
     if (ret != 0) {
-        LOG("tls: trust anchor (%s) does not parse (-0x%04x)", from, (unsigned)-ret);
+        LOG("tls: trust anchor (%s) does not parse (-0x%04x)", trust->from, (unsigned)-ret);
         return false;
     }
     char subject[96];
     mbedtls_x509_dn_gets(subject, sizeof subject, &ca.subject);
     LOG("tls: trust anchor (%s) %s, P-256 %s",
-        from,
+        trust->from,
         subject,
         mbedtls_pk_can_do(&ca.pk, MBEDTLS_PK_ECKEY) ? "yes" : "NO");
 
@@ -286,18 +217,17 @@ bool tls_setup(void) {
     mbedtls_ssl_conf_rng(&conf, rng_random, NULL);
     /* RFC 6066 4: ask for records of at most 2048 bytes, the smaller buffer
      * (boards/ib01/tado_mbedtls_config.h); within the 4 KB receive buffer. tanoclo
-     * honours it; tado's cloud ignores it (log_record_refused() above), and
+     * honours it; tado's cloud ignores it (protocols/server/ws.c), and
      * mbedTLS then still accepts records up to the 4 KB buffer. */
     ret = mbedtls_ssl_conf_max_frag_len(&conf, MBEDTLS_SSL_MAX_FRAG_LEN_2048);
     if (ret != 0) {
         LOG("tls: max_fragment_length not accepted (-0x%04x)", (unsigned)-ret);
         return false;
     }
-#if SERVER_MODE_TADO
-    mbedtls_ssl_conf_verify(&conf, verify_expiry, NULL);
-    LOG("tls: certificate expiry checked against the cloud's time from the second connection "
-        "of a boot on, not on the first (no clock before it)");
-#endif
+    if (trust->is_expired != NULL) {
+        is_expired = trust->is_expired;
+        mbedtls_ssl_conf_verify(&conf, verify_expiry, NULL);
+    }
     configured = true;
     return true;
 }
@@ -388,9 +318,6 @@ enum tls_state tls_poll(bool *busy) {
                     LOG("tls: server certificate rejected, verify flags %08lx",
                         (unsigned long)mbedtls_ssl_get_verify_result(&ssl));
                 }
-#if SERVER_MODE_TADO
-                log_record_refused("handshake", ret);
-#endif
                 fail("handshake", ret);
             } else if (rxq != NULL) {
                 *busy = true; /* data waiting: step again at once */
@@ -418,9 +345,6 @@ int tls_read(uint8_t *buf, size_t len) {
     if (ret == MBEDTLS_ERR_SSL_WANT_READ || ret == MBEDTLS_ERR_SSL_WANT_WRITE) {
         return 0;
     }
-#if SERVER_MODE_TADO
-    log_record_refused("read", ret);
-#endif
     fail(ret == 0 || ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY ? "closed by server" : "read", ret);
     return -1;
 }

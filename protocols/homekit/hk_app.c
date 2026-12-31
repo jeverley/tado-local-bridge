@@ -23,7 +23,7 @@
 #include "devlist.h"
 #include "log.h"
 #include "lwip/netif.h"
-#include "server/tls.h"
+#include "tls.h"
 #include "watchdog.h"
 
 #include "FreeRTOS.h"

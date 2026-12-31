@@ -15,7 +15,7 @@ refuse() {
 }
 inside='(model|messaging|coordinator|storage)/|bridge_(internal|crc32)\.h'
 coordinator='coordinator/'
-for folder in boards/ib01 radio common protocols; do
+for folder in boards/ib01 radio network common protocols; do
     refuse "the firmware may use only bridge/include" "$root/$folder" "$inside|bridge/"
 done
 refuse "the status page may use only bridge/include" "$root/bridge/status" "$inside|config"
@@ -46,7 +46,7 @@ refuse "a protocol may use a board only through board_system.h" "$root/protocols
 found=$(cd "$root" && grep -rHoE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[^"]+"' protocols \
     | sed 's/"$//; s/:.*"/ /' | while read -r file name; do
         [ "$name" = store_layout.h ] && continue
-        [ -f "$(dirname "$file")/$name" ] || [ -f "protocols/$name" ] || [ -f "radio/$name" ] \
+        [ -f "$(dirname "$file")/$name" ] || [ -f "protocols/$name" ] || [ -f "radio/$name" ] || [ -f "network/$name" ] \
             || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
             || [ -z "$(find boards -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
     done)
@@ -57,7 +57,7 @@ found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*(el)?if.*(BRIDGE
     "$root/bridge" "$root/protocols/server")
 [ -z "$found" ] || { echo "check_layers: a part may not ask which others are built:"; echo "$found"; fail=1; }
 # Every message to a device passes the core's check that it is one of the home's.
-found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/boards/ib01" "$root/radio" "$root/common" "$root/protocols" \
+found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/boards/ib01" "$root/radio" "$root/network" "$root/common" "$root/protocols" \
     | grep -vE '/bridge/(core/relay\.c|include/board_interface\.h):|/radio/devices\.c:')
 [ -z "$found" ] || { echo "check_layers: only bridge/core may send to a device:"; echo "$found"; fail=1; }
 # The server's connection (protocols/server) reaches the bridge through the
@@ -69,7 +69,7 @@ found=$(grep -rnE --include='*.[ch]' "^[[:space:]]*#[[:space:]]*include[[:space:
 # The radio task's shared files know no chip (radio/radio_chip.h): no register, buffer or pin.
 # What may be sent is the same for every chip, so its rules know none either (radio/txrules.h).
 chip='radio_gdo|gdo0_|cc110l|sx126[12]|(^|[^A-Z_])CC_[A-Z]'
-shared='radio.c radio_rx.c radio_csl.c radio_pair.c radio_chip.h radio_internal.h network.c txrules.c txrules.h txgate.c txgate.h psa.h'
+shared='radio.c radio_rx.c radio_csl.c radio_pair.c radio_chip.h radio_internal.h radio_network.c txrules.c txrules.h txgate.c txgate.h psa.h'
 for f in $shared; do
     [ -f "$root/radio/$f" ] || { echo "check_layers: no radio/$f"; fail=1; }
 done
@@ -80,18 +80,18 @@ found=$(cd "$root/radio" && grep -n '' $shared | grep -vE '^[^:]+:[0-9]+:[[:spac
     echo "$found"; fail=1; }
 # The shared code takes nothing from a board but the two headers that every board
 # with the radio code has under the same name.
-found=$(cd "$root" && grep -HoE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[^"]+"' radio/*.[ch] common/*.[ch] \
+found=$(cd "$root" && grep -HoE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[^"]+"' radio/*.[ch] network/*.[ch] common/*.[ch] \
     | sed 's/"$//; s/:.*"/ /' | while read -r file name; do
         case "$name" in radio_pins.h|store_layout.h) continue ;; esac
-        [ -f "radio/$name" ] || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
+        [ -f "$(dirname "$file")/$name" ] || [ -f "radio/$name" ] || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
             || [ -z "$(find boards protocols -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
     done)
-[ -z "$found" ] || { echo "check_layers: radio/ and common/ may use a board only through radio_pins.h and store_layout.h:"
+[ -z "$found" ] || { echo "check_layers: radio/, network/ and common/ may use a board only through radio_pins.h and store_layout.h, and no protocol:"
     echo "$found"; fail=1; }
 # The factory reset, which no host test runs, clears a protocol's keys in every image, the network last.
 order=$(sed -n '/^void factory_reset/,/^}/p' "$root/boards/ib01/radio_flash.c" \
-    | grep -oE 'bridge_clear\(true\)|bridge_protocol_storage_erase\(\)|network_factory_reset\(\)' | tr '\n' ' ')
-[ "$order" = "bridge_clear(true) bridge_protocol_storage_erase() network_factory_reset() " ] \
+    | grep -oE 'bridge_clear\(true\)|bridge_protocol_storage_erase\(\)|radio_network_factory_reset\(\)' | tr '\n' ' ')
+[ "$order" = "bridge_clear(true) bridge_protocol_storage_erase() radio_network_factory_reset() " ] \
     || { echo "check_layers: factory_reset() erases: $order"; fail=1; }
 # The ESP-IDF component has every file of the framework.
 for f in $(cd "$root/bridge" && find . -name '*.c' | sed 's|^\./||'); do

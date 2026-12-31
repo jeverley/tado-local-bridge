@@ -12,11 +12,11 @@
 #include "link.h"
 #include "log.h"
 #include "mac.h"
-#include "network.h"
 #include "pair.h"
 #include "pair_led.h"
 #include "pair_remote.h"
 #include "phy.h"
+#include "radio_network.h"
 #include "rng.h"
 #include "timebase.h"
 #include "txgate.h"
@@ -203,8 +203,9 @@ void beacon_answer(uint32_t fall_us, bool own_end) {
  * read at boot, an identity, the radio up with PLL lock, no frame of the
  * last window still queued, and the owner's hand on the button or the
  * server's request. A receive-only build does not even compile the code
- * below: it holds no path to network_create() or link_pair_open(). Returns BRIDGE_PAIRING_OPENED or
- * why not (radio/pair_remote.h); logs only the creation of a network. */
+ * below: it holds no path to radio_network_create() or link_pair_open().
+ * Returns BRIDGE_PAIRING_OPENED or why not (radio/pair_remote.h); logs only
+ * the creation of a network. */
 
 /* The window's state as the radio task last saw it (link_pair_active()),
  * for the net task's PUT act report (#59, protocols/server/report.h): one byte, written
@@ -235,12 +236,12 @@ static enum bridge_pairing_result pairing_open(uint32_t window_ms) {
     }
     uint8_t key[CCM_KEY_LEN], rnd[PAIR_RAND_LEN];
     bool    ok;
-    if (network_active()) {
-        ok = network_key(key);
-    } else if (network_absent()) {
+    if (radio_network_active()) {
+        ok = radio_network_key(key);
+    } else if (radio_network_absent()) {
         LOG("pair: no network yet: creating one on channel %u before the window opens",
-            network_channel());
-        ok = network_create(key);
+            radio_network_channel());
+        ok = radio_network_create(key);
     } else {
         return BRIDGE_PAIRING_NETWORK;
     }
@@ -265,7 +266,7 @@ void pairing_trigger(uint32_t now_ms) {
         LOG("pair: window open for %u s on channel %u, for any tado device; LED flashing until a "
             "joiner is found",
             PAIR_WINDOW_MS / 1000u,
-            network_channel());
+            radio_network_channel());
     } else if (rc == BRIDGE_PAIRING_QUEUED) {
         LOG("pair: frames of the last window still queued: no window; hold the button again in "
             "a few seconds");

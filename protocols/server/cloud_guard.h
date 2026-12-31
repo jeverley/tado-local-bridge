@@ -4,8 +4,8 @@
 /* What the bridge refuses from tado's cloud in tado mode (SERVER_MODE=tado,
  * P8.1 stage 2, #46; docs/history/direct-cloud-plan.md "Stage 2"). Hardware
  * independent, tested on the host (tests/host/test_cloud_guard.c);
- * protocols/server/session.c, bridge/core/members.c and protocols/server/tls.c use it only under
- * `#if SERVER_MODE_TADO`, and the tanoclo build does not compile it
+ * protocols/server/session.c, bridge/core/members.c and protocols/server/server_trust.c use it only
+ * under `#if SERVER_MODE_TADO`, and the tanoclo build does not compile it
  * (cmake/CMakeLists.txt).
  *
  * In tanoclo mode the bridge talks to tanoclo, which, when it proxies to the
@@ -28,7 +28,7 @@
  *      since it applies in both server modes (docs/decisions.md
  *      "Relay filter in both server modes"); in tado mode session.c applies rule 1
  *      first.
- *   3. Certificate expiry: cloud_guard_expired(), for protocols/server/tls.c. */
+ *   3. Certificate expiry: cloud_guard_expired(), for protocols/server/server_trust.c. */
 
 #include "coap.h"
 

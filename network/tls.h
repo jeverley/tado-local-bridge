@@ -7,15 +7,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* TLS 1.2 client over lwIP's raw TCP API (#15, docs/boards/ib01/design.md "TLS
- * settings"): one connection at a time, ECDHE-ECDSA-AES128-GCM-SHA256 on
- * P-256, server certificate verified against the built-in trust anchor and
- * the server's name or address. Net task only, like lwIP (NO_SYS) and the
- * DRBG (common/rng.h): no locking.
+/* A TLS 1.2 client: one connection at a time, ECDHE-ECDSA-AES128-GCM-SHA256 on
+ * P-256. The other end's certificate is always checked, against the certificate
+ * that the caller trusts and the name or address it asked for. What is at the
+ * other end is the caller's business. For the bridge's own task alone, no
+ * locking. A board builds one of the versions: tls_lwip.c.
  *
- * The handshake runs one mbedTLS step per tls_poll() call, so the net task
- * can service the ENC28J60, lwIP timers and the watchdog between the P-256
- * operations. */
+ * The handshake runs one mbedTLS step per tls_poll() call, so the task
+ * can do its other work between the P-256 operations. */
 
 enum tls_state {
     TLS_IDLE,       /* nothing open */
@@ -25,13 +24,30 @@ enum tls_state {
     TLS_FAILED,     /* closed by the peer or an error; call tls_close() */
 };
 
-/* Parse the trust anchor and set up the configuration. Once, before the
- * first tls_open(). False if the anchor is missing or does not parse. */
-bool tls_setup(void);
+struct tls_date {
+    int year, mon, day, hour, min, sec; /* UTC, month and day from 1 */
+};
+/* Whether a certificate that is valid until then is refused, asked for each one
+ * of the chain; depth 0 is the other end's own. */
+typedef bool (*tls_expired_fn)(const struct tls_date *until, int depth);
+
+/* Whom to trust. */
+struct tls_trust {
+    const uint8_t *ca;     /* one certificate in DER, or PEM */
+    size_t         ca_len; /* PEM: with its NUL */
+    bool           ca_is_pem;
+    const char    *from;       /* where it is from, for the log */
+    tls_expired_fn is_expired; /* NULL: no dates are checked */
+};
+
+/* Once, before the first tls_open(). The certificate is copied, so trust need
+ * not stay. False without a certificate or if it does not parse: nothing can
+ * be opened then. */
+bool tls_setup(const struct tls_trust *trust);
 
 /* Start a connection. host is the name the certificate must carry (a DNS
  * name or an address literal, matched against subjectAltName). False if
- * already open or out of memory. */
+ * one is open already or tls_setup() did not succeed. */
 bool tls_open(const ip_addr_t *ip, uint16_t port, const char *host);
 
 /* Advance the connection. Returns the state; *busy is set when the
