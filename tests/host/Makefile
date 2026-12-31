@@ -791,5 +791,5 @@ $(foreach p,$(PROGRAMS),$(if $(wildcard $p.d),,$(eval $p: again)))
 again:
 $(PROGRAMS): Makefile
 %.h: ;
-%.c: ;
+$(ROOT)/%.c: ;
 -include $(wildcard $(OUT)/*.d)
