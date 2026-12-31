@@ -96,6 +96,7 @@ Building and flashing: [`boards/esp32s3/README.md`](../boards/esp32s3/README.md)
 | :--- | :--- |
 | [`esp32-radio.md`](boards/esp32s3/esp32-radio.md) | A CC1101 radio on the ESP32-S3. Receiving is built and has run in an emulator only; sending is a plan. Wiring, what carries over from the IB01, answering in time, a listen-only first test. |
 | [`sx1262.md`](boards/esp32s3/sx1262.md) | The newer SX1262 radio on ESP boards, with Semtech's driver. The listening image is built and has only met a simulated chip; sending is a design. Answering in time, the missing frequency reading, the transmit guard, hardware, steps. |
+| [`sx1262-sending.md`](boards/esp32s3/sx1262-sending.md) | Sending with the SX1262: a design, not built. Answering within 1 ms, the guard, the V4's amplifier, steps, and the choices to be made. |
 
 ### History
 
