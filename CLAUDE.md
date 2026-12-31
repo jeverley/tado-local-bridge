@@ -11,8 +11,10 @@ A bridge framework for tado's devices (`bridge/`), with protocols (`protocols/`:
 - `docs/open-questions.md`: what is still open, with a status summary at the top.
 - `docs/boards/ib01/test-bench.md`: bench setup, what Claude may do on hardware, and how the stock network is protected.
 - `docs/hardware-plan.md`: the way to real hardware. The plan of each part is in its own note.
-- `docs/history/prototype-plan.md` and `docs/history/status.md`: the stages up to v0.1.0, as history. Their milestones and issue numbers (`#N`) are the original project's. This repo has no issues.
+- `docs/history/prototype-plan.md` and `docs/history/status.md`: the stages up to v0.1.0, as history. Their milestones and issue numbers (`#N`) are the original project's. The issues here are others: so far only upstream changes for the IB01 (`docs/build.md`, "IB01: upstream changes").
 - Source citations such as `freedo/...`, `tanoclo/...`, `Tado_Hardware_Teardown.wiki/...` refer to sibling folders of this repo (`../freedo`, `../tanoclo`, ...).
+
+**Each board's own rules are in `boards/<board>/CLAUDE.md`,** where it has any. Read them before working on that board. Also, before you move, rename, split, merge or remove a file in any folder, or move code from one file to another, look whether `boards/ib01/upstream-files.tsv` names it. If so, follow `boards/ib01/CLAUDE.md`.
 
 Before changing code, read the docs for that part, found through `docs/README.md`. For anything in `bridge/`, start with `docs/bridge-framework.md` and `docs/bridge-interfaces.md`, and add `docs/coordinator.md` for rooms, schedules and `SERVER_MODE=none`. If the docs and the code disagree, say so before building on either.
 

@@ -24,7 +24,7 @@
 
 ## CI
 
-Three workflows in `.github/workflows/`, since 2026-12-31 (jeverley; `../CLAUDE.md`, "How much to check"):
+Three workflows in `.github/workflows/` check the code, since 2026-12-31 (jeverley; `../CLAUDE.md`, "How much to check"). A fourth looks for upstream changes, see "IB01: upstream changes".
 
 | Workflow | Runs on | What it does |
 | :--- | :--- | :--- |
@@ -38,6 +38,18 @@ Three workflows in `.github/workflows/`, since 2026-12-31 (jeverley; `../CLAUDE.
 - **The ACK's path differs on purpose, or `vendor/` changed:** put the label `ack-path-change` on the pull request and run the job again. It is then a warning. On `main` it is always one.
 - **A pull request that conflicts with `main`** gets only the firmware scan until that is resolved, as GitHub has nothing merged to check.
 - **Not in CI:** the emulator test, the fuzzer and the runs with real apps.
+
+### IB01: upstream changes
+
+That project is firmware for the IB01 alone, so its changes matter to that board, and to the others only where they are in shared code, such as `radio/`. `ib01-upstream-changes.yml` runs `tools/ib01-upstream-changes.sh` every Monday, and by hand from the Actions tab. If aavdiere/tado-bridge-firmware has new commits on `main` or a new release, it opens an issue here that lists them, with where each touched file is in this repository. It changes no code: a useful fix is ported by hand (`decisions.md`, "A standalone project").
+
+- **Close the issue when it has been dealt with.** While it is open, later changes come as a comment on it. After that, they open a new one.
+- **Leave the hidden mark in the issue's text.** It holds the last commit and release told. With the issue deleted, everything that is not in our history is listed again.
+- **Where a file is here** comes from `boards/ib01/upstream-files.tsv`, which has each file of their `src/` and, for one that was split, which part is where. Its rules are in `boards/ib01/CLAUDE.md`, and `test_upstream_files.sh` checks it.
+- **"Perhaps here" is a guess,** by git's likeness of the two (40 %) **[I]**, for files that the map does not have, such as tests and tools.
+- **A fix that was ported by hand is still listed,** as its commit is another one. Our own commits that were merged there are not.
+- **GitHub stops a timed workflow after 60 days without activity** in a public repository **[D]** (GitHub's docs, "Disabling and enabling a workflow"). The Actions tab turns it on again.
+- **To try it:** `tools/ib01-upstream-changes.sh --dry-run` prints the text and writes nothing.
 
 ## P1: FreeRTOS, LEDs, buttons, watchdog (#8)
 

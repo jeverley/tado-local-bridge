@@ -1,0 +1,30 @@
+name: ib01-upstream-changes
+
+# Once a week, and by hand from the Actions tab: an issue here, or a comment on the
+# open one, if the original project has new commits or releases. That project is the
+# firmware of the IB01 alone, though radio code that the boards share here began there.
+# This reads that public repository, runs nothing from it, and writes only issues here.
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ib01-upstream-changes
+
+jobs:
+  tell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Look for upstream changes and list them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/ib01-upstream-changes.sh
