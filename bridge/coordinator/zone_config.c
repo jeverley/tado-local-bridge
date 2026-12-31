@@ -3080,6 +3080,7 @@ void zone_config_poll(uint32_t now_ms) {
         tell_next    = (uint8_t)((next + 1u) % BRIDGE_DEVICES_MAX);
         if (tell(next)) {
             told[next]++;
+            looked = false; /* the next one in the next pass; else the queue is full: in a second */
         }
         return;
     }

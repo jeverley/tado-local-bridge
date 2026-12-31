@@ -117,7 +117,7 @@ sequenceDiagram
   O->>Z: change, through bridge.h
   Z->>Z: keep it in flash, mark who has to read
   Note over Z: 10 s with no more changes, 30 s at most
-  loop each device in its order, one a second
+  loop each device in its order, with no wait
     Z->>C: core_message_send()
     C->>D: PUT d/config
   end

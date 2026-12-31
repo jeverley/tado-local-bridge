@@ -1639,8 +1639,11 @@ static void test_tell(void) {
     CHECK(!tells_within(10) && tells_within(1) && told_valve(1));
     CHECK(reads_both(1, z) && zone_config_due_get() == 4u);
     const unsigned n = sent.n;
-    zone_config_poll(told_t + 900u); /* not all in one go, which could fill the radio's queue */
-    CHECK(sent.n == n && tells_within(1) && told_valve(2));
+    sent.refuse      = true; /* the queue is full: again in a second */
+    zone_config_poll(told_t + 10u);
+    sent.refuse = false;
+    zone_config_poll(told_t + 900u);
+    CHECK(sent.n == n && tells_within(2) && told_valve(2));
     /* It never reads: five times in all, then its own hourly look. */
     for (unsigned i = 1; i < ZONE_CONFIG_TELL_MAX; i++) {
         CHECK(!tells_within(59) && tells_within(1) && told_valve(2));
@@ -1781,6 +1784,18 @@ static void test_tell_first(void) {
         n++;
     }
     CHECK_EQ(n, MANY);
+}
+
+/* Two passes, two devices. */
+static void test_tell_at_once(void) {
+    start_order();
+    CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+    CHECK(TELLS(6, 12));
+    const unsigned n = sent.n;
+    zone_config_poll(told_t);
+    CHECK(sent.n == n + 1u && told_dev() == 1u);
+    zone_config_poll(told_t + 1u);
+    CHECK(sent.n == n + 2u && told_dev() == 4u);
 }
 
 /* A controller that loses a zone comes before all, also before the new measuring device of another
@@ -5940,6 +5955,7 @@ int ZONE_CONFIG_MAIN(void) {
     test_tell_order_loses();
     test_tell_order_loses_more();
     test_tell_offset();
+    test_tell_at_once();
     test_tell_first();
     test_kept();
     test_page();
