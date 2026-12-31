@@ -705,7 +705,7 @@ Each step ends with its tests passing and new sizes in this file.
 
 ## If it moves to the ESP32-S3
 
-The same `protocols/matter/` folder would run there, so M1 is not wasted. `matter_bridge.c` connects it to the framework and `matter_lwip.c` to lwIP, and neither knows the board. ESP-IDF runs lwIP in a task of its own, so `matter_lwip.c` needs a lock around its calls there **[I]**, not tried. The official stack is the other choice:
+The same `protocols/matter/` folder would run there, so M1 is not wasted. `matter_bridge.c` connects it to the framework and `matter_net.c` to lwIP, and neither knows the board. ESP-IDF runs lwIP in a task of its own, so `matter_net.c` needs a lock around its calls there **[I]**, not tried. The official stack is the other choice:
 
 - esp-matter `release/v1.6` is the newest that recommends ESP-IDF 5.5. `release/v1.6.1` recommends 6.0 (S9) **[D]**. The board uses 5.5.7.
 - **It cannot do schedules yet.** Issue 923, from 2024, was about the older weekly commands and is closed. Issue 1929 is the one that matters and is still open: reading gives an empty list, and writing gives "not implemented". A fix is under review (S9) **[D]**. The official project has had schedules since October 2026 (S10) **[D]**.

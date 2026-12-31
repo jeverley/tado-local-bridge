@@ -2,7 +2,7 @@
  * wake-ups. The bridge framework's own are in boards/ib01/board/model.c. */
 #include "hk_runloop.h"
 
-#include "net.h"
+#include "board_system.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -22,5 +22,5 @@ void hk_runloop_port_unlock(void) {
 }
 
 void hk_runloop_port_wake(void) {
-    net_wake();
+    board_wake();
 }

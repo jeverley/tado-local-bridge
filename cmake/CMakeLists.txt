@@ -22,7 +22,7 @@ set(MBEDTLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/mbedtls")
 # by stage 0 (direct-cloud-plan.md, "Stage 0 result, rerun with the stock
 # login"). A tado build needs tado's root CA as SERVER_CA_PEM, checked
 # below. Passed to every application source as SERVER_MODE_TADO=0 or 1
-# (boards/ib01/server_mode.h). `none` is no server at all: the bridge runs its
+# (protocols/server/server_mode.h). `none` is no server at all: the bridge runs its
 # network itself (docs/coordinator.md, SERVER_MODE_NONE=1), which needs
 # BRIDGE_MODEL=1. From the top-level Makefile: `make SERVER_MODE=tado
 # SERVER_CA_PEM=<root>` (docs/build.md "Build options").
@@ -51,7 +51,7 @@ set(NTP_SERVER "pool.ntp.org" CACHE STRING "Time server with SERVER_MODE=none")
 # fallback for bench builds, as is SERVER_CA_PEM below. A valid record
 # replaces host, port and CA. The bench server is 10.42.0.1
 # (docs/boards/ib01/test-bench.md "Bench network"). The server certificate must carry
-# this name or address in its subjectAltName (protocols/server/tls.c). Fixed in tado
+# this name or address in its subjectAltName (network/tls_lwip.c). Fixed in tado
 # mode (below), which never reads the record.
 set(NET_SERVER_HOST "10.42.0.1" CACHE STRING "tanoclo server host name or IPv4 address")
 # tanoclo's TLS WebSocket port (tanoclo/ws-server/lib/config.js:47)
@@ -519,7 +519,7 @@ add_executable(${BINARY}
     ../protocols/server/server_records.c
     ../protocols/server/etag.c
     ../radio/devlist.c
-    ../radio/network.c
+    ../radio/radio_network.c
     ../radio/radio.c
     ../radio/radio_bringup.c
     ../radio/radio_cc110l_rx.c
@@ -587,7 +587,7 @@ if(SERVER_MODE_NONE_DEF)
         ../bridge/storage/flash_pair.c
         ../bridge/storage/schedule_store.c
         ../bridge/coordinator/utc_clock.c
-        ../common/coord_sntp.c
+        ../network/coord_sntp.c
         ../boards/ib01/board/coord_port.c
     )
     if(BRIDGE_RECORDS)
@@ -597,7 +597,8 @@ if(SERVER_MODE_NONE_DEF)
         NTP_SERVER="${NTP_SERVER}")
 else()
     target_sources(${BINARY} PRIVATE
-        ../protocols/server/tls.c
+        ../network/tls_lwip.c
+        ../protocols/server/server_trust.c
         ../protocols/server/ws.c
         ../protocols/server/ws_ping.c
         ../protocols/server/session.c
@@ -745,6 +746,7 @@ if(HOMEKIT_DEF)
     target_compile_definitions(${BINARY} PRIVATE HAP_IP=1 HAP_BLE=0 HAP_LOG_LEVEL=0
         HK_IP_SESSIONS=${HK_SESSIONS}u)
     set(MBEDTLS_CONFIG "homekit_mbedtls_config.h")
+    target_compile_definitions(${BINARY} PRIVATE BOARD_MBEDTLS_CONFIG="tado_mbedtls_config.h")
 else()
     set(MBEDTLS_CONFIG "tado_mbedtls_config.h")
 endif()
@@ -780,7 +782,7 @@ if(MATTER)
         ../protocols/matter/mt_water.c
         ../protocols/matter/mt_week.c
         ../protocols/matter/matter_bridge.c
-        ../protocols/matter/matter_lwip.c
+        ../protocols/matter/matter_net.c
         ${MATTER_MBEDTLS_SRCS}
         ${LWIP_DIR}/src/core/ipv6/ethip6.c
         ${LWIP_DIR}/src/core/ipv6/icmp6.c
@@ -804,6 +806,7 @@ target_include_directories(${BINARY} PRIVATE
     ../boards/ib01
     ../boards/ib01/board
     ../radio
+    ../network
     ../common
     ../protocols
     ../bridge/include # all that the firmware sees of it

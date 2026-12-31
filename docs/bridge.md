@@ -68,7 +68,7 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `bridge_network.h`, `.c` | What the firmware calls: a device's message, a pass, the flash's jobs, a reset. The same calls with a server and with none (`bridge-framework.md`) | The model; with no server the coordinator |
 | `bridge_server.h` | Where a server's connection plugs in; the calls are in `core/` (`bridge-framework.md`, "A server") | |
 | `board_interface.h` | What a board provides (`bridge-interfaces.md`) | |
-| `board_system.h` | The part of it that protocols may call too: log, random numbers, why the board started, memory, lock, SHA-256 | |
+| `board_system.h` | The part of it that protocols may call too: log, random numbers, why the board started, memory, lock, waking the loop, SHA-256 | |
 | `bridge_manage.h` | The pairing window, updates, what the bridge is and a restart, for more than one caller; the calls are in `core/manage.c` | |
 | `core/` | In every image: the relay, the home's devices, a new device's held messages, managing the bridge (`bridge-interfaces.md`) | `board_interface.h` |
 | `core/coap.c` | The CoAP codec, which the firmware's own messages use too | The C library |
@@ -88,13 +88,13 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `storage/schedule_store.h`, `.c` | The zones' weekly schedules, a record each (`schedules.md`) | `flash_pair` |
 | `bridge_protocol_storage.h`, `storage/flash_wipe.h`, `.c` | Erasing what a local protocol kept, for the factory reset of every image (`local-apps.md`) | The port's storage |
 | `bridge_records.h`, `storage/records.h`, `.c` | A local protocol's own records, with `BRIDGE_RECORDS=1` (`local-apps.md`) | `flash_pair` |
-| Bridge: `board/coord_port.c`, `common/coord_sntp.c` | With no server: what stands in for the session, and the time server | FreeRTOS, lwIP |
+| Bridge: `board/coord_port.c`, `network/coord_sntp.c` | With no server: what stands in for the session, and the time server | FreeRTOS, lwIP |
 
 The status page is `bridge/status/status_page.c`, its text, and `boards/ib01/web/web_tcp.c`, port 80 on this board (`coordinator.md`, "Logs and the status page"). It is a read-only diagnostic, not a way to control the home, and reads through the same interface. With no server the config page is on that port instead, `bridge/config/` ([`config-page.md`](config-page.md)).
 
 The core (`boards/ib01/net.c`, `protocols/server/session.c`, `radio/radio.c`, `boards/ib01/radio_flash.c`, the reset button) calls the model under `BRIDGE_MODEL`, and the status page under `STATUS_PAGE`. The host tests check that the portable files build with the C library and `bridge/` alone, with no FreeRTOS or libopencm3 on the include path (`tests/host/Makefile`, `framework-neutral`), and run them as a whole on a board of plain RAM (`test_bridge.c`) **[V host]**.
 
-A local protocol provides the calls in `bridge_protocol.h`, in place of `no_protocol.c`. Both boards make these calls, the ESP32-S3 with `no_protocol.c` alone so far. A protocol uses `bridge.h` and the headers beside it, and of the board only `board_system.h`. HomeKit still uses more of the IB01 than that. A new board implements `board_interface.h` and calls `bridge_network.h`.
+A local protocol provides the calls in `bridge_protocol.h`, in place of `no_protocol.c`. Both boards make these calls, the ESP32-S3 with `no_protocol.c` alone so far. A protocol uses `bridge.h` and the headers beside it, and of the board only `board_system.h`. HomeKit and the server also call FreeRTOS, and lwIP in a way that needs the IB01's one network task, so they run on that board alone. A new board implements `board_interface.h` and calls `bridge_network.h`.
 
 ## Zones and devices
 

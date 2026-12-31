@@ -2,7 +2,7 @@
  * records and why the board started, with a made-up stack, framework and board. */
 #include "test.h"
 
-#include "matter_lwip.h"
+#include "matter_net.h"
 #include "matter_port.h"
 
 #include "board_system.h"
@@ -32,10 +32,10 @@ uint32_t matter_next_ms(uint32_t now_ms) {
 void matter_address_changed(void) {
     changes++;
 }
-bool matter_lwip_init(void) {
+bool matter_net_init(void) {
     return !no_room;
 }
-void matter_lwip_poll(void) {}
+void matter_net_poll(void) {}
 
 /* --- The framework ------------------------------------------------------------ */
 static bool    pending, applied;

@@ -1,8 +1,8 @@
-/* Host tests for radio/network.c: the channel. It is the one in the network's
+/* Host tests for radio/radio_network.c: the channel. It is the one in the network's
  * record, whatever channel the image gives a new network; without a record, a new
  * network's; and the transmit gate hears of a channel only while there is a
  * network to send for. The flash record itself: test_store.c. */
-#include "network.h"
+#include "radio_network.h"
 
 #include "devlist.h"
 #include "link.h"
@@ -126,7 +126,7 @@ static void silent(void) {
     CHECK_EQ(gate.channel, TXGATE_NO_CHANNEL);
     CHECK_EQ(gate.pan, MAC_PAN_NONE);
     CHECK(!key_set);
-    CHECK(!network_active());
+    CHECK(!radio_network_active());
 }
 
 int main(void) {
@@ -135,39 +135,39 @@ int main(void) {
     txrules_no_net();
 
     /* No network: a new one's channel to listen on, and nothing for the gate. */
-    network_boot();
-    CHECK(network_absent());
-    CHECK_EQ(network_channel(), 26);
+    radio_network_boot();
+    CHECK(radio_network_absent());
+    CHECK_EQ(radio_network_channel(), 26);
     silent();
 
     /* One that cannot be written. */
     commit_fails = true;
-    CHECK(!network_create(key));
+    CHECK(!radio_network_create(key));
     silent();
-    CHECK(!network_create(key)); /* not a second time in this boot */
+    CHECK(!radio_network_create(key)); /* not a second time in this boot */
     commit_fails = false;
 
     /* A new network goes on the channel the radio is on already. */
-    network_boot();
-    CHECK(network_create(key));
+    radio_network_boot();
+    CHECK(radio_network_create(key));
     CHECK_EQ(flash.channel, 26);
     CHECK_EQ(gate.channel, 26);
     CHECK_EQ(gate.pan, MAC_PAN_TADO);
-    CHECK_EQ(network_channel(), 26);
-    CHECK(network_key(key));
-    CHECK(!network_create(key)); /* never over one that is there */
+    CHECK_EQ(radio_network_channel(), 26);
+    CHECK(radio_network_key(key));
+    CHECK(!radio_network_create(key)); /* never over one that is there */
 
     /* The record decides, not the image. */
     for (uint8_t ch = 10; ch <= 27; ch++) {
         txrules_no_net();
         flash.channel = ch;
         flash.pan_id  = 0x4E43u;
-        network_boot();
-        CHECK(network_active());
-        CHECK_EQ(network_channel(), ch);
+        radio_network_boot();
+        CHECK(radio_network_active());
+        CHECK_EQ(radio_network_channel(), ch);
         CHECK_EQ(gate.channel, ch);
         CHECK_EQ(gate.pan, 0x4E43u);
-        CHECK(network_key(key));
+        CHECK(radio_network_key(key));
     }
 
     /* A network that cannot run: the radio listens there, and is silent. */
@@ -175,26 +175,26 @@ int main(void) {
     counters_fail = true;
     key_set       = false;
     txrules_no_net();
-    network_boot();
-    CHECK_EQ(network_channel(), 16);
+    radio_network_boot();
+    CHECK_EQ(radio_network_channel(), 16);
     silent();
-    CHECK(!network_create(key));
+    CHECK(!radio_network_create(key));
     counters_fail = false;
 
     /* The factory reset takes the channel from the gate at once. The radio stays
      * where it is until the restart. */
-    network_boot();
+    radio_network_boot();
     CHECK_EQ(gate.channel, 16);
-    CHECK(network_factory_reset());
+    CHECK(radio_network_factory_reset());
     silent();
-    CHECK_EQ(network_channel(), 16);
-    CHECK(!network_create(key));
+    CHECK_EQ(radio_network_channel(), 16);
+    CHECK(!radio_network_create(key));
 
     /* A record that cannot be read: no new network over it. */
     flash_any = true;
-    network_boot();
-    CHECK(!network_absent());
-    CHECK(!network_create(key));
+    radio_network_boot();
+    CHECK(!radio_network_absent());
+    CHECK(!radio_network_create(key));
     silent();
-    return TEST_REPORT("test_network");
+    return TEST_REPORT("test_radio_network");
 }

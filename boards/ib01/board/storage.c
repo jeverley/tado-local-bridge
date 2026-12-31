@@ -6,7 +6,7 @@
 
 #include "flash_layout.h"
 #include "mx25r.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 #include "store.h"
 
 _Static_assert(BOARD_FLASH_XFER == STORE_XFER_MAX, "a chunk is one flash transfer");

@@ -15,7 +15,7 @@ arm-none-eabi-gcc --specs=nano.specs --specs=rdimon.specs -std=gnu11 -mthumb -mc
     -x assembler <(printf '.section .rodata\n.global record\n.global record_end\nrecord: .incbin "%s"\nrecord_end: .byte 0\n' "$(realpath "$2")") -x none \
     m4_start.c replay_m4.c node.c home.c $R/bridge/model/{zone,device}.c \
     $R/bridge/coordinator/{schedule,time_zone}.c $R/bridge/storage/{schedule_store,flash_pair,flash_wipe}.c \
-    $R/protocols/matter/matter_lwip.c $R/protocols/matter/mt_*.c \
+    $R/protocols/matter/matter_net.c $R/protocols/matter/mt_*.c \
     $L/core/{init,def,inet_chksum,ip,mem,memp,netif,pbuf,stats,sys,tcp,tcp_in,tcp_out,timeouts,udp,dns}.c \
     $L/core/ipv4/{acd,dhcp,etharp,icmp,ip4,ip4_addr}.c $L/core/ipv6/{ethip6,icmp6,inet6,ip6,ip6_addr,mld6,nd6}.c \
     $L/netif/ethernet.c \

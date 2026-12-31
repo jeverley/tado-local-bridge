@@ -29,7 +29,7 @@
  * draw may reseed the DRBG (since #40 the button and the server's pair
  * request open through pairing_open(), about 40 bytes more by
  * -fstack-usage, docs/radio-runtime.md "Remote trigger (#40)"):
- * radio_task_run 232 + network_create 88 +
+ * radio_task_run 232 + radio_network_create 88 +
  * rng_random 24 + mbedtls_ctr_drbg_random(_with_add) 104 + reseed 416 +
  * block_cipher_df 832 + AES 124 bytes = about 1.8 KB by -fstack-usage
  * (without LTO), plus an exception frame of up to 104 bytes with the FPU:

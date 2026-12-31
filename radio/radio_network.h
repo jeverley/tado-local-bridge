@@ -1,5 +1,5 @@
-#ifndef NETWORK_H
-#define NETWORK_H
+#ifndef RADIO_NETWORK_H
+#define RADIO_NETWORK_H
 
 #include "ccm.h"
 
@@ -12,23 +12,23 @@
  *
  * Without a valid network record the link keeps no key: nothing is
  * decrypted, acknowledged or sent, and nothing is written to the flash. A
- * network is only created by an explicit network_create(), which the
+ * network is only created by an explicit radio_network_create(), which the
  * pairing trigger (radio/radio_pair.c, #19) calls before it opens a window, and
- * only where no network record has ever been (network_absent()). */
+ * only where no network record has ever been (radio_network_absent()). */
 
 /* Boot, before the radio starts, and only if the flash is ready
  * (flash_boot() in boards/ib01/radio_flash.c): load the network record; if there is
  * one, reserve frame counters (one counter-log write) and set the key. */
-void network_boot(void);
+void radio_network_boot(void);
 
 /* The channel the bridge is on: its network's, or, without a network, the one a
  * new network gets (the build's RADIO_NET_CHANNEL, default 26, radio/txgate.h).
- * Settled by network_boot(). Any task. */
-uint8_t network_channel(void);
+ * Settled by radio_network_boot(). Any task. */
+uint8_t radio_network_channel(void);
 
-/* A fresh network on network_channel() with a
+/* A fresh network on radio_network_channel() with a
  * new key from the CTR_DRBG, written to the network record and read back
- * as a boot would read it, then set as in network_boot(). Replaces any
+ * as a boot would read it, then set as in radio_network_boot(). Replaces any
  * earlier network: devices paired to it must be paired again. True only
  * if the record read back is the one just written (its seq and contents);
  * then key_out (if not NULL) receives the key read back, which is the one
@@ -38,32 +38,32 @@ uint8_t network_channel(void);
  * failure also leaves no key set until the next boot, which loads the
  * newest valid record. May wait for a DRBG reseed (about 45 ms) and for a
  * sector erase (up to 240 ms).
- * Refused unless network_absent(); after any
+ * Refused unless radio_network_absent(); after any
  * failure, refused until the next boot. Holds the radio task's loop for
  * up to about 0.8 s (DRBG
  * reseed, sector erases); frames are acknowledged during the sector erases
  * (#22, boards/ib01/mx25r.h) but not during the reseed, and the coordinator waits:
  * never while a pairing window is open, and only with the coordinator idle (csl_idle()). */
-bool network_create(uint8_t key_out[CCM_KEY_LEN]);
+bool radio_network_create(uint8_t key_out[CCM_KEY_LEN]);
 
 /* Radio task, with no frame arriving and the coordinator idle
  * (csl_idle(), #22): moves the counter reservation up once less than
  * STORE_CTR_LOW counters remain (one counter-log append; a sector erase
  * every STORE_CTR_ENTRIES appends; radio/store.h). */
-void network_service(uint32_t now_ms);
-/* network_service() would write now: a network is active, less than
+void radio_network_service(uint32_t now_ms);
+/* radio_network_service() would write now: a network is active, less than
  * STORE_CTR_LOW counters remain reserved, and no retry wait after a failed write runs.
  * No flash access. */
-bool network_service_due(uint32_t now_ms);
+bool radio_network_service_due(uint32_t now_ms);
 
 /* A network is loaded and its key set. */
-bool network_active(void);
+bool radio_network_active(void);
 
 /* At boot the flash was read and holds no network record at all, not even
  * a damaged or refused one (store_net_probe()), and nothing has been
- * written since: the only state in which network_create() runs.
- * False if network_boot() did not run (no identity, flash not ready). */
-bool network_absent(void);
+ * written since: the only state in which radio_network_create() runs.
+ * False if radio_network_boot() did not run (no identity, flash not ready). */
+bool radio_network_absent(void);
 
 /* Factory reset (P6): the link drops its key and any pairing window at
  * once (nothing is acknowledged or sent from here on), no network may be
@@ -73,12 +73,12 @@ bool network_absent(void);
  * moment; the caller restarts the MCU afterwards, success or not, so that
  * the next boot reads what the flash now holds. Frames are still received
  * during the erases (#22). */
-bool network_factory_reset(void);
+bool radio_network_factory_reset(void);
 
 /* The key of the active network, read back from its record in flash (the
- * record the boot or network_create() activated, by seq), for a pairing
+ * record the boot or radio_network_create() activated, by seq), for a pairing
  * window to hand out. False if no network is active or the record no
  * longer reads back. The caller wipes key_out after use. Radio task. */
-bool network_key(uint8_t key_out[CCM_KEY_LEN]);
+bool radio_network_key(uint8_t key_out[CCM_KEY_LEN]);
 
 #endif

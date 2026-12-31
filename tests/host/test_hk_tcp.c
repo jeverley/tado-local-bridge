@@ -318,7 +318,7 @@ static void syn_only(uint8_t x) {
 }
 
 /* Half-open connections take every control block; the server's connection
- * (protocols/server/tls.c, tcp_new) still gets one. */
+ * (network/tls_lwip.c, tcp_new) still gets one. */
 static void test_half_open(void) {
     turn(150000);
     CHECK(tcp_active_pcbs == NULL && tcp_tw_pcbs == NULL);

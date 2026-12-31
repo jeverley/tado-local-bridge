@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Host test of the server-mode build option (P8.1 stage 1, #45;
-# cmake/CMakeLists.txt SERVER_MODE, Makefile, boards/ib01/server_mode.h): only
+# cmake/CMakeLists.txt SERVER_MODE, Makefile, protocols/server/server_mode.h): only
 # tanoclo, tado and none are modes, and none needs the framework's model; a tado build needs SERVER_CA_PEM to be exactly
 # one certificate, tado's root CA (pinned), and refuses a tanoclo host or
 # port. tado's root is not in git, so the passing tado configure is checked
@@ -27,7 +27,7 @@ cc() {
     shift 2
     local rc=0
     echo '#include "server_mode.h"' | "$CC" -std=c11 -fsyntax-only -Wall -Wextra -Werror -Wundef \
-        -I"$ROOT/boards/ib01" "$@" -x c - >"$T/cc.txt" 2>&1 || rc=$?
+        -I"$ROOT/protocols/server" "$@" -x c - >"$T/cc.txt" 2>&1 || rc=$?
     if [[ $want == pass && $rc == 0 ]] || [[ $want == fail && $rc != 0 ]]; then
         if [[ -n $pat ]] && ! grep -q -- "$pat" "$T/cc.txt"; then
             bad "cc $*: no '$pat' in: $(head -c 400 "$T/cc.txt")"

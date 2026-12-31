@@ -1,4 +1,4 @@
-/* A time server's packets (common/coord_sntp.h). */
+/* A time server's packets (network/coord_sntp.h). */
 #include "coord_sntp.h"
 
 #include <string.h>

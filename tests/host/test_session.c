@@ -33,9 +33,9 @@
 #include "server/pair_request.h"
 #include "server/server_cfg.h"
 #include "server/session.h"
-#include "server/tls.h"
+#include "server/server_trust.h"
 #include "server/ws.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 #include "test.h"
 #include "watchdog.h"
 
@@ -288,7 +288,7 @@ const char *ws_reason(void) {
     return "the test closed it";
 }
 static bool tls_ok = true;
-bool        tls_setup(void) {
+bool        server_trust_setup(void) {
     return tls_ok;
 }
 
@@ -411,7 +411,7 @@ void radio_notify_link(void) {
 void radio_request_remote_pairing(void) {
     asked_pairing++;
 }
-uint8_t network_channel(void) {
+uint8_t radio_network_channel(void) {
     return 26;
 }
 bool radio_pairing_open(void) {

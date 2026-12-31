@@ -1031,7 +1031,7 @@ static void test_module(void) {
     boot(true, t, &info);
     CHECK_EQ(devlist_bind(idc), DEVLIST_BIND_OTHER);
 
-    /* A new network after the boot (network_create()): the list loaded
+    /* A new network after the boot (radio_network_create()): the list loaded
      * for the old one is not taken, and the list empties. */
     boot(true, t, &info);
     CHECK_EQ(devlist_bind(idb), DEVLIST_BIND_LOADED);

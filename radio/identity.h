@@ -13,7 +13,7 @@
  *
  * Fail closed: without a valid record the bridge has no identity. The
  * radio link then has no own address, so nothing is acknowledged, answered
- * or sent and no network record is read (radio/network.c); the session does
+ * or sent and no network record is read (radio/radio_network.c); the session does
  * not authenticate to the server (protocols/server/session.c); the power LED shows
  * fault code 4 (docs/boards/ib01/hardware.md "LED roles"). */
 

@@ -1,4 +1,4 @@
-/* WebSocket client (#15), RFC 6455, over protocols/server/tls.c. Design: docs/boards/ib01/design.md
+/* WebSocket client (#15), RFC 6455, over TLS (network/tls.h). Design: docs/boards/ib01/design.md
  * "TLS and WebSocket (#15)". */
 #include "ws.h"
 
@@ -10,6 +10,13 @@
 
 #include "mbedtls/base64.h"
 #include "mbedtls/sha1.h"
+#if SERVER_MODE_TADO
+/* For its error codes. Why the pragma: network/tls_lwip.c. */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wundef"
+#include "mbedtls/ssl.h"
+#pragma GCC diagnostic pop
+#endif
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -454,6 +461,31 @@ bool ws_send_parts(const uint8_t *a, size_t alen, const uint8_t *b, size_t blen)
     return true;
 }
 
+/* tado's cloud ignores max_fragment_length (docs/history/direct-cloud-plan.md,
+ * "Stage 0 result, rerun with the stock login"): its records may be up to
+ * 16 KB, although all seen were under 1.5 KB. The receive buffer stays as
+ * it is (MBEDTLS_SSL_IN_CONTENT_LEN, boards/ib01/tado_mbedtls_config.h; decision of
+ * 2026-12-10, docs/decisions.md): mbedTLS refuses a larger
+ * record, -0x7100 if it does not fit the buffer
+ * (vendor/mbedtls/library/ssl_msg.c:2165-2167 from :5122), -0x7200 if its
+ * plaintext is over the limit (:4309-4311). Both also mean other faults
+ * (a malformed record), so the line says either. The connection then fails,
+ * and the session reconnects after its backoff (session.c schedule_retry()). */
+static void log_record_refused(const char *where, int code) {
+#if SERVER_MODE_TADO
+    if (code == MBEDTLS_ERR_SSL_BAD_INPUT_DATA || code == MBEDTLS_ERR_SSL_INVALID_RECORD) {
+        LOG("tls: %s: record refused (-0x%04x): larger than the %u-byte receive buffer (the "
+            "cloud ignores max_fragment_length) or malformed; closing, the session reconnects",
+            where,
+            (unsigned)-code,
+            (unsigned)MBEDTLS_SSL_IN_CONTENT_LEN);
+    }
+#else
+    (void)where;
+    (void)code;
+#endif
+}
+
 enum ws_state ws_poll(bool *busy) {
     *busy = false;
     if (state == WS_IDLE || state == WS_CLOSED) {
@@ -467,6 +499,7 @@ enum ws_state ws_poll(bool *busy) {
         int         code;
         const char *where = tls_error(&code);
         char        b[48];
+        log_record_refused(where, code);
         snprintf(b, sizeof b, "tls %s (%d)", where, code);
         finish(b);
         return state;
@@ -492,6 +525,7 @@ enum ws_state ws_poll(bool *busy) {
             int         code;
             const char *where = tls_error(&code);
             char        b[48];
+            log_record_refused(where, code);
             snprintf(b, sizeof b, "tls %s (%d)", where, code);
             finish(b);
             return state;

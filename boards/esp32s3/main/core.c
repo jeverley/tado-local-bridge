@@ -53,6 +53,8 @@ void board_light_set(bool on) {
 void board_log_write(const char *line) {
     ESP_LOGI("bridge", "%s", line);
 }
+/* The loop gives a protocol its turn every few milliseconds anyway (main.c). */
+void board_wake(void) {}
 
 #define MEMORY_KEEP 32768u /* for the board itself */
 void *board_memory_borrow(size_t n) {

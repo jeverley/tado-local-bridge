@@ -105,9 +105,9 @@
 #include "log.h"
 #include "mac.h"
 #include "minute_slots.h"
-#include "network.h"
 #include "pair.h"
 #include "pair_led.h"
+#include "radio_network.h"
 #if SERVER_MODE_NONE
 #include "config_page.h"
 #endif
@@ -632,13 +632,13 @@ void radio_task_run(void) {
     /* Before the link, before the session may authenticate (#21) and before
      * the net task sets the Ethernet MAC (#39, boards/ib01/net.c mac_choose()). */
     identity_boot(flash_ok);
-    /* Before network_boot(), which binds it to the network (#61). Reads
+    /* Before radio_network_boot(), which binds it to the network (#61). Reads
      * only. */
     devlist_flash_boot(flash_ok, (uint32_t)xTaskGetTickCount());
     link_start();
     freqoff_init(&radio_fo);
     if (flash_ok) {
-        network_boot(); /* key and counter reservation from flash, before the radio (#37) */
+        radio_network_boot(); /* key and counter reservation from flash, before the radio (#37) */
     } else {
         LOG("network: flash not ready: network record not read: no key, nothing sent");
     }
@@ -647,7 +647,7 @@ void radio_task_run(void) {
     devlist_flash_publish();
     gdo_irq_setup();
 
-    while (!radio_configure(network_channel())) {
+    while (!radio_configure(radio_network_channel())) {
         LOG("radio: bring-up failed; retrying in %u s", RETRY_PERIOD_MS / 1000);
         for (unsigned ms = 0; ms < RETRY_PERIOD_MS; ms += 100) {
             watchdog_checkin(WDG_RADIO);
@@ -778,7 +778,7 @@ void radio_task_run(void) {
          * write is due (radio/devlist.h, fw-reviewer L1 of #61). */
         bool pairing = link_pair_engaged((uint32_t)now);
         csl_hold(reset_due || LOCAL_RESET_DUE || pair_due || pair_remote_pending()
-                 || network_service_due((uint32_t)now) || flash_records_due((uint32_t)now)
+                 || radio_network_service_due((uint32_t)now) || flash_records_due((uint32_t)now)
                  || devlist_due((uint32_t)now, pairing));
         if (flash_due && flash_quiet()) {
             flash_due = false;
@@ -806,14 +806,14 @@ void radio_task_run(void) {
          * counter reservation first: nothing is sent without it. Then the
          * device list, then what refers to its slots. */
         if (flash_quiet()) {
-            network_service((uint32_t)now); /* writes only if network_service_due() */
+            radio_network_service((uint32_t)now); /* writes only if radio_network_service_due() */
         }
         if (devlist_due((uint32_t)now, pairing) && flash_quiet()) {
             devlist_flash_run((uint32_t)now, pairing);
         }
         flash_records_run((uint32_t)now);
         csl_hold(reset_due || LOCAL_RESET_DUE || pair_due || pair_remote_pending()
-                 || network_service_due((uint32_t)now) || flash_records_due((uint32_t)now)
+                 || radio_network_service_due((uint32_t)now) || flash_records_due((uint32_t)now)
                  || devlist_due((uint32_t)now, pairing));
         if (quiet()) {
             if ((int32_t)(now - next_health) >= 0) {

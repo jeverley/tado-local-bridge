@@ -204,7 +204,7 @@ An image with no server has none of these.
 
 ### The board: `board_interface.h`
 
-"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Eight of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest.
+"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Nine of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, and any other file of a board's but `store_layout.h`.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |
@@ -373,9 +373,9 @@ Flash and memory in bytes **[V build]**. The memory is as before, or 16 bytes le
 
 ## What this leaves
 
-- **TLS.** `tls.c` calls lwIP directly from its own task. An ESP32 runs lwIP in a task of its own, so that file needs changes there, or a small layer for the network connection.
+- **TLS.** `network/tls.h` is the same for every board and knows nothing of the server. `tls_lwip.c` calls lwIP directly from the network task. An ESP32 runs lwIP in a task of its own, so it gets a version of its own, on ESP-IDF's `esp-tls`, not built yet.
 - **Two flash records.** `server_cfg.c` (which server) and `etag.c` read and write this bridge's own record format through `protocols/server/server_records.h`. An ESP32 with a server needs a place for the two in its `store_layout.h` and its partition, and a store port that may write the ETag.
-- **The task.** `session.c`, `ws.c` and `tls.c` use FreeRTOS for the time. ESP-IDF has it too.
+- **The task.** `session.c` and `ws.c` use FreeRTOS for the time. ESP-IDF has it too.
 - **The step after.** With those done the folder can become `servers/`, as in [`bridge-framework.md`](bridge-framework.md).
 
 ## Decided 2026-12-23 (jeverley)

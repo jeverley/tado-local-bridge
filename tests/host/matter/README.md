@@ -23,7 +23,7 @@ bash tests/host/matter/apps/run.sh ~/matter-apps devices_ha # one, or several by
 | :--- | :--- | :--- |
 | `devices_sdk` | The official controller watches devices, batteries, quiet devices and events, sets the hot water in every way, writes its week, and connects again | `mt_home.c`, `mt_zone.c`, `mt_device.c`, `mt_water.c`, `mt_week.c`, `mt_event.c`, `mt_sub.c` |
 | `devices_ha` | Nearly the same through Home Assistant's server, with the messages that its water heater sends | The same files |
-| `groups` | Keys, a group, and one message to two zones and the hot water over real multicast | `mt_group.c`, `protocols/matter/matter_lwip.c` |
+| `groups` | Keys, a group, and one message to two zones and the hot water over real multicast | `mt_group.c`, `protocols/matter/matter_net.c` |
 | `full_home` | 16 zones, 63 devices and hot water: Home Assistant's server reads all of it, and a change arrives | `mt_im.c`, `mt_home.c`, the limits in `mt.h` |
 | `five_apps` | Five apps at once, their rules, windows, a new zone, removing, and the bridge ended twice in the middle of a write | `mt_keep.c`, `mt_app.c`, `mt_rules.c`, `mt_root.c`, `mt_sub.c`, `mt_msg.c` |
 | `five_weeks` | Five apps write and read 16 full weeks at the same time | `mt_msg.c`, `mt_im.c`, `mt_week.c`, `mt_sub.c` |
