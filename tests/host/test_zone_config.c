@@ -75,8 +75,10 @@ static void is_new(uint8_t slot, const char *serial) {
     up(slot, &m, 1);
 }
 
-static void start(void) {
+static uint32_t told_t; /* tells_within() */
+static void     start(void) {
     fresh();
+    told_t = uptime_s = 0;
     memset(&kvs, 0, sizeof kvs);
     for (uint8_t d = 0; d < BRIDGE_DEVICES_MAX; d++) { /* the end of its address, as the bridge's */
         const uint8_t id[DEVICE_SLOT_ID_LEN] = {0xFF, 0xFE, 0, 0, d};
@@ -362,6 +364,16 @@ static bool told_is(uint8_t slot, const uint8_t *body, size_t n) {
            && (n == 0 || (memcmp(b, cf, sizeof cf) == 0 && memcmp(b + sizeof cf, body, n) == 0));
 }
 
+/* Polls every second until something is sent, or for so many seconds. */
+static bool tells_within(uint32_t s) {
+    const unsigned n = sent.n;
+    for (; s-- > 0 && sent.n == n;) {
+        zone_config_poll(told_t += 1000u);
+        uptime_s++;
+    }
+    return sent.n != n;
+}
+
 /* The write a valve gets: its document as it reads it, and its ETag. */
 static bool told_valve(uint8_t slot) {
     static const uint8_t ff[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
@@ -406,11 +418,9 @@ static void test_device_document(void) {
     /* The edit reaches the adopted device whatever it holds: the whole
      * document, 55 bytes, as the cloud's. */
     CHECK(get(1, "d/VA1234567891/config", held, 3) && ans.code == 0x45);
-    zone_config_poll(1000);
-    CHECK(sent.n == 1 && told_valve(1) && doc_len + 11u == 55u);
+    CHECK(tells_within(30) && told_valve(1) && doc_len + 11u == 55u);
     CHECK(memcmp(doc, cap, sizeof cap) == 0);
-    zone_config_poll(61000);
-    CHECK(sent.n == 2 && told_is(3, NULL, 0));
+    CHECK(tells_within(6) && told_is(3, NULL, 0));
     /* Another offset for a device of ours reaches it too. */
     CHECK(read_doc(3, "h/9/z/3/config", NULL) && read_doc(1, "h/9/z/3/config", NULL));
     CHECK_EQ(zone_config_due_get(), 0u);
@@ -653,10 +663,7 @@ static void test_wall(void) {
     CHECK_EQ(zone_config_device_set(1, 1), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_measuring_set(1, 1), ZONE_CONFIG_OK);
     /* It is told with an empty write, as it takes no other. */
-    unsigned n = 0;
-    for (uint32_t t = 1000; t < 400000u && !(sent.n != n && told_is(4, NULL, 0)); t += 60000u) {
-        n = sent.n;
-        zone_config_poll(t);
+    while (tells_within(70) && !told_is(4, NULL, 0)) {
     }
     CHECK(told_is(4, NULL, 0));
     CHECK(read_doc(4, "d/RU1234567894/config", own));
@@ -734,7 +741,9 @@ static void test_held(void) {
           && memcmp(doc, "\x20\x40\x02\x13\x88", 5) == 0);
     CHECK_EQ(zone_config_device_set(1, z), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_measuring_set(z, 1), ZONE_CONFIG_OK);
-    zone_config_poll(21u * ZONE_CONFIG_TELL_MS);
+    told_t = 21u * ZONE_CONFIG_TELL_MS;
+    while (tells_within(70) && !told_is(4, NULL, 0)) {
+    }
     CHECK(told_is(4, NULL, 0));
 }
 
@@ -837,8 +846,7 @@ static void test_receiver(void) {
     CHECK(!get(4, "d/BP1234567894/config", held, 3));
     CHECK_EQ(zone_config_device_set(2, 2), ZONE_CONFIG_OK);
     CHECK(bridge_device_is_due(4) && bridge_device_is_due(1) && !bridge_device_is_due(5));
-    zone_config_poll(500);
-    CHECK(sent.n == 1 && told_is(4, NULL, 0)); /* first */
+    CHECK(tells_within(12) && told_is(4, NULL, 0)); /* first */
     /* The circuit's and a zone's documents alone do not say that it has read its own. */
     CHECK(read_doc(4, "h/7/c/1/config", NULL) && read_doc(4, "h/7/z/2/config", NULL)
           && read_doc(4, "h/7/z/0/config", NULL));
@@ -1366,8 +1374,7 @@ static void test_unknown_kind(void) {
     CHECK_EQ(zone_config_device_set(6, 2), ZONE_CONFIG_UNKNOWN_KIND);
     CHECK_EQ(zone_config_water_max_set(4, 50), ZONE_CONFIG_OK);
     CHECK(get(4, "d/BP1234567894/config", NULL, 3) && get(1, "d/VA1234567891/config", NULL, 3));
-    zone_config_poll(1000);
-    CHECK(sent.n == 1 && told_is(4, NULL, 0));
+    CHECK(tells_within(12) && told_is(4, NULL, 0));
     /* It may be the one that heats a zone, and the owner can say no for that zone. */
     start();
     cloud_zone_write(1, 2, 0);
@@ -1491,12 +1498,9 @@ static void test_controller(void) {
     /* The thermostat hears of it first. */
     start_heated();
     CHECK_EQ(zone_config_controller_set(2, BRIDGE_DEVICE_NONE), ZONE_CONFIG_OK);
-    zone_config_poll(500);
-    CHECK(sent.n == 1 && told_is(4, NULL, 0));
-    zone_config_poll(500u + ZONE_CONFIG_TELL_MS);
-    CHECK(sent.n == 2 && told_valve(1));
+    CHECK(tells_within(12) && told_is(4, NULL, 0));
+    CHECK(tells_within(6) && told_valve(1));
     /* The schedule, target and devices are as they were; it is kept. */
-    zone_config_poll(1000);
     snapshot_poll(5000);
     CHECK_EQ(zone_config_name_set(2, "Attic"), ZONE_CONFIG_OK);
     zone_config_poll(6000);
@@ -1604,38 +1608,159 @@ static void test_old_reports(void) {
     CHECK_EQ(bridge_zone_get(6)->measuring, 2);
 }
 
+/* The slot of the one that was told last. */
+static uint8_t told_dev(void) {
+    uint8_t iid[8];
+    for (uint8_t i = 0; i < BRIDGE_DEVICES_MAX; i++) {
+        if (device_slot_iid_get(i, iid) && memcmp(sent.iid, iid, 8) == 0) {
+            return i;
+        }
+    }
+    return BRIDGE_DEVICE_NONE;
+}
+#define TELLS(dev, s) (tells_within(s) && told_dev() == (dev))
+
+/* It reads its own document and its zone's, as each does that was told. */
+static bool reads_both(uint8_t dev, uint8_t zone) {
+    char p[24];
+    snprintf(p, sizeof p, "h/7/z/%u/config", zone);
+    return read_doc(dev, "d/VA1234567890/config", NULL) && read_doc(dev, p, NULL)
+           && (dev != 4u || read_doc(dev, "h/7/z/0/config", NULL)); /* the hot water's too */
+}
+
 static void test_tell(void) {
     start();
     uint8_t z = 0;
-    zone_config_poll(500);
-    CHECK_EQ(sent.n, 0);
+    CHECK(!tells_within(5));
     CHECK_EQ(zone_config_create("Hall", 1, &z), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_device_set(2, z), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_due_get(), 6u);
-    zone_config_poll(1000);
-    CHECK(sent.n == 1 && told_valve(1));
-    zone_config_poll(60999);
-    CHECK_EQ(sent.n, 1);
-    zone_config_poll(61000);
-    CHECK(sent.n == 2 && told_valve(2));
-    /* It reads them: done. */
-    CHECK_EQ(role(2), 0x0501);
-    CHECK(zone_config_due_get() == 6u && read_doc(2, "h/9/z/1/config", NULL));
-    CHECK_EQ(zone_config_due_get(), 2u);
-    /* The other never does: five times in all, then its own hourly look. */
-    for (uint32_t t = 62000; t < 3000000u; t += 1000u) {
-        zone_config_poll(t);
+    /* Not while the owner makes changes, and the next not at once. */
+    CHECK(!tells_within(10) && tells_within(1) && told_valve(1));
+    CHECK(reads_both(1, z) && zone_config_due_get() == 4u);
+    CHECK(!tells_within(4) && tells_within(1) && told_valve(2));
+    /* It never reads: five times in all, then its own hourly look. */
+    for (unsigned i = 1; i < ZONE_CONFIG_TELL_MAX; i++) {
+        CHECK(!tells_within(59) && tells_within(1) && told_valve(2));
+        device_heard(2, uptime_s); /* it is there */
     }
-    CHECK(sent.n == 6 && told_valve(1) && zone_config_due_get() == 2u);
+    CHECK(!tells_within(3000) && zone_config_due_get() == 4u);
+    device_heard(2, uptime_s);
+    CHECK(!tells_within(3000));
     /* The owner leaves the network: another takes over and is told. */
     LIVE(2, 3);
-    zone_config_poll(3000000u);
-    CHECK(bridge_zone_get(z)->measuring == 2 && zone_config_due_get() == 4u);
-    CHECK(sent.n == 7 && told_valve(2));
+    CHECK(tells_within(12) && bridge_zone_get(z)->measuring == 2 && told_valve(2));
     CHECK_EQ(role(2), 0x0D01);
     w_zone(L(2), L(2));
     CHECK(read_doc(2, "h/9/z/1/config", NULL));
     DOC_IS_WANT();
+    CHECK_EQ(zone_config_due_get(), 0u);
+}
+
+/* However many changes the owner makes, the first is told of after half a minute. */
+static void test_tell_gathers(void) {
+    uint8_t  z = 0;
+    unsigned s = 0;
+    start();
+    CHECK_EQ(zone_config_create("Hall", 1, &z), ZONE_CONFIG_OK);
+    for (int16_t c100 = 10; s < 60u && !tells_within(1); s++, c100 = (int16_t)(c100 + 10)) {
+        CHECK_EQ(zone_config_offset_set(1, c100), ZONE_CONFIG_OK);
+    }
+    CHECK_EQ(s, 30);
+}
+
+/* One that was silent all the while is told once it is heard, and as often again. */
+static void test_tell_returns(void) {
+    uint8_t z = 0;
+    start();
+    CHECK_EQ(zone_config_create("Hall", 1, &z), ZONE_CONFIG_OK);
+    for (unsigned n = 0; n < 2u; n++) {
+        for (unsigned i = 0; i < ZONE_CONFIG_TELL_MAX; i++) {
+            CHECK(TELLS(1, 61));
+        }
+        CHECK(!tells_within(7000));
+        device_heard(1, uptime_s);
+    }
+    CHECK(TELLS(1, 1) && reads_both(1, z));
+    CHECK(!tells_within(600) && zone_config_due_get() == 0u);
+}
+
+/* Zone 2, which the receiver 4 heats, with the valves 1, which measures, 2 and 6, and the sensor
+ * 3. All have read what they were told. */
+static void start_order(void) {
+    start_relay();
+    LIVE(1, 2, 3, 4, 5, 6);
+    is_new(6, "VA1234567896");
+    CHECK(zone_config_device_set(2, 2) == ZONE_CONFIG_OK
+          && zone_config_device_set(3, 2) == ZONE_CONFIG_OK
+          && zone_config_device_set(6, 2) == ZONE_CONFIG_OK);
+    CHECK(bridge_zone_get(2)->measuring == 1 && controller_of(2) == 4);
+    CHECK(reads_both(1, 2) && reads_both(2, 2) && reads_both(3, 2) && reads_both(6, 2)
+          && reads_both(4, 2));
+    CHECK(!tells_within(70) && zone_config_due_get() == 0u);
+}
+
+/* The new measuring device first, then the old one, the controller and the rest, whether or not
+ * the new one reads. */
+static void test_tell_order(void) {
+    for (unsigned n = 0; n < 2u; n++) {
+        const bool reads = n == 0;
+        start_order();
+        CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+        CHECK(TELLS(6, 12) && (!reads || reads_both(6, 2)));
+        CHECK(!tells_within(4) && TELLS(1, 1) && reads_both(1, 2));
+        CHECK(!tells_within(4) && TELLS(4, 1) && reads_both(4, 2));
+        CHECK(!tells_within(4) && tells_within(1) && reads_both(told_dev(), 2));
+        CHECK(!tells_within(4) && tells_within(1) && reads_both(told_dev(), 2));
+        if (reads) {
+            CHECK(!tells_within(600) && zone_config_due_get() == 0u);
+            continue;
+        }
+        /* It is back after hours: the controller asked it too early, and is told again. */
+        CHECK_EQ(zone_config_due_get(), 0x40u);
+        for (unsigned i = 1; i < ZONE_CONFIG_TELL_MAX; i++) {
+            CHECK(TELLS(6, 61));
+        }
+        CHECK(!tells_within(7000));
+        device_heard(6, uptime_s);
+        CHECK(TELLS(6, 1) && reads_both(6, 2) && zone_config_due_get() == 0x10u);
+        CHECK(TELLS(4, 12) && reads_both(4, 2) && !tells_within(600));
+    }
+    /* After a restart it is not known which measured there. The new one is still first. */
+    start_order();
+    CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+    restart();
+    LIVE(1, 2, 3, 4, 5, 6);
+    told_t = 200000u;
+    CHECK(TELLS(6, 12) && TELLS(4, 5));
+    /* The one before is chosen again: nobody is new. */
+    start_order();
+    CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+    CHECK(TELLS(6, 12));
+    CHECK_EQ(zone_config_measuring_set(2, 1), ZONE_CONFIG_OK);
+    CHECK(TELLS(4, 12));
+}
+
+/* A controller that loses a zone comes before all, also before the new measuring device of another
+ * zone of its. It is told again once that one has read. */
+static void test_tell_order_loses(void) {
+    uint8_t z = 0;
+    start_order();
+    CHECK_EQ(zone_config_create("Study", 2, &z), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_controller_set(z, 4), ZONE_CONFIG_OK);
+    char p[24];
+    snprintf(p, sizeof p, "h/7/z/%u/config", z);
+    for (uint8_t i = 1; i < 7u; i++) {
+        CHECK(i == 4u || i == 5u || reads_both(i, bridge_device_get(i)->zone));
+    }
+    CHECK(reads_both(4, 2) && read_doc(4, p, NULL));
+    CHECK(!tells_within(70) && zone_config_due_get() == 0u);
+    CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_controller_set(z, BRIDGE_DEVICE_NONE), ZONE_CONFIG_OK);
+    CHECK(TELLS(4, 12) && reads_both(4, 2));
+    CHECK(TELLS(6, 5) && reads_both(6, 2));
+    CHECK(TELLS(1, 12) && reads_both(1, 2)); /* the controller's is a change again */
+    CHECK(TELLS(4, 5) && reads_both(4, 2));
 }
 
 static void test_kept(void) {
@@ -2131,8 +2256,8 @@ static void test_measuring_moves_out(void) {
         CHECK_EQ(zone_config_water_max_set(4, 50), ZONE_CONFIG_OK);
         CHECK_EQ(zone_config_device_needs_get(4), 0);
         sent.n = 0;
-        for (uint32_t t = 1; t < 9u && !told_is(4, NULL, 0); t++) {
-            zone_config_poll(200000u + t * ZONE_CONFIG_TELL_MS);
+        told_t = 200000u;
+        while (tells_within(70) && !told_is(4, NULL, 0)) {
         }
         CHECK(told_is(4, NULL, 0));
         CHECK(read_doc(4, "d/BP1234567894/config", NULL) && read_doc(4, "h/7/z/2/config", NULL));
@@ -5732,6 +5857,10 @@ int ZONE_CONFIG_MAIN(void) {
     test_controller();
     test_old_reports();
     test_tell();
+    test_tell_gathers();
+    test_tell_returns();
+    test_tell_order();
+    test_tell_order_loses();
     test_kept();
     test_page();
     test_two_controllers();
