@@ -23,11 +23,27 @@ static const esp_partition_t *find(const char *name) {
     return esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_ANY, name);
 }
 
-/* A unit at a time, as all of it takes seconds. */
+static bool is_blank(const esp_partition_t *p, uint32_t at) {
+    uint8_t b[256];
+    for (uint32_t end = at + p->erase_size; at < end; at += sizeof b) {
+        if (esp_partition_read(p, at, b, sizeof b) != ESP_OK) {
+            return false;
+        }
+        for (unsigned i = 0; i < sizeof b; i++) {
+            if (b[i] != 0xFF) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+/* A unit at a time, as all of it takes seconds. It stops at one that did not go: the message
+ * counter comes after the network, whose key may never be used with a counter that starts again. */
 static bool erase(const esp_partition_t *p, uint32_t from) {
     bool ok = p != NULL;
     for (uint32_t at = from; ok && at < p->size; at += p->erase_size) {
-        ok = esp_partition_erase_range(p, at, p->erase_size) == ESP_OK;
+        ok = esp_partition_erase_range(p, at, p->erase_size) == ESP_OK && is_blank(p, at);
         ESP_ERROR_CHECK(esp_task_wdt_reset());
     }
     return ok;

@@ -646,7 +646,7 @@ function drawIdentity() {
     soft("A generated identity does not work with tado's own server.", "needs"), keysOf(button("Generate identity", makeIdentity)))];
 }
 async function factoryReset() {
-  const wifi = el("input", {type: "checkbox"}), identity = el("input", {type: "checkbox", checked: home.identity !== "none"});
+  const wifi = el("input", {type: "checkbox"}), identity = el("input", {type: "checkbox", checked: !!home.serial});
   if (!await ask("Reset the bridge?", "The bridge erases its settings, schedules and paired devices, and restarts. Your devices must then be paired again. Without its Wi-Fi details the bridge opens its own Wi-Fi for the setup, with a new password on its screen or in its log over USB. If you are giving the bridge away, keep nothing. This cannot be undone.", [["yes", "Reset the bridge"]], undefined,
     el("label", {}, wifi, "Keep the Wi-Fi details"), ...(identity.checked ? [el("label", {}, identity, "Keep the bridge's identity")] : []))) return;
   statusAt = 0;
