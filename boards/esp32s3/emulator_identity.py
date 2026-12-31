@@ -1,16 +1,16 @@
 """For test_emulator.sh: asks the emulated board for an identity, as the config page does
-(docs/config-page.md). emulator_identity.py PORT"""
+(docs/config-page.md). emulator_identity.py PORT [keep|all]: then for a factory reset"""
 import http.client
 import json
 import sys
 import time
 
 
-def ask(method, path, key):
+def ask(method, path, key, body=None):
     for tries in range(20):
         c = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
         try:
-            c.request(method, "/api/" + path, None, {"X-Config-Key": key})
+            c.request(method, "/api/" + path, body, {"X-Config-Key": key})
             r = c.getresponse()
             return r.status, r.read().decode().strip()
         except OSError:
@@ -34,3 +34,6 @@ code, text = ask("POST", "v1/identity", key)
 print("asked:", code, text)
 if code == 204:
     print("again:", *ask("POST", "v1/identity", key))
+if len(sys.argv) > 2:
+    keep = json.dumps({"keep_wifi": sys.argv[2] == "keep"})
+    print("reset:", *ask("POST", "v1/reset", key, keep))

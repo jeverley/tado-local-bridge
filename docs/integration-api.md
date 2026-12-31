@@ -115,6 +115,7 @@ curl --digest -u api:<key> -H "X-Bridge-Api: 1" http://192.168.1.20/api/v1/zones
 | :--- | :--- | :--- |
 | The bridge | `can` | What this API does here: `read` and `change` |
 | | `identity` | `none` if it has none and the page can generate one, `generated` if `serial` was made up. Left out for a bridge with tado's own |
+| | `can_reset` | `true` on a board that takes `POST /reset`. Left out for others |
 | | `ready` | False just after a start, while nothing can be changed yet |
 | | `listening` | It listens to another bridge ([`debug-log.md`](debug-log.md)). Only on a board that can |
 | | `time_zone`, `day`, `time` | The rule for its clock, and its local time, with 0 for Monday. Left out while not set or not known |
@@ -304,9 +305,10 @@ An app that knows no "away" can turn each thermostat off when everybody has left
 | To make, replace or remove the key | No | Yes |
 | To add an app of Matter or HomeKit, and to see its code | No | Yes |
 | To generate an identity for the bridge | No | Yes |
+| The factory reset | No | Yes |
 
 - **Why the key and an app:** both give access that lasts. An app that was added stays when the key is removed, so a key that got out could never be taken back.
-- **Why the identity:** it stays, and restarts the bridge.
+- **Why the identity and the reset:** only a factory reset changes the one, and nothing brings back what the other erases. Both restart the bridge.
 - **The answer to a program** is 403 `{"error":"needs_button"}`.
 - **The risk that comes with the rest:** a wrong boiler setting can stop the heating or leave the boiler on (`config.html`, "Confirm the boiler connection") **[D]**. The page asks twice before it. A program has to do so itself.
 
@@ -331,6 +333,7 @@ All under `/api/v1`. A change that worked is answered with 204, and one that mad
 | `POST /apps/window`, `DELETE /apps/window` | Lets one more app be added, or stops that. The first needs the button |
 | `POST /key`, `DELETE /key` | Makes a key, `{"key":"..."}`, in place of the one before, or removes it. Both need the button |
 | `POST /identity` | Generates an identity, after which the bridge restarts. 409 `not_here` if it has one or cannot. Needs the button ([`config-page.md`](config-page.md), "A generated identity") |
+| `POST /reset` | `{"keep_wifi": true}` or `false`: the factory reset. The bridge restarts and erases all it keeps, with `true` all but the Wi-Fi details. 503 while new firmware is on trial. Also while it listens. Needs the button ([`config-page.md`](config-page.md), "The factory reset") |
 
 - **One setting in each `PATCH`.** The framework saves each by itself, so with two the first could be saved and the second refused. With one, a change is made or not **[I]**.
 - **The same again is no change.** Setting a week today always writes the flash (`bridge/coordinator/schedule.c`, `schedule_set()`) **[D]**. The API first compares it with the one that is there, so a program that sends it every minute does not wear the flash.

@@ -3,7 +3,7 @@ set(home_network ${CMAKE_CURRENT_LIST_DIR}/../../../network)
 # No local protocol is here yet (bridge/include/bridge_protocol.h).
 set(protocols ${CMAKE_CURRENT_LIST_DIR}/../../../protocols)
 set(srcs main.c settings.c setup_page.c wifi_form.c core.c model.c storage.c
-    network.c time_client.c web_socket.c config_button.c update.c
+    network.c time_client.c web_socket.c config_button.c press.c update.c factory_reset.c
     ${common}/button.c ${home_network}/coord_sntp.c ${protocols}/no_protocol.c)
 if(CONFIG_BRIDGE_NETWORK_EMULATOR)
     list(APPEND srcs network_emulator.c)

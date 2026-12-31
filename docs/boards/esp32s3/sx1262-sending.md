@@ -133,7 +133,7 @@ So a small helper on core 0 does the writing, and the radio task goes on taking 
 | :--- | :--- | :--- |
 | **The listening test on the V4** | It tells whether 1 ms can be met at all | With jeverley, on commit `009ea32` |
 | **An identity** | Its address is in every frame, and the rules send nothing without one | Built, with every radio, not yet on a real board: the button on the config page, and the mark that it was generated ([`config-page.md`](../../config-page.md), "A generated identity") |
-| **Factory reset on this board** | A network keeps its channel. To go from the test's 16 to 26, the network has to be removed | Not built (`storage.c`). Until then, erasing the whole flash does it |
+| **Factory reset on this board** | A network keeps its channel. To go from the test's 16 to 26, the network has to be removed | Built, not yet on a real board ([`config-page.md`](../../config-page.md), "The factory reset") |
 | **A receiver to check with** | To see what we send, and on which frequency | To get: an RTL-SDR |
 
 ## Steps

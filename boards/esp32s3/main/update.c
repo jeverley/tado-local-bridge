@@ -225,6 +225,10 @@ static void trial_poll(uint32_t now_ms) {
     }
 }
 
+bool update_is_done(void) {
+    return up.done;
+}
+
 void update_poll(uint32_t now_ms) {
     static bool     seen;
     static uint32_t done_ms;

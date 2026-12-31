@@ -4,6 +4,8 @@
 /* What the board's screen says, when it is lit, and its dots (docs/config-page.md, "The screen").
  * It knows no hardware. Host test tests/host/test_screen_text.c. */
 
+#include "press.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -12,6 +14,7 @@
 #define SCREEN_LINE_PX 128u /* a line is 128 dots wide and 16 high */
 
 struct screen_facts {
+    enum press  press;    /* what the button would do now */
     bool        asks;     /* a browser waits for the button */
     bool        is_setup; /* the board's own Wi-Fi is on, for the details of the home's */
     const char *password; /* of that one */

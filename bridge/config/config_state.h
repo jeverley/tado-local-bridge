@@ -24,6 +24,7 @@ enum state_kind {
     STATE_LISTENER_KEY,
     STATE_KEY,
     STATE_IDENTITY,
+    STATE_RESET,
 };
 struct state_of {
     uint8_t  kind;     /* enum state_kind */

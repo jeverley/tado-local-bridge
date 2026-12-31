@@ -7,6 +7,7 @@
 #include "bridge_protocol.h"
 #include "config_page.h"
 #include "devices.h"
+#include "factory_reset.h"
 #include "network.h"
 #include "screen.h"
 #include "settings.h"
@@ -50,6 +51,7 @@ void app_main(void) {
 
     update_start();
     settings_start();
+    factory_reset_run();
     bridge_flash_boot(true);
     protocol_start(); /* before the network */
     bridge_boot();
@@ -69,6 +71,7 @@ void app_main(void) {
         config_button_poll(now);
         screen_poll(now);
         update_poll(now);
+        factory_reset_poll(now);
         bridge_uplink_poll(now);
         if (board_devices_is_ready()) {
             bridge_poll(now);

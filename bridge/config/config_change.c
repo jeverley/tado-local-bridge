@@ -69,9 +69,19 @@ static enum bridge_rc identity_new(void) {
                                                  : BRIDGE_NOT_KEPT;
 }
 
+static enum bridge_rc factory_reset(bool keep_wifi) {
+    struct bridge_info info;
+    bridge_info_get(&info);
+    return !info.can_reset                   ? BRIDGE_NOT_HERE
+           : info.on_trial                   ? BRIDGE_BUSY
+           : bridge_factory_reset(keep_wifi) ? BRIDGE_OK
+                                             : BRIDGE_NOT_KEPT;
+}
+
 bool config_change_is_off(enum change_what what) {
     const struct bridge_listener *l = bridge_listener_get();
-    return what != LISTENER_SWITCH && what != LISTENER_FORGET && l != NULL && l->is_on();
+    return what != LISTENER_SWITCH && what != LISTENER_FORGET && what != FACTORY_RESET && l != NULL
+           && l->is_on();
 }
 
 /* The framework says only that it was not sent. A build that sends none is not worth asking again.
@@ -173,6 +183,8 @@ enum bridge_rc config_change_do(enum change_what          what,
             return config_access_remove(now_ms) ? BRIDGE_OK : BRIDGE_NOT_KEPT;
         case IDENTITY_NEW:
             return identity_new();
+        case FACTORY_RESET:
+            return factory_reset(w->yes);
         case TIME_ZONE:
             return bridge_time_zone_set(w->name, now_ms);
         default:

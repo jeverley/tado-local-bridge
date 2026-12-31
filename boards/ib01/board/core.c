@@ -53,6 +53,12 @@ bool board_identity_generate(void) {
     return false;
 }
 
+/* The reset button alone does it (boards/ib01/app.c). */
+bool board_factory_reset(bool keep_wifi) {
+    (void)keep_wifi;
+    return false;
+}
+
 /* --- Updates ------------------------------------------------------------------------- */
 bool board_update_block(uint32_t num, bool more, const uint8_t *data, size_t len, bool signed_in) {
     return fwupd_task_submit(num, more, data, len, signed_in);

@@ -1,5 +1,6 @@
 /* What the framework's core needs of the board, but for the devices and the
- * identity (devices/). Updates are in update.c. There is no light yet. */
+ * identity (devices/). Updates are in update.c, the factory reset in factory_reset.c. There is no
+ * light yet. */
 #include "board_interface.h"
 #include "devices.h"
 
@@ -20,6 +21,7 @@ void board_info_get(struct bridge_info *out) {
     out->server        = "with no server";
     out->up_s          = (uint32_t)(esp_timer_get_time() / 1000000);
     out->takes_updates = true;
+    out->can_reset     = true;
     out->on_trial      = !board_image_is_confirmed();
     out->run_st        = BRIDGE_IMAGE_PRESENT | BRIDGE_IMAGE_ACTIVE;
     memcpy(out->run_id, app->app_elf_sha256, sizeof out->run_id);

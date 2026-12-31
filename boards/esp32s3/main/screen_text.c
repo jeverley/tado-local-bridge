@@ -30,6 +30,20 @@ static void say_heard(char out[SCREEN_SIGNS + 1u], uint32_t s) {
 
 void screen_text(const struct screen_facts *f, char out[SCREEN_LINES][SCREEN_SIGNS + 1u]) {
     memset(out, 0, SCREEN_LINES * (SCREEN_SIGNS + 1u));
+    if (f->press == PRESS_SETUP) {
+        say(out[0], "Let go to set up");
+        say(out[1], "the Wi-Fi.");
+        say(out[2], "Hold on for a");
+        say(out[3], "factory reset.");
+        return;
+    }
+    if (f->press == PRESS_RESET) {
+        say(out[0], "Let go to erase");
+        say(out[1], "everything.");
+        say(out[2], "To cancel, cut");
+        say(out[3], "the power.");
+        return;
+    }
     if (f->is_setup) {
         say(out[0], "Join this Wi-Fi:");
         say(out[1], "bridge-setup");

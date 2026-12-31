@@ -511,6 +511,11 @@ static void test_edit_refused(void) {
     CHECK(refuses("PATCH", "bridge", "{\"time_zone\":\"GMT0\"}", "409", "listening"));
     CHECK(refuses("DELETE", "key", NULL, "409", "listening"));
     CHECK(refuses("POST", "identity", NULL, "409", "listening"));
+    can_reset = true;
+    CHECK(*sent_body("POST", "reset", "{\"keep_wifi\":true}", true, 3) == '\0' && has("204")
+          && strcmp(made, "reset 1") == 0);
+    made[0]   = '\0';
+    can_reset = false;
     CHECK(makes("PATCH", "bridge", "{\"listening\":false}", "listen 0"));
     CHECK(makes("DELETE", "listener/key", NULL, "forget"));
     is_listening = false;
@@ -520,7 +525,11 @@ bool bridge_identity_generate(void) {
     return !store_full && made_is("identity") == BRIDGE_OK;
 }
 
-/* The key, another app and an identity are for the one who can press the button. */
+bool bridge_factory_reset(bool keep_wifi) {
+    return !store_full && made_is("reset %d", keep_wifi) == BRIDGE_OK;
+}
+
+/* The key, another app, an identity and the reset are for the one who can press the button. */
 static void test_edit_button(void) {
     edit_home();
     const unsigned was = writes;
@@ -531,6 +540,27 @@ static void test_edit_button(void) {
     CHECK(refuses("POST", "apps/window", NULL, "403", "needs_button"));
     CHECK(refuses("POST", "apps/window", "{}", "403", "needs_button"));
     /* A new identity: only for a bridge without one, and not while a restart costs something. */
+    can_reset = true;
+    CHECK(refuses("POST", "reset", "{\"keep_wifi\":true}", "403", "needs_button"));
+#define RESET_SAYS(body, word) \
+    (strcmp(sent_body("POST", "reset", body, true, 3), "{\"error\":\"" word "\"}\n") == 0)
+    CHECK(RESET_SAYS(NULL, "not_json") && has("400")); /* it has to say */
+    CHECK(RESET_SAYS("{}", "invalid") && has("400"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":1}", "invalid") && has("400"));
+    on_trial = true;
+    CHECK(RESET_SAYS("{\"keep_wifi\":true}", "busy") && has("503"));
+    on_trial   = false;
+    store_full = true;
+    CHECK(RESET_SAYS("{\"keep_wifi\":true}", "not_kept") && has("409"));
+    store_full = can_reset = false;
+    CHECK(RESET_SAYS("{\"keep_wifi\":true}", "not_here") && has("409"));
+    can_reset = true;
+    CHECK_EQ(writes, was);
+    CHECK(*sent_body("POST", "reset", "{\"keep_wifi\":false}", true, 3) == '\0' && has("204")
+          && strcmp(made, "reset 0") == 0);
+    can_reset = false;
+    made[0]   = '\0';
+    writes    = was;
 #define IDENTITY_SAYS(word) \
     (strcmp(sent_body("POST", "identity", NULL, true, 3), "{\"error\":\"" word "\"}\n") == 0)
     can_generate = false;

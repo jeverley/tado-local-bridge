@@ -20,6 +20,13 @@ bool settings_wifi_set(const struct wifi_details *d);
 #define SETUP_PASSWORD_MAX 13u /* with its NUL */
 bool settings_setup_password_get(char out[SETUP_PASSWORD_MAX]);
 
+/* The factory reset's note (factory_reset.h), and its last step: everything here goes, the note
+ * last. With keep_wifi the Wi-Fi details and the setup's password stay, and traces of the rest too,
+ * as only without it the flash itself is erased. */
+bool settings_reset_ask(bool keep_wifi);
+bool settings_reset_is_asked(bool *keep_wifi);
+bool settings_clear(bool keep_wifi);
+
 /* Restarts once the framework has saved everything, or after 10 s at most: call it each pass from
  * since_ms on. In the bridge's task. */
 void settings_restart(uint32_t now_ms, uint32_t since_ms);

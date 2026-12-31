@@ -69,6 +69,7 @@ static const struct {
     {STATE_KEY, POST, WITH_NOTHING, ACCESS_NEW, NULL},
     {STATE_KEY, DELETE, WITH_NOTHING, ACCESS_REMOVE, NULL},
     {STATE_IDENTITY, POST, WITH_NOTHING, IDENTITY_NEW, NULL},
+    {STATE_RESET, POST, WITH_YES_OR_NO, FACTORY_RESET, "keep_wifi"},
 };
 #define FIELDS_N (sizeof FIELDS / sizeof FIELDS[0])
 _Static_assert(FIELDS_N <= 64u, "a bit for each in seen");
@@ -436,7 +437,7 @@ void config_edit_make(
     const enum change_what what = (enum change_what)what_of(e);
     if (!is_owner
         && (what == ACCESS_NEW || what == ACCESS_REMOVE || what == IDENTITY_NEW
-            || (what == APP_WINDOW && e->method == POST))) {
+            || what == FACTORY_RESET || (what == APP_WINDOW && e->method == POST))) {
         *out = (struct edit_result){.code = 403, .word = "needs_button"};
         return;
     }

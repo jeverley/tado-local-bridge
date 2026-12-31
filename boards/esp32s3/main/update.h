@@ -5,6 +5,7 @@
  * places for an image and its rollback: a new image runs on trial until it confirms itself, and any
  * restart before that brings the old one back. */
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define UPDATE_CONFIRM_MS 60000u  /* with an address in the home network this long: kept */
@@ -15,5 +16,8 @@
 /* From the bridge's task: once, before the framework, and then every pass. */
 void update_start(void);
 void update_poll(uint32_t now_ms);
+
+/* A new image is in place, and the next start runs it. */
+bool update_is_done(void);
 
 #endif

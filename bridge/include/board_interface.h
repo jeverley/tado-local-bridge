@@ -101,6 +101,8 @@ size_t board_update_status_get(char *out, size_t cap);
 void board_info_get(struct bridge_info *out);
 /* At the radio's next quiet moment, so that no flash write is cut short. */
 void board_restart(void);
+/* As bridge_manage.h has it. False on a board where only a button does it. */
+bool board_factory_reset(bool keep_wifi);
 /* The light that shows the server's connection. */
 void board_light_set(bool on);
 
