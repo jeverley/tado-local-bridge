@@ -30,7 +30,7 @@ const char *pair_remote_text(enum bridge_pairing_result rc) {
 }
 
 /* --- Hand-over ------------------------------------------------------------------ */
-/* LDREX/STREX on the Cortex-M4 (see src/handoff.c); the same builtins on
+/* LDREX/STREX on the Cortex-M4 (see boards/ib01/handoff.c); the same builtins on
  * the host. The request and the outcome are plain fields: each is written
  * only by the side that owns the slot in that state, before the release
  * that passes the slot on. */

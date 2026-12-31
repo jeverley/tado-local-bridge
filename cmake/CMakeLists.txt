@@ -22,7 +22,7 @@ set(MBEDTLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/mbedtls")
 # by stage 0 (direct-cloud-plan.md, "Stage 0 result, rerun with the stock
 # login"). A tado build needs tado's root CA as SERVER_CA_PEM, checked
 # below. Passed to every application source as SERVER_MODE_TADO=0 or 1
-# (src/server_mode.h). `none` is no server at all: the bridge runs its
+# (boards/ib01/server_mode.h). `none` is no server at all: the bridge runs its
 # network itself (docs/coordinator.md, SERVER_MODE_NONE=1), which needs
 # BRIDGE_MODEL=1. From the top-level Makefile: `make SERVER_MODE=tado
 # SERVER_CA_PEM=<root>` (docs/build.md "Build options").
@@ -75,7 +75,7 @@ elseif(SERVER_MODE_NONE_DEF)
 else()
     message("Server: tanoclo, from the server record in flash; without one ${NET_SERVER_HOST}:${NET_SERVER_PORT} (SERVER_MODE=tanoclo)")
 endif()
-# The image descriptor's fw_version (src/image_desc.c, #24): informational,
+# The image descriptor's fw_version (boards/ib01/image_desc.c, #24): informational,
 # carried into the update slot header and shown by tools/update/upload.py;
 # two builds that differ only in it are two images with two ids. From the
 # top-level Makefile: `make FW_VERSION=n`.
@@ -417,7 +417,7 @@ string(TOLOWER ${MCU_FAMILY} MCU_LIBNAME)
 
 ################################################################################
 # lwIP 2.2.1 (#13): IPv4 core, DHCP with address conflict detection, DNS,
-# ICMP, UDP, TCP, Ethernet/ARP. Options in src/lwipopts.h.
+# ICMP, UDP, TCP, Ethernet/ARP. Options in boards/ib01/lwipopts.h.
 set(LWIP_SRCS
     ${LWIP_DIR}/src/core/init.c
     ${LWIP_DIR}/src/core/def.c
@@ -450,7 +450,7 @@ set(LWIP_SRCS
 # mbedTLS 3.6 LTS: SHA-256 and CTR_DRBG for the entropy pool and the DRBG
 # (#14); a TLS 1.2 client with ECDHE-ECDSA-AES128-GCM-SHA256 on P-256, X.509,
 # and SHA-1 and Base64 for the WebSocket handshake (#15). Options in
-# src/tado_mbedtls_config.h.
+# boards/ib01/tado_mbedtls_config.h.
 set(MBEDTLS_SRCS
     ${MBEDTLS_DIR}/library/aes.c
     ${MBEDTLS_DIR}/library/asn1parse.c
@@ -493,27 +493,27 @@ set_source_files_properties(${MBEDTLS_SRCS} PROPERTIES COMPILE_OPTIONS -Wno-unde
 ################################################################################
 # Files
 add_executable(${BINARY}
-    ../src/main.c
-    ../src/clock.c
-    ../src/rtt.c
-    ../src/log.c
-    ../src/syscalls.c
-    ../src/board.c
-    ../src/watchdog.c
-    ../src/app.c
+    ../boards/ib01/main.c
+    ../boards/ib01/clock.c
+    ../boards/ib01/rtt.c
+    ../boards/ib01/log.c
+    ../boards/ib01/syscalls.c
+    ../boards/ib01/board.c
+    ../boards/ib01/watchdog.c
+    ../boards/ib01/app.c
     ../common/button.c
     ../radio/pair_led.c
-    ../src/hooks.c
-    ../src/faults.c
-    ../src/timebase.c
-    ../src/spi1.c
+    ../boards/ib01/hooks.c
+    ../boards/ib01/faults.c
+    ../boards/ib01/timebase.c
+    ../boards/ib01/spi1.c
     ../radio/cc110l.c
     ../radio/txrules.c
     ../radio/airtime.c
     ../radio/cca.c
-    ../src/mx25r.c
+    ../boards/ib01/mx25r.c
     ../radio/store.c
-    ../src/store_port.c
+    ../boards/ib01/store_port.c
     ../radio/identity.c
     ../protocols/server/server_cfg.c
     ../protocols/server/server_records.c
@@ -526,24 +526,24 @@ add_executable(${BINARY}
     ../radio/radio_cc110l_tx.c
     ../radio/radio_csl.c
     ../radio/radio_devlist.c
-    ../src/radio_flash.c
+    ../boards/ib01/radio_flash.c
     ../radio/radio_pair.c
     ../radio/radio_rx.c
-    ../src/enc28j60.c
-    ../src/net.c
-    ../src/net_rx.c
-    ../src/lwip_port.c
-    ../src/pa3_adc.c
-    ../src/entropy.c
-    ../src/rng.c
-    ../src/mbed_heap.c
+    ../boards/ib01/enc28j60.c
+    ../boards/ib01/net.c
+    ../boards/ib01/net_rx.c
+    ../boards/ib01/lwip_port.c
+    ../boards/ib01/pa3_adc.c
+    ../boards/ib01/entropy.c
+    ../boards/ib01/rng.c
+    ../boards/ib01/mbed_heap.c
     ../bridge/core/coap.c
     ../bridge/core/members.c
     ../bridge/core/relay.c
     ../bridge/core/manage.c
-    ../src/board/core.c
+    ../boards/ib01/board/core.c
     ../radio/devices.c
-    ../src/board/image_report.c
+    ../boards/ib01/board/image_report.c
     ../radio/ccm.c
     ../radio/mac.c
     ../radio/lowpan.c
@@ -560,13 +560,13 @@ add_executable(${BINARY}
     ../radio/pair.c
     ../radio/pair_remote.c
     ../radio/pair_found.c
-    ../src/image_desc.c
-    ../src/build_id.c
-    ../src/fwimg.c
-    ../src/fwupd.c
-    ../src/fwupd_task.c
-    ../src/heap_borrow.c
-    ../src/handoff.c
+    ../boards/ib01/image_desc.c
+    ../boards/ib01/build_id.c
+    ../boards/ib01/fwimg.c
+    ../boards/ib01/fwupd.c
+    ../boards/ib01/fwupd_task.c
+    ../boards/ib01/heap_borrow.c
+    ../boards/ib01/handoff.c
     ../radio/freqoff.c
     ${FREERTOS_DIR}/tasks.c
     ${FREERTOS_DIR}/queue.c
@@ -588,7 +588,7 @@ if(SERVER_MODE_NONE_DEF)
         ../bridge/storage/schedule_store.c
         ../bridge/coordinator/utc_clock.c
         ../common/coord_sntp.c
-        ../src/board/coord_port.c
+        ../boards/ib01/board/coord_port.c
     )
     if(BRIDGE_RECORDS)
         target_sources(${BINARY} PRIVATE ../bridge/storage/records.c)
@@ -617,7 +617,7 @@ if(SERVER_MODE_TADO_DEF)
 endif()
 
 # The bridge framework's model (bridge/, docs/bridge-framework.md) and this
-# board's side of it (src/board). The core and, with no server, the
+# board's side of it (boards/ib01/board). The core and, with no server, the
 # coordinator are above.
 if(BRIDGE_MODEL_DEF)
     target_sources(${BINARY} PRIVATE
@@ -632,27 +632,27 @@ if(BRIDGE_MODEL_DEF)
         ../bridge/messaging/exchange.c
         ../bridge/model/device.c
         ../bridge/model/zone.c
-        ../src/board/model.c
+        ../boards/ib01/board/model.c
     )
     if(NOT HOMEKIT_DEF AND NOT MATTER)
-        target_sources(${BINARY} PRIVATE ../src/board/no_protocol.c)
+        target_sources(${BINARY} PRIVATE ../boards/ib01/board/no_protocol.c)
     endif()
 endif()
 # In every image: the factory reset clears what a local protocol kept.
 target_sources(${BINARY} PRIVATE
     ../bridge/storage/flash_wipe.c
-    ../src/board/storage.c
+    ../boards/ib01/board/storage.c
 )
 # The page on port 80, and that port on this board.
 if(STATUS_PAGE)
     target_sources(${BINARY} PRIVATE
         ../bridge/status/status_page.c
-        ../src/web/web_tcp.c
+        ../boards/ib01/web/web_tcp.c
     )
 endif()
 if(SERVER_MODE_NONE_DEF)
     target_sources(${BINARY} PRIVATE
-        ../src/web/web_tcp.c
+        ../boards/ib01/web/web_tcp.c
         ../bridge/config/config_access.c
         ../bridge/config/config_change.c
         ../bridge/config/config_edit.c
@@ -707,9 +707,9 @@ if(HOMEKIT_DEF)
         ../protocols/homekit/hk_db.c
         ../protocols/homekit/hk_device_db.c
         ../protocols/homekit/hk_mfi.c
-        ../src/homekit/hk_mfi_i2c.c
+        ../boards/ib01/homekit/hk_mfi_i2c.c
         ../protocols/homekit/hk_pal.c
-        ../src/homekit/hk_port.c
+        ../boards/ib01/homekit/hk_port.c
         ../protocols/homekit/hk_runloop.c
         ../protocols/homekit/hk_sd.c
         ../protocols/homekit/hk_tcp.c
@@ -779,8 +779,8 @@ if(MATTER)
         ../protocols/matter/mt_tlv.c
         ../protocols/matter/mt_water.c
         ../protocols/matter/mt_week.c
-        ../src/matter/matter_board.c
-        ../src/matter/matter_lwip.c
+        ../boards/ib01/matter/matter_board.c
+        ../boards/ib01/matter/matter_lwip.c
         ${MATTER_MBEDTLS_SRCS}
         ${LWIP_DIR}/src/core/ipv6/ethip6.c
         ${LWIP_DIR}/src/core/ipv6/icmp6.c
@@ -801,8 +801,8 @@ set_source_files_properties(${FRAMEWORK_SRCS} PROPERTIES
 
 target_include_directories(${BINARY} PRIVATE
     ${OPENCM3_DIR}/include
-    ../src
-    ../src/board
+    ../boards/ib01
+    ../boards/ib01/board
     ../radio
     ../common
     ../protocols
@@ -863,7 +863,7 @@ target_link_libraries(${BINARY} PRIVATE
     -lopencm3_${MCU_LIBNAME}
 )
 
-# Build id (#59, src/build_id.h): the commit's first 7 hex digits, made at
+# Build id (#59, boards/ib01/build_id.h): the commit's first 7 hex digits, made at
 # every build (not only at configure time, which runs once per build
 # directory), rewritten only when it changes.
 set(BUILD_ID_GEN "${CMAKE_BINARY_DIR}/generated/build_id_gen.h")
@@ -886,18 +886,18 @@ create_bin_output(${BINARY})
 set(BOOT ${BINARY}-boot)
 set(BOOT_LINKER_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/boot.ld")
 add_executable(${BOOT}
-    ../src/boot/main.c
-    ../src/boot/bl_hw.c
-    ../src/boot/bootctl.c
-    ../src/fwimg.c
+    ../boards/ib01/boot/main.c
+    ../boards/ib01/boot/bl_hw.c
+    ../boards/ib01/boot/bootctl.c
+    ../boards/ib01/fwimg.c
     ../radio/store.c
     ${MBEDTLS_DIR}/library/sha256.c
     ${MBEDTLS_DIR}/library/platform_util.c
 )
 target_include_directories(${BOOT} PRIVATE
     ${OPENCM3_DIR}/include
-    ../src/boot
-    ../src
+    ../boards/ib01/boot
+    ../boards/ib01
     ../radio
     ../common
     ${MBEDTLS_DIR}/include

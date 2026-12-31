@@ -2,8 +2,8 @@
  * no ram2. Since P7 (#24) the application starts at 0x08010000, sector 4,
  * behind the 64 KB bootloader in sectors 0-3 (cmake/boot.ld), and fills
  * sectors 4-7, 448 KB (docs/boards/ib01/design.md "Internal flash layout";
- * FWIMG_APP_BASE and FWIMG_APP_MAX in src/fwimg.h). The bootloader sets
- * VTOR before the jump, and src/main.c sets it again first thing. */
+ * FWIMG_APP_BASE and FWIMG_APP_MAX in boards/ib01/fwimg.h). The bootloader sets
+ * VTOR before the jump, and boards/ib01/main.c sets it again first thing. */
 
 MEMORY
 {
@@ -18,7 +18,7 @@ _heap_limit = ORIGIN(ram) + LENGTH(ram) - _main_stack_size;
 
 INCLUDE sections.ld
 
-/* src/image_desc.c must be in the image: the bootloader starts nothing
+/* boards/ib01/image_desc.c must be in the image: the bootloader starts nothing
  * without it. */
 EXTERN(image_desc)
-ASSERT(DEFINED(image_desc), "no image descriptor (src/image_desc.c)")
+ASSERT(DEFINED(image_desc), "no image descriptor (boards/ib01/image_desc.c)")

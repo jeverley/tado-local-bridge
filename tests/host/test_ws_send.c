@@ -17,7 +17,7 @@ void rng_bytes(void *to, size_t n) {
         out[i] = (uint8_t)(0xA1u + 0x35u * i);
     }
 }
-/* mbedTLS's allocator (src/mbed_heap.c): not needed here. */
+/* mbedTLS's allocator (boards/ib01/mbed_heap.c): not needed here. */
 void *tls_calloc(size_t n, size_t size);
 void  tls_free(void *p);
 void *tls_calloc(size_t n, size_t size) {

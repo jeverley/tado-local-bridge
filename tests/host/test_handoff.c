@@ -1,5 +1,5 @@
 /* Host tests for the update task's hand-over of one flash operation to the
- * radio task (#24 review M1, src/handoff.c), against a scripted runner and
+ * radio task (#24 review M1, boards/ib01/handoff.c), against a scripted runner and
  * a model clock.
  *
  * The runner (the radio task) claims the operation a given time after it

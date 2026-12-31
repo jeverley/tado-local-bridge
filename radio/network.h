@@ -17,7 +17,7 @@
  * only where no network record has ever been (network_absent()). */
 
 /* Boot, before the radio starts, and only if the flash is ready
- * (flash_boot() in src/radio_flash.c): load the network record; if there is
+ * (flash_boot() in boards/ib01/radio_flash.c): load the network record; if there is
  * one, reserve frame counters (one counter-log write) and set the key. */
 void network_boot(void);
 
@@ -42,7 +42,7 @@ uint8_t network_channel(void);
  * failure, refused until the next boot. Holds the radio task's loop for
  * up to about 0.8 s (DRBG
  * reseed, sector erases); frames are acknowledged during the sector erases
- * (#22, src/mx25r.h) but not during the reseed, and the coordinator waits:
+ * (#22, boards/ib01/mx25r.h) but not during the reseed, and the coordinator waits:
  * never while a pairing window is open, and only with the coordinator idle (csl_idle()). */
 bool network_create(uint8_t key_out[CCM_KEY_LEN]);
 

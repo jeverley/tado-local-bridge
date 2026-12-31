@@ -44,7 +44,7 @@ static void pins_connect(void) {
 #define PIN_MISO   SPI2_IOMUX_PIN_NUM_MISO /* GPIO13 */
 _Static_assert(PIN_CS == 10 && PIN_MOSI == 11 && PIN_SCK == 12 && PIN_MISO == 13,
                "the wiring of docs/boards/esp32s3/esp32-radio.md");
-#define SCK_MAX_HZ 6500000                 /* burst access, as on the IB01 (src/spi1.c) */
+#define SCK_MAX_HZ 6500000                 /* burst access, as on the IB01 (boards/ib01/spi1.c) */
 static void pins_connect(void) {
     ESP_ERROR_CHECK(gpio_iomux_output(PIN_SCK, SPI2_FUNC_NUM));
     ESP_ERROR_CHECK(gpio_iomux_output(PIN_MOSI, SPI2_FUNC_NUM));

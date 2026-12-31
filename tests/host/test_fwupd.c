@@ -1,6 +1,6 @@
-/* Host tests for the application's side of an update (#24, src/fwupd.c),
- * with the real image and boot-state formats (src/fwimg.c, radio/store.c)
- * and the real bootloader decisions (src/boot/bootctl.c) on the same flash
+/* Host tests for the application's side of an update (#24, boards/ib01/fwupd.c),
+ * with the real image and boot-state formats (boards/ib01/fwimg.c, radio/store.c)
+ * and the real bootloader decisions (boards/ib01/boot/bootctl.c) on the same flash
  * models, so that an update runs end to end: receive, save, PENDING,
  * install, TESTING, confirm or roll back.
  *
@@ -50,7 +50,7 @@ static struct {
     unsigned restarts;
     /* The radio task does not take operations (its loop does not run, #24
      * review M1): fwupd_port_op() fails as radio_update_op() does after
-     * its time limit, with nothing run (src/handoff.h). */
+     * its time limit, with nothing run (boards/ib01/handoff.h). */
     bool     nobody; /* the bridge has no identity */
     bool     ops_lost;
     unsigned lost;

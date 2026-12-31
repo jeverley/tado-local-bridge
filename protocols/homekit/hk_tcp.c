@@ -1,5 +1,5 @@
 /* The ADK's TCP stream manager (HAPPlatformTCPStreamManager.h) on lwIP's raw
- * API, in the net task, the only lwIP context (src/lwipopts.h).
+ * API, in the net task, the only lwIP context (boards/ib01/lwipopts.h).
  *
  * lwIP's callbacks only record what happened: a connection waiting to be
  * accepted, data received, the peer's close, an error. hk_tcp_poll(), run
@@ -173,7 +173,7 @@ void HAPPlatformTCPStreamManagerOpenListener(HAPPlatformTCPStreamManagerRef     
     }
     struct tcp_pcb *pcb = tcp_new_ip_type(IPADDR_TYPE_V4);
     if (pcb == NULL) {
-        HAPFatalError(); /* MEMP_NUM_TCP_PCB counts the listener (src/lwipopts.h) */
+        HAPFatalError(); /* MEMP_NUM_TCP_PCB counts the listener (boards/ib01/lwipopts.h) */
     }
     if (tcp_bind(pcb, IP_ANY_TYPE, m->port) != ERR_OK) {
         HAPFatalError();
@@ -184,7 +184,7 @@ void HAPPlatformTCPStreamManagerOpenListener(HAPPlatformTCPStreamManagerRef     
      * anyone on the network can leave behind, cannot keep the bridge from
      * reconnecting. It is the one idle for longest that ends, which may be a
      * controller's own; the controller then connects again. */
-    tcp_setprio(pcb, LOCAL_TCP_PRIO); /* src/lwipopts.h */
+    tcp_setprio(pcb, LOCAL_TCP_PRIO); /* boards/ib01/lwipopts.h */
     struct tcp_pcb *l = tcp_listen(pcb);
     if (l == NULL) {
         HAPFatalError();

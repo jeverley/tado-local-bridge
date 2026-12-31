@@ -9,7 +9,7 @@
 #               sectors into R_DIR as for read.
 # R_RECORD identity: sectors 0x100000 (slot A) and 0x101000 (slot B);
 # R_RECORD server:   sectors 0x10C000 (slot A) and 0x10D000 (slot B)
-# (docs/boards/ib01/design.md "Layout (external flash)", src/flash_layout.h).
+# (docs/boards/ib01/design.md "Layout (external flash)", boards/ib01/flash_layout.h).
 #
 # Guards, all checked before connecting: the two sectors are fixed here by
 # the record's name, never taken from the caller; R_ADDR must be one of

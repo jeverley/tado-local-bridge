@@ -7,7 +7,7 @@
  * task's queues (link.h, radio.h), the update task (fwupd_task.h), the
  * records in flash, the lights and the clock. The interface between the two
  * (docs/bridge-interfaces.md) is the real one: the framework's core (bridge/core)
- * on src/board/core.c.
+ * on boards/ib01/board/core.c.
  *
  * The session keeps its state in static variables, so every case runs in a
  * process of its own, as after a restart. Built for tanoclo and for tado's
@@ -386,7 +386,7 @@ bool link_message_put(const uint8_t ipv6[16], uint16_t port, const uint8_t *coap
     d->len = len;
     return true;
 }
-/* The buffer for a new device's messages (src/heap_borrow.h). */
+/* The buffer for a new device's messages (boards/ib01/heap_borrow.h). */
 static unsigned lends;
 static int      lent;
 void           *heap_borrow(size_t n) {

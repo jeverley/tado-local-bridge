@@ -1,5 +1,5 @@
-/* Host tests for the bootloader's decisions (src/boot/bootctl.c) and the
- * image and boot-state formats (src/fwimg.c), #24. Models: the external
+/* Host tests for the bootloader's decisions (boards/ib01/boot/bootctl.c) and the
+ * image and boot-state formats (boards/ib01/fwimg.c), #24. Models: the external
  * flash (NOR: programming only clears bits) and the F411's internal flash
  * (sectors 0-7, word programming), both with power cuts at any program or
  * erase step and with failures while the power stays on; a clock that

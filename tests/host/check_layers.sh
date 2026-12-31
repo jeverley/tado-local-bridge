@@ -15,7 +15,7 @@ refuse() {
 }
 inside='(model|messaging|coordinator|storage)/|bridge_(internal|crc32)\.h'
 coordinator='coordinator/'
-for folder in src radio common protocols; do
+for folder in boards/ib01 radio common protocols; do
     refuse "the firmware may use only bridge/include" "$root/$folder" "$inside|bridge/"
 done
 refuse "the status page may use only bridge/include" "$root/bridge/status" "$inside|config"
@@ -41,7 +41,7 @@ found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*(el)?if.*(BRIDGE
     "$root/bridge" "$root/protocols/server")
 [ -z "$found" ] || { echo "check_layers: a part may not ask which others are built:"; echo "$found"; fail=1; }
 # Every message to a device passes the core's check that it is one of the home's.
-found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/src" "$root/radio" "$root/common" "$root/protocols" \
+found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/boards/ib01" "$root/radio" "$root/common" "$root/protocols" \
     | grep -vE '/bridge/(core/relay\.c|include/board_interface\.h):|/radio/devices\.c:')
 [ -z "$found" ] || { echo "check_layers: only bridge/core may send to a device:"; echo "$found"; fail=1; }
 # The server's connection (protocols/server) reaches the bridge through the
@@ -68,12 +68,12 @@ found=$(cd "$root" && grep -HoE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[
     | sed 's/"$//; s/:.*"/ /' | while read -r file name; do
         case "$name" in radio_pins.h|store_layout.h) continue ;; esac
         [ -f "radio/$name" ] || [ -f "common/$name" ] || [ -f "bridge/include/$name" ] \
-            || [ -z "$(find src boards protocols -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
+            || [ -z "$(find boards protocols -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
     done)
 [ -z "$found" ] || { echo "check_layers: radio/ and common/ may use a board only through radio_pins.h and store_layout.h:"
     echo "$found"; fail=1; }
 # The factory reset, which no host test runs, clears a protocol's keys in every image, the network last.
-order=$(sed -n '/^void factory_reset/,/^}/p' "$root/src/radio_flash.c" \
+order=$(sed -n '/^void factory_reset/,/^}/p' "$root/boards/ib01/radio_flash.c" \
     | grep -oE 'bridge_clear\(true\)|bridge_protocol_storage_erase\(\)|network_factory_reset\(\)' | tr '\n' ' ')
 [ "$order" = "bridge_clear(true) bridge_protocol_storage_erase() network_factory_reset() " ] \
     || { echo "check_layers: factory_reset() erases: $order"; fail=1; }

@@ -1,5 +1,5 @@
 /* An update of the bridge from the config page (docs/coordinator.md "Updating the bridge"): the
- * page's requests as a browser sends them, into the real update logic (src/fwupd.c), with the flash
+ * page's requests as a browser sends them, into the real update logic (boards/ib01/fwupd.c), with the flash
  * and bootloader models of test_fwupd.c, which is part of this program. */
 #define main fwupd_model_main
 int fwupd_model_main(int argc, char **argv);
@@ -15,7 +15,7 @@ int fwupd_model_main(int argc, char **argv);
 static uint32_t clock_ms;
 static unsigned submits;
 
-/* mbedTLS's allocator (src/mbed_heap.c on the bridge). */
+/* mbedTLS's allocator (boards/ib01/mbed_heap.c on the bridge). */
 void *tls_calloc(size_t n, size_t size);
 void  tls_free(void *p);
 void *tls_calloc(size_t n, size_t size) {
@@ -54,7 +54,7 @@ bool board_update_result_take(enum bridge_update_result *rc, char *why, size_t c
     if (!task.full || task.hold) {
         return false;
     }
-    *rc = (enum bridge_update_result)task.rc; /* the same, as src/board/core.c checks */
+    *rc = (enum bridge_update_result)task.rc; /* the same, as boards/ib01/board/core.c checks */
     snprintf(why, cap, "%s", task.why);
     task.full = false;
     return true;

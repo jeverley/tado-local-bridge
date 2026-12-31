@@ -19,7 +19,7 @@ Each subject has one home. Every other note links to it and does not repeat its 
 | What nobody knows yet | [`open-questions.md`](open-questions.md) |
 | Decisions | [`decisions.md`](decisions.md). A replaced one moves to [`decisions-history.md`](decisions-history.md) and says by what |
 
-**History, and no rules for today:** all of `docs/history/`, and `decisions-history.md`. They name files as they were then: the code now in `radio/`, `common/`, `protocols/server/` and `protocols/homekit/` was in `src/` until 2026-12-31, and `protocols/matter/` was `matter/`.
+**History, and no rules for today:** all of `docs/history/`, and `decisions-history.md`. They name files as they were then: until 2026-12-31 the code in `boards/ib01/`, `radio/`, `common/`, `protocols/server/` and `protocols/homekit/` was in `src/`, and `protocols/matter/` was `matter/`.
 
 ## Source repos
 

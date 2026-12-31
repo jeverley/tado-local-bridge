@@ -33,7 +33,7 @@ static struct {
     unsigned area_calls;
     unsigned programs, erases, ops;
     uint32_t rnd;
-    /* A frame handled inside flash work (src/mx25r.h: the driver serves the
+    /* A frame handled inside flash work (boards/ib01/mx25r.h: the driver serves the
      * radio between its status polls) may call devlist_heard(): the next
      * program first hears this address. */
     const uint8_t *heard_in_write;

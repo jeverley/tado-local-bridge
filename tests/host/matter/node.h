@@ -2,7 +2,7 @@
 #define NODE_H
 
 /* The Matter stack over the bridge's own lwIP options and glue
- * (src/matter/matter_lwip.c), with an Ethernet port that its user makes.
+ * (boards/ib01/matter/matter_lwip.c), with an Ethernet port that its user makes.
  * Everything in it follows from the seed and the steps: the same ones give
  * the same frames, on this computer and on a Cortex-M4 (replay.c). */
 

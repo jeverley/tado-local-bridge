@@ -134,7 +134,7 @@ OPENCM3_LIB		:= vendor/libopencm3/lib/libopencm3_$(FAMILY).a
 all: build
 build: $(FIRMWARE)
 
-SRCS := $(shell find src radio common protocols/homekit protocols/server bridge -name '*.[ch]' -or -name '*.[ch]pp')
+SRCS := $(shell find radio common protocols/homekit protocols/server bridge boards/ib01 -name '*.[ch]' -or -name '*.[ch]pp')
 format: $(addsuffix .format, $(SRCS))
 
 %.format: %

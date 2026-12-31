@@ -5,7 +5,7 @@ The original bridge's MAC lives outside git, in the owner's file (default
 ~/ib01-backups/original-bridge-mac.txt, one line, 6 bytes in hex). This tool
 compares it with what the laptop sees and prints only IP addresses, times and
 yes/no answers. The MAC is never printed, so the output may go into docs.
-The placeholder MAC of #12 (02:7a:d0:b1:00:01, public in src/net.c) is named
+The placeholder MAC of #12 (02:7a:d0:b1:00:01, public in boards/ib01/net.c) is named
 when it is seen.
 
   mac_check.py neigh [dev]      ip neigh entries on dev (default: the device

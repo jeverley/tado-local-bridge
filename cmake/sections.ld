@@ -4,8 +4,8 @@
  * can sit at a fixed offset. It defines the symbols libopencm3's
  * reset_handler uses (vendor/libopencm3/lib/cm3/vector.c: _data_loadaddr,
  * _data, _edata, _ebss, the init/fini arrays; _stack) and newlib's `end`
- * (src/syscalls.c), plus:
- *   - the image descriptor (src/fwimg.h, section .image_desc) at offset
+ * (boards/ib01/syscalls.c), plus:
+ *   - the image descriptor (boards/ib01/fwimg.h, section .image_desc) at offset
  *     0x200 (FWIMG_DESC_OFFSET), right after the vector table;
  *   - _image_start and _image_end: the load image as the .bin holds it,
  *     from the vector table to the end of .data's initial values.
@@ -99,7 +99,7 @@ ASSERT(_image_end % 4 == 0, "image size not a multiple of 4 (word programming)")
  * above do not check that: an image that fills RAM to the last byte links. */
 ASSERT(_ebss <= _heap_limit, "static RAM reaches into the main stack's reserve (_main_stack_size)")
 
-/* newlib's malloc() takes what lies between the two (src/syscalls.c).
+/* newlib's malloc() takes what lies between the two (boards/ib01/syscalls.c).
  * HomeKit's encryption is its one user, a context of about 240 bytes at a
  * time (protocols/homekit/hap_crypto_mbedtls3.c), and it does not check for NULL. */
 ASSERT(_ebss + 512 <= _heap_limit, "no room for malloc(), which HomeKit's encryption uses")

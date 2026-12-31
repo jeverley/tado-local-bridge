@@ -2282,7 +2282,7 @@ static void test_counter_reservation_under_traffic(void) {
     }
 }
 
-/* The update's flash windows (#24, src/fwupd.h): the update task posts its
+/* The update's flash windows (#24, boards/ib01/fwupd.h): the update task posts its
  * next operation as soon as the last one is done, but it runs at a lower
  * priority than the radio task, so the post lands after the radio task's
  * next csl_step() (in its xTaskNotifyWait()). Every operation is taken as

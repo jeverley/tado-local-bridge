@@ -5,7 +5,7 @@
  * the bridge framework (docs/bridge-framework.md) needs from it, and what
  * another board has to bring (docs/bridge-interfaces.md). A server's
  * connection has its own interfaces, bridge_server.h and bridge_manage.h. On
- * this bridge they are in src/board/. An image provides those that its parts
+ * this bridge they are in boards/ib01/board/. An image provides those that its parts
  * use.
  *
  * "The framework's task" is the one that calls all of bridge_network.h but its

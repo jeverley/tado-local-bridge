@@ -1,4 +1,4 @@
-/* HomeKit on the net task (src/local_protocol.h): the platform, the accessory
+/* HomeKit on the net task (boards/ib01/local_protocol.h): the platform, the accessory
  * server's storage and the bridge accessory. */
 #include "bridge.h"
 #include "bridge_manage.h"

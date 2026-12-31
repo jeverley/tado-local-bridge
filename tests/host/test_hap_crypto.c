@@ -17,7 +17,7 @@
 #include <stdlib.h>
 
 /* The firmware's mbedTLS allocates through tls_calloc() and tls_free()
- * (src/tado_mbedtls_config.h), from the FreeRTOS heap. Here they come from
+ * (boards/ib01/tado_mbedtls_config.h), from the FreeRTOS heap. Here they come from
  * the host heap, and count, so that the test reports the most mbedTLS held
  * at once: a first figure for the heap a HomeKit pairing needs. */
 static size_t heap_now, heap_peak;

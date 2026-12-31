@@ -177,7 +177,7 @@ curl --digest -u api:<key> -H "X-Bridge-Api: 1" http://192.168.1.20/api/v1/zones
 
 Both boards serve one client at a time, and **the next one waits** ("The page keeps working while an integration is connected"):
 
-| | IB01 (`src/web/web_tcp.c`) | ESP32-S3 (`web_socket.c`) |
+| | IB01 (`boards/ib01/web/web_tcp.c`) | ESP32-S3 (`web_socket.c`) |
 | :--- | :--- | :--- |
 | While another asks or is answered | Its first packet is not answered. Every system sends that again by itself, after about 1, 3 and 7 s, so it takes a little longer. Behind one that is slow to send or read, up to 20 s, a program with a shorter limit can fail and has to ask again | It waits in line |
 | While another is open and idle | It takes its place | It takes its place |

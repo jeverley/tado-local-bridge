@@ -65,7 +65,7 @@
 
 /* --- Port ------------------------------------------------------------------- */
 /* Select the flash driver's device list area (true) or its default, the
- * records (false). src/store_port.c on the bridge, a model in the tests. */
+ * records (false). boards/ib01/store_port.c on the bridge, a model in the tests. */
 void devlist_port_area(bool devlist);
 
 /* The value a list is bound to: the first STORE_DEVLIST_ID bytes of
@@ -115,8 +115,8 @@ void devlist_publish(void);
  * removed device that paired is a device of the home again, in its own
  * slot; a listed device that paired and is not yet in the flash is
  * written at the next quiet moment (devlist_take()). No flash access: called by
- * radio/link.c, possibly from inside flash work (src/mx25r.h serves the radio between status
- * polls).
+ * radio/link.c, possibly from inside flash work (boards/ib01/mx25r.h serves the radio between
+ * status polls).
  */
 void devlist_heard(const uint8_t ipv6[16], bool paired);
 

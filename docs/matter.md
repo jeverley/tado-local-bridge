@@ -384,7 +384,7 @@ flowchart LR
 
 - **An own small stack in C.** The official one is too big. For comparison, rs-matter, a small one in Rust, gives 600 to 650 KB of flash and about 80 KB of memory for its smallest build (S8) **[D]**.
 - **A folder of its own,** `protocols/matter/`, that knows no board and no operating system. `MATTER=1` chooses it, and the default stays off. It is refused together with `HOMEKIT=1` or a server (one with a server is wanted later, with no schedules or timed changes: `decisions.md`, 2026-12-30), and it needs `BRIDGE_SEND=1` to change anything.
-- **No new task.** It runs in the network task, through the same hooks as HomeKit (`src/local_protocol.h`). That is the framework's own task, so nothing has to be handed over.
+- **No new task.** It runs in the network task, through the same hooks as HomeKit (`boards/ib01/local_protocol.h`). That is the framework's own task, so nothing has to be handed over.
 - **Known code for the cryptography,** mbedTLS, which is already in the image. Only the protocols around it are new.
 
 **The radio.** One step of the cryptography takes up to 366 ms on the bridge (`design.md:573-575`) **[V]**. The radio task has the higher priority and is not held up. The framework shares the network task and does wait, so Matter does one step at a time and lets the rest run between them. A new connection takes about 1.5 to 2 seconds of work **[I]**. After a power cut, 15 of them take about half a minute, one after another.
@@ -637,7 +637,7 @@ All **[V build]**. The last two are trials that were not kept.
 - **The 32 KB heap:** about 20,450 bytes are free at rest. This is worked out from the task stacks and locks in the code, not read on a bridge **[I]**. An older bench figure of 20,800 agrees (`build.md:169`).
 - **What must stay in the heap:** 3.5 KB for the cryptography at its highest, measured in an emulator **[V host]**, 1 KB for an update, and 2 KB to spare. So about 14 KB can be given back.
 
-**Together about 31 KB of memory is there for Matter.** To give the heap back, `HEAP_BORROW_KEEP` (`src/heap_borrow.h:21`), which was set for HomeKit and TLS, has to be lower in this image.
+**Together about 31 KB of memory is there for Matter.** To give the heap back, `HEAP_BORROW_KEEP` (`boards/ib01/heap_borrow.h:21`), which was set for HomeKit and TLS, has to be lower in this image.
 
 ### Memory, for full features
 

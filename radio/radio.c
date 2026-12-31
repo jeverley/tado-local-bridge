@@ -55,7 +55,7 @@
  * when idle, with no other radio access in between) after the access that
  * caused it.
  *
- * PAIRING (#19, #62, radio/pair.h). The pair button (held 1 s, src/app.c),
+ * PAIRING (#19, #62, radio/pair.h). The pair button (held 1 s, boards/ib01/app.c),
  * or the server's POST d/I/<serial>/pair (#40, radio/pair_remote.h, from the
  * net task), asks this task to open a window for any tado device: at a
  * quiet moment it creates the network first if there has never been one,
@@ -79,7 +79,7 @@
  *   - radio/radio_csl.c: the coordinator's radio (radio/csl.h "Port"):
  *     sending, listen before transmit, transaction reports.
  *   - radio/radio_devlist.c: the device list record (#61).
- *   - src/radio_flash.c: flash work and update operations: the flash check,
+ *   - boards/ib01/radio_flash.c: flash work and update operations: the flash check,
  *     the factory reset, the update's operations (#24), the config ETag
  *     record (#59), and the receiver served from inside flash work (#22).
  *     The IB01's: another board has its own.
@@ -340,7 +340,7 @@ static void minute_step(unsigned step) {
         /* Polite access (radio/psa.h): what Toff, Ton and the ACK's listen
          * cost (PSA builds; Toff in step 11), and how often a transmission
          * came within 100 ms of the one before (both modes, G4 data). One
-         * line holds 189 characters (src/log.c), and with 7-digit totals
+         * line holds 189 characters (boards/ib01/log.c), and with 7-digit totals
          * one line for all would take 217. */
 #if RADIO_PSA
         LOG("link: totals: polite access: acks not sent after their listen %lu (late %lu), "
@@ -630,7 +630,7 @@ void radio_task_run(void) {
      * for. Reads only. */
     flash_records_boot(flash_ok);
     /* Before the link, before the session may authenticate (#21) and before
-     * the net task sets the Ethernet MAC (#39, src/net.c mac_choose()). */
+     * the net task sets the Ethernet MAC (#39, boards/ib01/net.c mac_choose()). */
     identity_boot(flash_ok);
     /* Before network_boot(), which binds it to the network (#61). Reads
      * only. */

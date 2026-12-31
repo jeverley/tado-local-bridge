@@ -3,7 +3,7 @@
 
 /* The ADK's run loop, timers and clock (HAPPlatformRunLoop.h,
  * HAPPlatformTimer.h, HAPPlatformClock.h) on the net task. lwIP is NO_SYS
- * and the net task is its only context (src/lwipopts.h), so HomeKit runs
+ * and the net task is its only context (boards/ib01/lwipopts.h), so HomeKit runs
  * there too, between the net task's other steps, and needs no task, stack
  * or lock of its own: hk_runloop_poll() fires the timers that are due and
  * the callbacks scheduled since the last call.

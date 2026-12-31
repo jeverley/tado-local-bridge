@@ -26,7 +26,7 @@ size_t xPortGetFreeHeapSize(void) {
 size_t xPortGetMinimumEverFreeHeapSize(void) {
     return 0;
 }
-/* mbedTLS's allocator (src/mbed_heap.c). */
+/* mbedTLS's allocator (boards/ib01/mbed_heap.c). */
 void *tls_calloc(size_t n, size_t size);
 void  tls_free(void *p);
 void *tls_calloc(size_t n, size_t size) {

@@ -18,7 +18,7 @@
 # A good read is ERXSTL..ERXNDH equal to the reference read at 187 kHz, which
 # must be one of two known patterns: the reset values fa 05 ff 1f
 # (enc28j60.txt:771-774), before any bring-up, or the firmware's own 00 00 ff
-# 19 (RXST/RXND, src/enc28j60.c), after a successful bring-up.
+# 19 (RXST/RXND, boards/ib01/enc28j60.c), after a successful bring-up.
 #
 # Power save follows the datasheet sequence (:3749-3770): RXEN off, wait for
 # RXBUSY and TXRTS clear, PWRSV; then PWRSV off, wait for CLKRDY, RXEN back.
@@ -91,7 +91,7 @@ proc wait_bit {reg mask want what} {
 }
 
 # Halt between two firmware transactions: CS (PB12 ODR) high means no SPI2
-# transfer is open (src/enc28j60.c cs_high() raises CS only after BSY clears).
+# transfer is open (boards/ib01/enc28j60.c cs_high() raises CS only after BSY clears).
 set halted 0
 for {set t 0} {$t < 20} {incr t} {
     halt
