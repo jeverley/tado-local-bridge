@@ -241,11 +241,23 @@ sequenceDiagram
 
 | App | What the owner sees |
 | :--- | :--- |
-| Home Assistant | Pairing fails until the Matter Server app's option for test certificates (`enable_test_net_dcl`) is turned on. It is off by default (S4) **[D]** |
+| Home Assistant | Pairing is refused until the Matter Server app's option for test certificates is turned on (S4) **[D]**. See "Home Assistant's option for test certificates" |
 | Apple Home | Asks whether to add an "uncertified" accessory (S2) **[D]** |
 | Google Home | Asks the same (S2). Tasmota's guide says the vendor and product must first be registered in Google's developer console (S5) **[D]**. The two differ, so it has to be tried |
 | Alexa | No special step (S2) **[D]** |
 | SmartThings | Reports differ. To be tried |
+
+### Home Assistant's option for test certificates
+
+1. In Home Assistant, open Settings > Apps > Matter Server > Configuration.
+2. Turn on `enable_test_net_dcl`, which is off by default, save, and let the app restart (S4) **[D]**. A Matter server that runs without the app has `--enable-test-net-dcl` instead (S4) **[D]**.
+3. Pair the bridge with the code from its config page.
+
+- **The option is for the whole server,** not for the bridge alone: while it is on, any device with a test certificate can be added (S4) **[D]**.
+- **It may be needed for pairing only.** The server checks certificates while it adds a device (S4) **[D]**, and the owner of another device turned it off afterwards and stayed connected (S12) **[D]**. Not tried with the bridge.
+- **Not tried with the server's own list of test roots.** Our runs hand it the root certificates as files (`tests/host/matter/apps/guest.sh`, `server()`). Its notes say that it brings the development ones along (S4) **[D]**.
+
+**It may become a question for each device.** An open proposal of the Open Home Foundation (S13) would let Home Assistant ask whether to add an uncertified device, as Apple Home does. On 31 December 2026 its status was "Shaping", with no date, and we found no code for the question itself **[D]**. A known test certificate is the case that needs no change in matter.js first. One from an unknown root does. So the bridge does better with the public test certificates than with a root of its own **[I]**.
 
 ## One message to many zones
 
@@ -788,3 +800,5 @@ Q1 to Q5 are of 24 December 2026, Q6 to Q8 came after M1.
 | S9 | [esp-matter](https://github.com/espressif/esp-matter), its release branches' `README.md`, issues [923](https://github.com/espressif/esp-matter/issues/923) and [1929](https://github.com/espressif/esp-matter/issues/1929) | `8d5d1267` |
 | S10 | [connectedhomeip, change 73700](https://github.com/project-chip/connectedhomeip/pull/73700) | Merged 16 October 2026 |
 | S11 | [The standard's data model, 1.7](https://github.com/project-chip/connectedhomeip/tree/master/data_model/1.7), beside `1.4`, `1.6` and `1.6.1`: `Thermostat.xml`, `Mode_Thermostat.xml`, `OperationalCredentialCluster.xml`, and the device types | `8f6d273` |
+| S12 | [A report on a Homebridge plugin's device](https://github.com/tinkerologie/homebridge-ventair-ceiling-fan/issues/83) | 31 December 2026, in a search result's summary only |
+| S13 | [Open Home Foundation roadmap, 177](https://github.com/OpenHomeFoundation/roadmap/issues/177), "Let users decide how to handle uncertified Matter devices during commissioning" | 31 December 2026 |
