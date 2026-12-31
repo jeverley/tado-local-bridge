@@ -104,6 +104,36 @@ A local protocol provides the calls in `bridge_protocol.h`, in place of `no_prot
 - **Names.** A device is named as stock names it once its serial is known, "tado", its model and its tado serial. Until then it shows its zone and kind ("Zone 3 valve 2"). The serial is learned from the device's own `d/<serial>/...` uplinks and kept with the device list (`design.md`, "Record v3").
 - **Battery level from the voltage** (jeverley, 2026-12-21, after freedo). Each device reports its battery in mV, tag `0162` of its `d/<serial>/sen` uplink (`freedo/tado/tlv.go:274`, `tanoclo/docs/coap_tlv.md:273`) **[D]**. The level is linear per cell from 1100 mV (0 %) to 1500 mV (100 %), 2 AA cells in a valve and 3 AAA in the wall thermostat and the sensor, as freedo rates it (`freedo/tado/config.go:298-343`) **[D]**: a valve reads 0 % at 2200 mV, the wall thermostat at 3300 mV. The highest reading of this 3 h period and the last counts, because a valve dips 87 to 142 mV for minutes (`freedo/tado/battery.go:5-8`); a device not heard keeps its level. The low mark turns on at 0 % and off only 50 mV a cell higher, and also while a valve reports a low voltage under motor load (fault word `01a3` state code 13 or 5, kept through code 7; `freedo/docs/PROTOCOL.md:2185-2222`) **[D]**. Before the first reading the level is 100 %. The levels are freedo's choice from its captures, not tado's **[I]**; two bytes a device (`bridge/model/device.h`, "Battery"; host test `test_model`) **[V host]**.
 
+## Sending a new set-up to the devices
+
+Only with no server. Beside one, the server does this. No tado device is sent its zone's set-up in full: it is told that something changed, and reads its documents from the bridge. Only a valve gets its own device document with that message.
+
+```mermaid
+sequenceDiagram
+  participant O as Config page, API or Matter
+  participant Z as Coordinator, zone_config
+  participant C as Core
+  participant D as tado device
+  O->>Z: change, through bridge.h
+  Z->>Z: keep it in flash, mark who has to read
+  Note over Z: 10 s with no more changes, 30 s at most
+  loop each device in its order, one a second
+    Z->>C: core_message_send()
+    C->>D: PUT d/config
+  end
+  D->>C: GET its documents
+  C->>Z: the request
+  Z->>D: the documents, or "not changed"
+  Z->>Z: this device is done
+```
+
+- **The order:** a controller that loses something, the new measuring device, the old one, the zone's controller, the others. None waits for another.
+- **If a device does not read,** three things help: the bridge tells it again, it is told once it is heard again, and it looks by itself about every hour.
+- **After a restart** the bridge still knows who has to read.
+- **What the owner sees:** "Update pending" for a device until it has read (`bridge_device_is_due()`).
+
+The order, its reasons and its limits are in [`coordinator.md`](coordinator.md), "The order in which devices are told". Targets and modes go another way, as commands ("Beside a server", "Commands").
+
 ## Beside a server
 
 The server keeps the logic, and the framework relays between it and the devices (`bridge-framework.md`, "A server"). The relayed messages are plain CoAP inside the WebSocket, under TLS only (`server-api.md:15,19`) **[D]**, so the bridge sees every report and every command in the clear **[I]**. The model is filled from those, and commands go to the devices.

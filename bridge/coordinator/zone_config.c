@@ -99,11 +99,10 @@ static uint8_t  told[BRIDGE_DEVICES_MAX]; /* how often, or one of these two afte
 #define TOLD_SILENT (ZONE_CONFIG_TELL_MAX + 1u) /* it was not heard: again once it is */
 #define TOLD_LEFT   (ZONE_CONFIG_TELL_MAX + 2u) /* its own hourly look */
 static uint16_t told_s[BRIDGE_DEVICES_MAX];     /* when, in s and cut short: of use once told */
-static uint32_t losing; /* controllers that have not read that they lose a zone or the hot water */
-static uint32_t tell_ms;
-static uint32_t look_ms;           /* the last look for one to tell */
+static uint32_t losing;  /* controllers that have not read that they lose a zone or the hot water */
+static uint32_t look_ms; /* the last look for one to tell */
 static uint32_t first_ms, last_ms; /* the first and the last change since devices were told */
-static bool     tell_timed, looked, dirty;
+static bool     looked, dirty;
 static bool     changed, gathering;
 static uint8_t  tell_next;
 
@@ -2676,9 +2675,9 @@ void zone_config_boot(void) {
     question_unsaved = false;
     memset(slot_zone, 0, sizeof slot_zone);
     memset(told, 0, sizeof told);
-    tell_timed = looked = dirty = due_unsaved = refused = changed = gathering = false;
-    tell_next                                                                 = 0;
-    losing                                                                    = 0;
+    looked = dirty = due_unsaved = refused = changed = gathering = false;
+    tell_next                                                    = 0;
+    losing                                                       = 0;
     /* All of it, or nothing. */
     if (!controllers_load() || !saved_get(ZONE_CONFIG_KEY, &len) || !saved_is_good(len)) {
         memset(controllers, ID_NOT_SET, sizeof controllers);
@@ -3056,8 +3055,7 @@ void zone_config_poll(uint32_t now_ms) {
     if (due == 0 && due_unsaved) {
         save(now_ms);
     }
-    if (is_gathering(now_ms) || due == 0 || (tell_timed && now_ms - tell_ms < ZONE_CONFIG_GAP_MS)
-        || (looked && now_ms - look_ms < 1000u)) {
+    if (is_gathering(now_ms) || due == 0 || (looked && now_ms - look_ms < 1000u)) {
         return;
     }
     looked       = true;
@@ -3078,8 +3076,6 @@ void zone_config_poll(uint32_t now_ms) {
         }
     }
     if (next != BRIDGE_DEVICE_NONE) {
-        tell_timed   = true;
-        tell_ms      = now_ms;
         told_s[next] = (uint16_t)(now_ms / 1000u);
         tell_next    = (uint8_t)((next + 1u) % BRIDGE_DEVICES_MAX);
         if (tell(next)) {

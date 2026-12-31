@@ -1635,10 +1635,12 @@ static void test_tell(void) {
     CHECK_EQ(zone_config_create("Hall", 1, &z), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_device_set(2, z), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_due_get(), 6u);
-    /* Not while the owner makes changes, and the next not at once. */
+    /* Not while the owner makes changes, and then all without a wait. */
     CHECK(!tells_within(10) && tells_within(1) && told_valve(1));
     CHECK(reads_both(1, z) && zone_config_due_get() == 4u);
-    CHECK(!tells_within(4) && tells_within(1) && told_valve(2));
+    const unsigned n = sent.n;
+    zone_config_poll(told_t + 900u); /* not all in one go, which could fill the radio's queue */
+    CHECK(sent.n == n && tells_within(1) && told_valve(2));
     /* It never reads: five times in all, then its own hourly look. */
     for (unsigned i = 1; i < ZONE_CONFIG_TELL_MAX; i++) {
         CHECK(!tells_within(59) && tells_within(1) && told_valve(2));
@@ -1718,10 +1720,10 @@ static void test_tell_order(void) {
         start_order();
         CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
         CHECK(TELLS(6, 12) && (!reads || reads_both(6, 2)));
-        CHECK(!tells_within(4) && TELLS(1, 1) && reads_both(1, 2));
-        CHECK(!tells_within(4) && TELLS(4, 1) && reads_both(4, 2));
-        CHECK(!tells_within(4) && tells_within(1) && reads_both(told_dev(), 2));
-        CHECK(!tells_within(4) && tells_within(1) && reads_both(told_dev(), 2));
+        CHECK(TELLS(1, 1) && reads_both(1, 2));
+        CHECK(TELLS(4, 1) && reads_both(4, 2));
+        CHECK(tells_within(1) && reads_both(told_dev(), 2));
+        CHECK(tells_within(1) && reads_both(told_dev(), 2));
         if (reads) {
             CHECK(!tells_within(600) && zone_config_due_get() == 0u);
             continue;
@@ -1742,7 +1744,7 @@ static void test_tell_order(void) {
     restart();
     LIVE(1, 2, 3, 4, 5, 6);
     told_t = 200000u;
-    CHECK(TELLS(6, 12) && TELLS(4, 5));
+    CHECK(TELLS(6, 12) && TELLS(4, 1));
     /* The one before is chosen again: nobody is new. */
     start_order();
     CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
@@ -1798,9 +1800,9 @@ static void test_tell_order_loses(void) {
     CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_controller_set(z, BRIDGE_DEVICE_NONE), ZONE_CONFIG_OK);
     CHECK(TELLS(4, 12) && reads_both(4, 2));
-    CHECK(TELLS(6, 5) && reads_both(6, 2));
+    CHECK(TELLS(6, 1) && reads_both(6, 2));
     CHECK(TELLS(1, 12) && reads_both(1, 2)); /* the controller's is a change again */
-    CHECK(TELLS(4, 5) && reads_both(4, 2));
+    CHECK(TELLS(4, 1) && reads_both(4, 2));
 }
 
 /* Each other way in which one loses something: it is the first all the same. */
@@ -1810,7 +1812,7 @@ static void test_tell_order_loses_more(void) {
     start_order();
     CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_hot_water_set(BRIDGE_DEVICE_NONE), ZONE_CONFIG_OK);
-    CHECK(TELLS(4, 12) && TELLS(6, 5));
+    CHECK(TELLS(4, 12) && TELLS(6, 1));
     /* A zone whose last device moves to another. */
     start_order();
     CHECK_EQ(zone_config_create("Study", 2, &z), ZONE_CONFIG_OK);
@@ -1823,19 +1825,19 @@ static void test_tell_order_loses_more(void) {
     CHECK(reads_both(4, 2) && read_doc(4, p, NULL) && !tells_within(70));
     CHECK_EQ(zone_config_device_set(2, 2), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
-    CHECK(TELLS(4, 12) && TELLS(6, 5));
+    CHECK(TELLS(4, 12) && TELLS(6, 1));
     /* A thermostat that is to control no more. */
     start_heated();
     CHECK_EQ(zone_config_device_set(2, 1), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_measuring_set(1, 2), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_controls_set(4, false), ZONE_CONFIG_OK);
-    CHECK(TELLS(4, 12) && TELLS(2, 5));
+    CHECK(TELLS(4, 12) && TELLS(2, 1));
     /* Once it has read so, it is as any other. */
     CHECK(read_doc(4, "d/RU1234567894/config", NULL) && read_doc(4, "h/7/z/1/config", NULL));
     CHECK(reads_both(2, 1) && !bridge_device_is_due(4) && !bridge_device_is_due(2));
     CHECK_EQ(zone_config_device_set(1, 1), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_measuring_set(1, 1), ZONE_CONFIG_OK);
-    CHECK(TELLS(1, 12) && TELLS(2, 5) && TELLS(4, 5));
+    CHECK(TELLS(1, 12) && TELLS(2, 1) && TELLS(4, 1));
 }
 
 static void test_kept(void) {

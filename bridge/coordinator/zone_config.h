@@ -179,7 +179,6 @@ void zone_config_boot(void);
  * restart. */
 #define ZONE_CONFIG_GATHER_MS     10000u /* with no more changes, before the first is told */
 #define ZONE_CONFIG_GATHER_MAX_MS 30000u /* however many more there are */
-#define ZONE_CONFIG_GAP_MS        5000u  /* between two devices */
 #define ZONE_CONFIG_TELL_MS       60000u /* before the same one is told again */
 /* Then its own hourly look, or when it is heard again if it was silent. */
 #define ZONE_CONFIG_TELL_MAX  5u
