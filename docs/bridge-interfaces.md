@@ -248,7 +248,7 @@ With the debug probe attached, for every image, as none has run on a bridge.
 
 # Built so far
 
-**Built 2026-12-23, and not run on a bridge.** The files that connect to a server are in `src/server/`. They use the framework, and never the bridge's radio, update or board code, so that the same files can serve an ESP32.
+**Built 2026-12-23, and not run on a bridge.** The files that connect to a server are in `protocols/server/`. They use the framework, and never the bridge's radio, update or board code, so that the same files can serve an ESP32.
 
 **Reviewed up to `bb0e332`**, steps 1 to 4 and the fixes for the review's four low findings included: a sender that never collected its last result kept others from updating until a restart, a pairing outcome lost to later requests left the server's request open for ever, a cancelled block 0 could still start a transfer, and a comment promised too much about the last block. Nothing could cause the first two yet, as each image has one caller.
 
@@ -287,7 +287,7 @@ A device's message comes from the board to the core. The core holds it if the se
 
 The headers in [`bridge/include/`](../bridge/include/) have what each function promises.
 
-The other direction exists already. The firmware calls the four functions of `src/server/session.h`: run a pass, write the minute's log line, and ask whether the bridge is signed in and what the time is. Logging, random numbers and the uptime stay as they are (`log.h`, `rng.h`, the tick count), as every module uses them.
+The other direction exists already. The firmware calls the four functions of `protocols/server/session.h`: run a pass, write the minute's log line, and ask whether the bridge is signed in and what the time is. Logging, random numbers and the uptime stay as they are (`log.h`, `rng.h`, the tick count), as every module uses them.
 
 ## When a new device pairs
 
@@ -330,12 +330,12 @@ The rules are as before.
 
 | Before | Now |
 | :--- | :--- |
-| `radio/pair_found.[ch]` holds the radio's queue of new devices, and the report's message, answer, repeats and second copies | The queue stayed. The rest is in `src/server/joiner_report.[ch]` |
-| `radio/pair_remote.[ch]` holds the request to the radio, and the server's message, its checks and its copies | The request stayed. The rest is in `src/server/pair_request.[ch]` |
+| `radio/pair_found.[ch]` holds the radio's queue of new devices, and the report's message, answer, repeats and second copies | The queue stayed. The rest is in `protocols/server/joiner_report.[ch]` |
+| `radio/pair_remote.[ch]` holds the request to the radio, and the server's message, its checks and its copies | The request stayed. The rest is in `protocols/server/pair_request.[ch]` |
 | The table of the home's devices was in `session.c`, and again in `src/board/coord_port.c` for no server | Once, in `bridge/core/relay.c`, for every image |
 | Sending to a device, and reading the device list at boot were written twice, in the same two files | Once, beside that table. Since 2026-12-27 nothing is read at boot: `members_has()` asks the board's list each time. Only the core may send, so nothing goes to a device that is not the home's |
 | The default image relayed by itself, and an image with the framework through it | One relay, `bridge/core/relay.c` |
-| `src/server/uplink_hold.[ch]` held the messages of a new device | `bridge/core/uplink_hold.[ch]` |
+| `protocols/server/uplink_hold.[ch]` held the messages of a new device | `bridge/core/uplink_hold.[ch]` |
 | Tado mode's rule against firmware requests was checked before the framework | In the function that takes every message for the server, so no way goes around it |
 | `bridge/core/members.c` also refused firmware for devices in tado mode | That rule is in the session, before the check for the home's devices. Only a server can send firmware |
 | The power light's code for a missing identity, the log line for a full queue of new devices, and the channel in the pairing log line | The firmware does these itself |
@@ -348,7 +348,7 @@ The table is the one place where the core and the session share memory. Both use
 1. **A test of the whole session, on today's code. Built 2026-12-23 [V host].** `tests/host/test_session.c` runs the real `session.c`, pairing modules and table against a scripted server and a pretend radio: signing in, two devices pairing at once, a full send queue, a lost connection in the middle of a report, a pairing request that is repeated, an update, a restart, and what is reported. It checks the messages, their order, and that no secret is logged, in 28 cases, for tanoclo and tado's cloud, with and without the framework. Of 39 mistakes put into the code on purpose, it catches 37. The other two change nothing that can be seen, as the session refuses the same thing in a second place. With the interface in between, 42 of 47 are caught. The other five change nothing a server or a device can see: four are refused in a second place too, and one only loses a log line.
 2. **Split the two pairing modules. Built 2026-12-23 [V host].** Moves only.
 3. **Add the interface**, then `server_port.h` with 21 functions. **Built 2026-12-23 [V host].** The test from step 1 passes with its checks unchanged. Two things differ from what was agreed: sending to a device answers only whether it was queued, as the session checks first and says why it refuses, and the window is asked for in seconds, as the bridge sets the limit.
-4. **Tighten the layer check. Built 2026-12-23.** `session.c` lost its exception: nothing in `src/server/` may include the radio's, the update task's or the board's code.
+4. **Tighten the layer check. Built 2026-12-23.** `session.c` lost its exception: nothing in `protocols/server/` may include the radio's, the update task's or the board's code.
 5. **Review**, by a separate agent. **Done 2026-12-23**, as above.
 6. **Put it together with the framework's interface to the board**, step 1 of the target. The session logs the same lines in every case of its test as before the change.
 
@@ -370,7 +370,7 @@ Flash and memory in bytes **[V build]**. The memory is as before, or 16 bytes le
 ## What this leaves
 
 - **TLS.** `tls.c` calls lwIP directly from its own task. An ESP32 runs lwIP in a task of its own, so that file needs changes there, or a small layer for the network connection.
-- **Two flash records.** `server_cfg.c` (which server) and `etag.c` read and write this bridge's own record format through `src/server/server_records.h`. An ESP32 with a server needs a place for the two in its `store_layout.h` and its partition, and a store port that may write the ETag.
+- **Two flash records.** `server_cfg.c` (which server) and `etag.c` read and write this bridge's own record format through `protocols/server/server_records.h`. An ESP32 with a server needs a place for the two in its `store_layout.h` and its partition, and a store port that may write the ETag.
 - **The task.** `session.c`, `ws.c` and `tls.c` use FreeRTOS for the time. ESP-IDF has it too.
 - **The step after.** With those done the folder can become `servers/`, as in [`bridge-framework.md`](bridge-framework.md).
 

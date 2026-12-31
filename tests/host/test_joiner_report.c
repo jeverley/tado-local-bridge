@@ -1,4 +1,4 @@
-/* Host tests for src/server/joiner_report.c: the joiner report (#41) on the stock
+/* Host tests for protocols/server/joiner_report.c: the joiner report (#41) on the stock
  * bridge's URI d/I/IB0000FT0100<digits>/pair/found (P8.2 capture B, #55;
  * #59). The request bytes come from tanoclo's own codec (ws-server/lib/
  * coap.js buildRequest with that path, the payload, contentFormat 42 and
@@ -131,7 +131,7 @@ static void test_build(void) {
     CHECK_EQ(m.type, COAP_CON);
     CHECK_EQ(m.code, COAP_POST);
     CHECK(coap_path_is(&m, "d/I/IB0000FT01001234567890/pair/found"));
-    /* The same segment as the pair request's path (src/server/pair_request.h). */
+    /* The same segment as the pair request's path (protocols/server/pair_request.h). */
     char seg[PAIR_REQUEST_SEGMENT_MAX];
     CHECK_EQ(pair_request_segment(SERIAL, seg), 22);
     CHECK_MEM(seg, "IB0000FT01001234567890", 22);
@@ -229,7 +229,7 @@ static void test_retransmit(void) {
 /* #62 review L1: several joiners a few seconds apart. Every report's first
  * copy goes before any second copy, and a device's uplinks are held while
  * its report's first copy has not gone (bridge_server_joiner_is_waiting()). The calls
- * follow src/server/session.c found_poll(): one copy in flight at a time. */
+ * follow protocols/server/session.c found_poll(): one copy in flight at a time. */
 static void test_order(void) {
     struct bridge_joiner got;
     CHECK(!bridge_server_joiner_peek(&got) && !joiner_report_second_peek(&got));

@@ -1,5 +1,5 @@
 #define _GNU_SOURCE /* memmem() */
-/* The Matter stack (matter/): its cryptography and certificates against the
+/* The Matter stack (protocols/matter/): its cryptography and certificates against the
  * public test data of the Matter SDK, and all of it against a small app that
  * pairs, connects, reads, sets zones, is told of changes and sends nonsense.
  * The zones are in the framework's own tables (matter/home.h). That real controllers pair with

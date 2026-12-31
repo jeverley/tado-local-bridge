@@ -1,7 +1,7 @@
 /* The store's flash port (#37): radio/store.h on the MX25R1635F driver. The
  * address-range guard sits in src/mx25r.c, below this file. Also the
  * update's choice of the driver's writable area (#24, src/fwupd.h), the
- * config ETag write's (#59, src/server/etag.h) and the device list's (#61,
+ * config ETag write's (#59, protocols/server/etag.h) and the device list's (#61,
  * radio/devlist.h). */
 #include "store.h"
 

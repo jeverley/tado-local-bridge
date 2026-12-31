@@ -6,7 +6,7 @@
  * tests/host/test_uplink_hold.c).
  *
  * Why: tanoclo refuses a device's auth request that comes before the
- * bridge's report of that device (src/server/joiner_report.h,
+ * bridge's report of that device (protocols/server/joiner_report.h,
  * docs/server-api.md "Joiner report"), so its messages wait while the
  * report's first copy has not been sent. Which devices wait is the server's
  * rule: held() asks it.

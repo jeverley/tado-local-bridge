@@ -364,7 +364,7 @@ start(const uint8_t *data, size_t len, bool more, bool session_ok, uint32_t now_
                     "boot state not read (flash not ready or radio task not running)");
     }
     boot_learn(&o);
-    if (!o.identity) { /* no image would ever count as good (src/server/session.h) */
+    if (!o.identity) { /* no image would ever count as good (protocols/server/session.h) */
         return fail(FWUPD_REFUSED, "this bridge has no identity record");
     }
     struct fwimg_boot b = u.boot;

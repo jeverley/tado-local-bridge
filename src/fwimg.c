@@ -142,7 +142,7 @@ bool fwimg_slot_verify(uint32_t slot, struct fwimg_hdr *out) {
     for (uint32_t off = 0; ok && off < h.size; off += CHUNK) {
         uint32_t n = h.size - off < CHUNK ? h.size - off : CHUNK;
         ok         = store_port_read(slot + FLASH_SLOT_IMAGE + off, buf, n)
-                     && mbedtls_sha256_update(&c, buf, n) == 0;
+             && mbedtls_sha256_update(&c, buf, n) == 0;
         if ((off & 0xFFFu) == 0) {
             fwimg_port_progress();
         }

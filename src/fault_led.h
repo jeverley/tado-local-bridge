@@ -1,6 +1,6 @@
 /* The power LED's fault code (docs/boards/ib01/hardware.md, "LED roles"): `code` short
  * flashes, then dark, every 2.5 s. One pattern for the application's codes
- * (common/log.h enum fault_code: src/log.c, src/net.c, src/server/session.c) and the
+ * (common/log.h enum fault_code: src/log.c, src/net.c, protocols/server/session.c) and the
  * bootloader's (src/boot/bl_hw.h BL_LED_*: src/boot/bl_hw.c). */
 #ifndef FAULT_LED_H
 #define FAULT_LED_H

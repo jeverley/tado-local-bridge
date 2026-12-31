@@ -3,7 +3,7 @@
 
 /* The interface for a server that runs the home, such as tado's cloud or
  * tanoclo (docs/bridge-framework.md). What connects to it, with its sign-in
- * and its encryption, stays outside the framework (src/server/session.c on the
+ * and its encryption, stays outside the framework (protocols/server/session.c on the
  * bridge) and is plugged in here. Every message between the server and the
  * devices goes through the framework, which reads it if the model is built and
  * passes its bytes on unchanged: it understands only part of them.

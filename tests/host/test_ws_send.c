@@ -1,7 +1,7 @@
-/* Host test for sending with src/server/ws.c: a message in two parts, as the bridge
+/* Host test for sending with protocols/server/ws.c: a message in two parts, as the bridge
  * framework's relay sends it, gives the same bytes as the whole message. The
  * module is included, over a fake TLS that takes nothing. */
-#include "../../src/server/ws.c"
+#include "../../protocols/server/ws.c"
 
 #include "test.h"
 

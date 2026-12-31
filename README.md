@@ -26,7 +26,7 @@ This project is not affiliated with tado. tado is a trademark of its owner. The 
 ## What it is
 
 - **The framework** ([`bridge/`](docs/bridge-framework.md)) knows the home: its zones, devices, hot water and schedules. It can stand beside a server, or run the home by itself. It needs nothing of the board but the functions of one header.
-- **The protocols** connect it to others: tanoclo or tado's cloud ([`src/server/`](docs/server-api.md)), [Matter](docs/matter.md) and [HomeKit](docs/homekit.md).
+- **The protocols** connect it to others: tanoclo or tado's cloud ([`protocols/server/`](docs/server-api.md)), [Matter](docs/matter.md) and [HomeKit](docs/homekit.md).
 - **The boards** bring the radio, the storage and the network.
 
 ```mermaid
@@ -42,7 +42,7 @@ What an image has is chosen when it is built ([`docs/build.md`](docs/build.md)).
 
 | Board | Chips | State |
 | :--- | :--- | :--- |
-| tado Internet Bridge (IB01) | STM32F411, CC110L radio, ENC28J60 Ethernet, 2 MB of flash | Has everything below. Its own code is still in `src/`, and the radio code that both boards share is in `radio/` |
+| tado Internet Bridge (IB01) | STM32F411, CC110L radio, ENC28J60 Ethernet, 2 MB of flash | Has everything below. Its own code is still in `src/`, and the radio code that both boards share is in `radio/`, and Matter, HomeKit and the server are in `protocols/` |
 | ESP32-S3 | With a CC1101 or an SX1262 radio, Wi-Fi | A first step, run in an emulator only, and the SX1262 on a simulated chip. The radio only listens, so no device can use it yet ([`boards/esp32s3/`](boards/esp32s3/README.md)) |
 
 ## Status

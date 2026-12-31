@@ -1,6 +1,6 @@
 /* Matter on this board (docs/matter.md): what the network task calls of a
  * local protocol, and what the stack needs besides the network. Its apps and
- * the setup code are on the config page alone (matter/mt_page.c). */
+ * the setup code are on the config page alone (protocols/matter/mt_page.c). */
 #include "local_protocol.h"
 #include "matter_lwip.h"
 #include "matter_port.h"

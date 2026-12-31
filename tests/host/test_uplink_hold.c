@@ -1,7 +1,7 @@
 /* Host tests for bridge/core/uplink_hold.c (#62 review L-a, L-b): a joiner's
  * uplinks held until its joiner report's first copy has gone, with the
  * real report queue and copy order (radio/pair_found.c) and a model of the
- * net task's found_poll() (src/server/session.c): one copy at a time, a first
+ * net task's found_poll() (protocols/server/session.c): one copy at a time, a first
  * copy ahead of a second copy in flight (that one done, never a third
  * copy) or not sent yet (set aside, sent later), the server answering
  * after a set time or not at all, RFC 7252 giving up after 93 s. A pass is

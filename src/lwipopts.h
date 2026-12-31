@@ -90,7 +90,7 @@ uint32_t rng_u32(void);
  * in use at once; the ENC28J60's own 6.5 KB receive ring absorbs bursts, and
  * holds what comes while none is free (src/net_rx.h). */
 #define MEM_ALIGNMENT 4
-/* HomeKit's responses are copied in as well (src/homekit/hk_tcp.c,
+/* HomeKit's responses are copied in as well (protocols/homekit/hk_tcp.c,
  * TCP_WRITE_FLAG_COPY): up to one send buffer per connection. */
 #if HOMEKIT
 #define MEM_SIZE (6 * 1024 + HK_IP_SESSIONS * HK_IP_OUTBOUND)
@@ -149,7 +149,7 @@ uint32_t rng_u32(void);
 
 #define LWIP_STATS 0
 
-/* mDNS for HomeKit (src/homekit/hk_sd.c): one service, no queries of our
+/* mDNS for HomeKit (protocols/homekit/hk_sd.c): one service, no queries of our
  * own. The responder keeps its state as the interface's client data and
  * runs up to about eight timeouts at once (probing, announcing, its three
  * multicast rate limits, delayed answers; vendor/lwip/src/apps/mdns), and

@@ -1,6 +1,6 @@
 /* Net task (#12, #13, #15): ENC28J60 bring-up and service, lwIP (IPv4, DHCP,
  * DNS, ICMP echo), link and address on the router LED, the server session
- * (TLS, WebSocket, auth: src/server/session.c), per-minute counters,
+ * (TLS, WebSocket, auth: protocols/server/session.c), per-minute counters,
  * watchdog check-in, and the entropy fault code on the power LED.
  * Design: docs/boards/ib01/design.md "Tasks" (the net task owns SPI2 and runs lwIP);
  * driver: src/enc28j60.c; lwIP options: src/lwipopts.h (NO_SYS: this task is
@@ -51,9 +51,9 @@
 #include <stdio.h>
 #include <string.h>
 
-/* The server's host name or address comes from src/server/server_cfg.h (#93): the
+/* The server's host name or address comes from protocols/server/server_cfg.h (#93): the
  * server record in flash, or the build value NET_SERVER_HOST without one.
- * An address literal resolves without a query. src/server/session.c connects to
+ * An address literal resolves without a query. protocols/server/session.c connects to
  * it. */
 #define NET_HOSTNAME "tado-bridge" /* DHCP option 12 */
 
@@ -275,7 +275,7 @@ static err_t eth_netif_init(struct netif *nif) {
     nif->mtu   = ENC_TX_MAX - ENC_ETH_HDR_LEN; /* 1500 */
     nif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP | NETIF_FLAG_ETHERNET;
 #if HOMEKIT
-    nif->flags |= NETIF_FLAG_IGMP; /* mDNS joins 224.0.0.251 (src/homekit/hk_sd.c) */
+    nif->flags |= NETIF_FLAG_IGMP; /* mDNS joins 224.0.0.251 (protocols/homekit/hk_sd.c) */
 #endif
 #if MATTER
     nif->flags |= NETIF_FLAG_MLD6;

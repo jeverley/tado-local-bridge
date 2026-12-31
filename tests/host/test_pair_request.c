@@ -1,4 +1,4 @@
-/* Host tests for src/server/pair_request.c: the server's remote pairing trigger
+/* Host tests for protocols/server/pair_request.c: the server's remote pairing trigger
  * (#40). The request bytes come from tanoclo's own codec
  * (ws-server/lib/coap.js buildRequest, with the path, options and payload
  * of pushDevicePair(), lib/commands/device.js:378-387) for a made-up bridge
@@ -256,7 +256,7 @@ static void test_build_guards(void) {
     CHECK(!open);
 }
 
-/* The bridge's own path segment (also the joiner report's, src/server/joiner_report.h). */
+/* The bridge's own path segment (also the joiner report's, protocols/server/joiner_report.h). */
 static void test_segment(void) {
     char seg[PAIR_REQUEST_SEGMENT_MAX];
     CHECK_EQ(PAIR_REQUEST_SEGMENT_MAX, 28);

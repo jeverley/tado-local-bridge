@@ -99,7 +99,7 @@ One commit each:
 - **When the steps are finished:** one `fw-reviewer` review.
 - **Before flashing:** `tools/check-all.sh` with ESP-IDF, both ESP32-S3 builds, and a "safe to flash" verdict from `fw-reviewer`.
 - **On the bench:** D and E need wake and transmit timing. B, C and F need the ACK timing with HomeKit. B and C also need a pairing, and a removed device whose place is reused.
-- **The fuzzer** is not needed, as `matter/` is not touched.
+- **The fuzzer** is not needed, as `protocols/matter/` is not touched.
 
 ### 6. Before it goes on a bridge
 

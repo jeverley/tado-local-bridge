@@ -46,7 +46,7 @@ MATTER			?= 0
 ifeq ($(filter 0 1,$(MATTER)),)
 $(error MATTER must be 0 or 1, not '$(MATTER)')
 endif
-# HomeKit connections at once (src/homekit/hk_config.h): 1 (default, as
+# HomeKit connections at once (protocols/homekit/hk_config.h): 1 (default, as
 # stock) or 2, for a home hub and Home Assistant side by side.
 HK_SESSIONS		?= 1
 ifeq ($(filter 1 2,$(HK_SESSIONS)),)
@@ -134,7 +134,7 @@ OPENCM3_LIB		:= vendor/libopencm3/lib/libopencm3_$(FAMILY).a
 all: build
 build: $(FIRMWARE)
 
-SRCS := $(shell find src radio common bridge -name '*.[ch]' -or -name '*.[ch]pp')
+SRCS := $(shell find src radio common protocols/homekit protocols/server bridge -name '*.[ch]' -or -name '*.[ch]pp')
 format: $(addsuffix .format, $(SRCS))
 
 %.format: %
