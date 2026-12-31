@@ -21,7 +21,9 @@ void network_poll(uint32_t now_ms);
 #define NETWORK_ADDRESS_MAX 16u
 void network_address_get(char out[NETWORK_ADDRESS_MAX]);
 bool network_setup_is_on(void);
-void network_is_lost(void); /* from network_wifi.c, in any task */
+/* The same address as a number, only to see that it has changed: 0 while it has none. */
+uint32_t network_address_raw(void);
+void     network_is_lost(void); /* from network_wifi.c, in any task */
 
 /* What network_wifi.c or network_emulator.c provides, after the stack and
  * the event loop are there. */

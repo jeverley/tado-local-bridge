@@ -68,6 +68,7 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `bridge_network.h`, `.c` | What the firmware calls: a device's message, a pass, the flash's jobs, a reset. The same calls with a server and with none (`bridge-framework.md`) | The model; with no server the coordinator |
 | `bridge_server.h` | Where a server's connection plugs in; the calls are in `core/` (`bridge-framework.md`, "A server") | |
 | `board_interface.h` | What a board provides (`bridge-interfaces.md`) | |
+| `board_system.h` | The part of it that protocols may call too: log, random numbers, why the board started, memory, lock, SHA-256 | |
 | `bridge_manage.h` | The pairing window, updates, what the bridge is and a restart, for more than one caller; the calls are in `core/manage.c` | |
 | `core/` | In every image: the relay, the home's devices, a new device's held messages, managing the bridge (`bridge-interfaces.md`) | `board_interface.h` |
 | `core/coap.c` | The CoAP codec, which the firmware's own messages use too | The C library |
@@ -80,7 +81,7 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `storage/snapshot.h`, `.c` | What the framework keeps over a restart in its own domain of the store: the zones' kinds, the layout and the system configuration | The model, `kvs` |
 | `model/system.h`, `.c` | What running with no server needs, learned beside a server, and what is still missing (`coordinator.md`, "Adopting a network") | The C library, `bridge/include/coap.h` |
 | `model/device_slot.h`, `.c` | The devices behind the model's slots. A slot reused by another device is cleared from the model before that device's first message is read | The port's device list |
-| Bridge: `board/no_protocol.c` | The calls the core makes on a local protocol, for an image with none | The store |
+| `bridge_protocol.h`, `protocols/no_protocol.c` | The calls a board makes on a local protocol, and what stands in for one in an image with none | `bridge.h` |
 | `coordinator/` | `request`, `zone_config`, `schedule`, `utc_clock` and `time_zone`: running with no server (`coordinator.md`) | The other three folders |
 | `bridge_apps.h` | What a local protocol gives the config page of its apps; the two calls are in `bridge.c` (`local-apps.md`) | |
 | `storage/flash_pair.h`, `.c` | Records of two copies each, which a power cut leaves whole: the shared part of the next two | The port's storage |
@@ -93,7 +94,7 @@ The status page is `bridge/status/status_page.c`, its text, and `boards/ib01/web
 
 The core (`boards/ib01/net.c`, `protocols/server/session.c`, `radio/radio.c`, `boards/ib01/radio_flash.c`, the reset button) calls the model under `BRIDGE_MODEL`, and the status page under `STATUS_PAGE`. The host tests check that the portable files build with the C library and `bridge/` alone, with no FreeRTOS or libopencm3 on the include path (`tests/host/Makefile`, `framework-neutral`), and run them as a whole on a board of plain RAM (`test_bridge.c`) **[V host]**.
 
-A local protocol provides the calls in `boards/ib01/local_protocol.h`, in place of `no_protocol.c`, and uses `bridge.h`. A new board implements `board_interface.h` and calls `bridge_network.h`.
+A local protocol provides the calls in `bridge_protocol.h`, in place of `no_protocol.c`. Both boards make these calls, the ESP32-S3 with `no_protocol.c` alone so far. A protocol uses `bridge.h` and the headers beside it, and of the board only `board_system.h`. HomeKit still uses more of the IB01 than that. A new board implements `board_interface.h` and calls `bridge_network.h`.
 
 ## Zones and devices
 

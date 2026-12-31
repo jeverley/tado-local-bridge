@@ -24,7 +24,7 @@
 
 #if BRIDGE_MODEL
 #include "bridge_network.h"
-#include "local_protocol.h"
+#include "bridge_protocol.h"
 #else
 #include "bridge_protocol_storage.h"
 #endif
@@ -137,13 +137,13 @@ bool radio_update_op(struct fwupd_op *op) {
  * radio task does it: the net task looks at every pass of its loop. */
 #define BRIDGE_RESET_WAIT_MS 1000u
 
-/* The local protocol's keys and pairings go (boards/ib01/local_protocol.h). With
+/* The local protocol's keys and pairings go (bridge/include/bridge_protocol.h). With
  * everything, the zones, their schedules, the time zone and what was learned
  * about the devices go too. */
 static bool bridge_clear(bool everything) {
     LOG("reset: clearing the local protocol's pairings%s",
         everything ? ", the zones and what was learned about the devices" : "");
-    local_protocol_reset_request(everything);
+    protocol_reset_request(everything);
     for (unsigned waited = 0; !bridge_kvs_reset_is_applied() && waited < BRIDGE_RESET_WAIT_MS;
          waited += 10u) {
         vTaskDelay(pdMS_TO_TICKS(10));

@@ -30,7 +30,7 @@
  * Domain 0x01 is the bridge framework's. A protocol's own reset leaves it
  * alone, as these belong to the tado network, not of a pairing. A factory
  * reset, which ends that network, clears it
- * (local_protocol_reset_request()).
+ * (protocol_reset_request()).
  *
  * Net task only. Hardware independent: the model, the messages and the store
  * alone; host test tests/host/test_exchange.c. */
@@ -54,7 +54,7 @@
 #define SNAPSHOT_LOADED_LAYOUT 0x02u
 #define SNAPSHOT_LOADED_SYSTEM 0x04u
 
-/* Once, after local_protocol_boot() (the store is loaded by then) and
+/* Once, after protocol_start() (the store is loaded by then) and
  * before the first relayed message: empties the model and loads into it what
  * was kept. SNAPSHOT_LOADED_* bits. */
 unsigned snapshot_load(void);

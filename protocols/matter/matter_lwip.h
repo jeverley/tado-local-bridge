@@ -5,12 +5,9 @@
  * IPv6 addresses. The host tests run this same file. */
 
 #include <stdbool.h>
-#include <stdint.h>
 
-struct netif;
-
-/* Once the interface is up. False if lwIP has no room. */
-bool matter_lwip_init(struct netif *netif);
+/* Once lwIP's default interface is up. False if lwIP has no room. */
+bool matter_lwip_init(void);
 
 /* Tells the stack when the interface's IPv6 addresses have changed. */
 void matter_lwip_poll(void);

@@ -378,7 +378,7 @@ $(OUT)/framework-neutral.stamp: $(addprefix $(FW)/,$(FRAMEWORK_NEUTRAL)) $(FRAME
 	touch $@
 
 SESSION_TESTS := $(foreach m,tanoclo tado,$(foreach f,0 1,$(OUT)/test_session_$(m)_$(f)))
-PROGRAMS := $(addprefix $(OUT)/,$(TESTS)) $(OUT)/test_tls_trust $(OUT)/test_tls_timeout $(OUT)/test_ws_send $(OUT)/test_msgq $(SESSION_TESTS) $(OUT)/test_hap_crypto $(OUT)/test_hk_setup $(OUT)/test_hk_runloop $(OUT)/test_model $(OUT)/test_exchange $(OUT)/test_hk_mfi $(OUT)/test_hk_events $(OUT)/test_hk_accessories $(OUT)/test_hk_send_0 $(OUT)/test_hk_send_1 $(foreach m,server none,$(foreach s,0 1,$(OUT)/test_command_$(m)_$(s) $(OUT)/test_bridge_$(m)_$(s))) $(OUT)/test_zone_config $(OUT)/test_zone_random $(OUT)/test_schedule $(OUT)/test_manual $(OUT)/test_records $(OUT)/test_configure $(OUT)/test_configure_server $(OUT)/test_config_page $(OUT)/test_config_page_send $(OUT)/test_web_tcp $(OUT)/test_config_tcp $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6 $(OUT)/test_hk_tcp $(OUT)/test_matter $(OUT)/test_matter_random $(OUT)/test_matter_attacks $(OUT)/test_matter_week $(OUT)/test_matter_group $(OUT)/test_matter_event $(OUT)/test_page_update
+PROGRAMS := $(addprefix $(OUT)/,$(TESTS)) $(OUT)/test_tls_trust $(OUT)/test_tls_timeout $(OUT)/test_ws_send $(OUT)/test_msgq $(SESSION_TESTS) $(OUT)/test_hap_crypto $(OUT)/test_hk_setup $(OUT)/test_hk_runloop $(OUT)/test_model $(OUT)/test_exchange $(OUT)/test_hk_mfi $(OUT)/test_hk_events $(OUT)/test_hk_accessories $(OUT)/test_hk_send_0 $(OUT)/test_hk_send_1 $(foreach m,server none,$(foreach s,0 1,$(OUT)/test_command_$(m)_$(s) $(OUT)/test_bridge_$(m)_$(s))) $(OUT)/test_zone_config $(OUT)/test_zone_random $(OUT)/test_schedule $(OUT)/test_manual $(OUT)/test_records $(OUT)/test_configure $(OUT)/test_configure_server $(OUT)/test_config_page $(OUT)/test_config_page_send $(OUT)/test_web_tcp $(OUT)/test_config_tcp $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6 $(OUT)/test_hk_tcp $(OUT)/test_matter $(OUT)/test_matter_random $(OUT)/test_matter_attacks $(OUT)/test_matter_week $(OUT)/test_matter_group $(OUT)/test_matter_event $(OUT)/test_matter_bridge $(OUT)/test_page_update
 # make run, and side by side make -j4 run: each test is a target of its own, run-<test>,
 # such as run-test_store. All of them run even if one fails. The slow ones come first,
 # so that none is left alone at the end.
@@ -708,7 +708,7 @@ $(OUT)/matter/%.o: $(MBEDTLS)/library/%.c $(SRC)/tado_mbedtls_config.h | $(OUT)/
 MATTER_HOME := matter/home.c $(MODEL_SRCS) $(SCHEDULE_SRCS) $(FW)/command.c
 # The stack in one piece, with all its variables in two sections of their own: the
 # test puts them back to what they were at the start, as a restart does.
-MATTER_STACK := $(patsubst $(ROOT)/protocols/matter/%.c,$(OUT)/matter/stack/%.o,$(wildcard $(ROOT)/protocols/matter/*.c))
+MATTER_STACK := $(patsubst $(ROOT)/protocols/matter/%.c,$(OUT)/matter/stack/%.o,$(wildcard $(ROOT)/protocols/matter/mt_*.c))
 $(OUT)/matter/stack/%.o: $(ROOT)/protocols/matter/%.c $(wildcard $(ROOT)/protocols/matter/*.h $(ROOT)/protocols/matter/include/*.h $(FW)/include/*.h) | $(OUT)/matter
 	mkdir -p $(@D)
 	$(CC) $(MATTER_CFLAGS) -Wall -Wextra -Werror -Wundef -Wshadow -c $< -o $@
@@ -718,6 +718,9 @@ $(OUT)/matter/stack.o: $(MATTER_STACK)
 $(OUT)/test_matter: test_matter.c test.h matter/vectors.h matter/home.h $(MATTER_HOME) $(OUT)/matter/stack.o $(addprefix $(OUT)/matter/,$(addsuffix .o,$(filter-out ssl% x509%,$(MATTER_MBEDTLS)))) | $(OUT)
 	$(BUILD) $(MATTER_CFLAGS) -Wall -Wextra -Werror -Wundef -Wshadow $< $(MATTER_HOME) $(OUT)/matter/stack.o \
 	    $(addprefix $(OUT)/matter/,$(addsuffix .o,$(filter-out ssl% x509%,$(MATTER_MBEDTLS)))) -o $@
+# Its link to the framework, with a made-up stack.
+$(OUT)/test_matter_bridge: test_matter_bridge.c test.h $(ROOT)/protocols/matter/matter_bridge.c $(wildcard $(ROOT)/protocols/matter/*.h $(ROOT)/protocols/matter/include/*.h $(FW)/include/*.h) | $(OUT)
+	$(CC) $(MATTER_CFLAGS) -DBRIDGE_RECORDS=1 -Wall -Wextra -Werror -Wundef -Wshadow $< $(ROOT)/protocols/matter/matter_bridge.c -o $@
 # Random bad messages. More of them: test_matter_random <first seed> <seeds>.
 $(OUT)/test_matter_random: test_matter_random.c test_matter_event.c test_matter_week.c test_matter_group.c test_matter.c test.h matter/vectors.h matter/home.h $(MATTER_HOME) $(OUT)/matter/stack.o $(addprefix $(OUT)/matter/,$(addsuffix .o,$(filter-out ssl% x509%,$(MATTER_MBEDTLS)))) | $(OUT)
 	$(BUILD) $(MATTER_CFLAGS) -Wall -Wextra -Werror -Wundef -Wshadow -Wno-unused-function $< $(MATTER_HOME) $(OUT)/matter/stack.o \

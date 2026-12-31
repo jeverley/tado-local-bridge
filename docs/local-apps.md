@@ -43,7 +43,7 @@ The schedules already have what is needed: two copies of each record, of which a
 
 **One place for every protocol.** An image has one protocol at most, so all of them use this area. Matter has its records there, and HomeKit has its key-value store in the first two sectors (`bridge/storage/kvs.h`). The build refuses an image with both.
 
-**Resets.** "Forget the apps" and a factory reset both erase all 16. The first takes effect in an image whose protocol answers the button (`boards/ib01/local_protocol.h`). If the power goes in the middle, holding the button again finishes it, as with the schedules today.
+**Resets.** "Forget the apps" and a factory reset both erase all 16. The first takes effect in an image whose protocol answers the button (`bridge/include/bridge_protocol.h`). If the power goes in the middle, holding the button again finishes it, as with the schedules today.
 
 - **A factory reset clears the area in every image,** also in one with no protocol or another one (`bridge/storage/flash_wipe.h`). A sector that is blank already is skipped. So the keys of apps go, whichever image kept them. Only a HomeKit image keeps something, its own setup code (`homekit.md`, "Reset").
 - **A change from one protocol to another clears the area too.** Each sector in use begins with a mark, one for Matter and one for HomeKit. An image with a protocol erases every sector that is neither blank nor has its own mark, and says so in the log (`bridge/bridge_network.c`, `claim_run()`). So Matter's keys go when HomeKit's image takes over, and the other way round. After a power cut the next start goes on with it. A sector goes only if two reads say so, so a passing read error costs nothing.

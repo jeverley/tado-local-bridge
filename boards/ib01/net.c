@@ -8,9 +8,10 @@
 #include "net.h"
 
 #if BRIDGE_MODEL
+#include "bridge.h"
 #include "bridge_network.h"
+#include "bridge_protocol.h"
 #include "devlist.h"
-#include "local_protocol.h"
 #endif
 #if STATUS_PAGE || SERVER_MODE_NONE
 #include "web/web_tcp.h"
@@ -365,7 +366,7 @@ static void address_check(void) {
         if (have_addr) {
             log_address();
 #if BRIDGE_MODEL
-            local_protocol_address_changed();
+            protocol_address_changed();
 #endif
             /* With no server there is no name to look up. */
             dns_state    = SERVER_MODE_NONE ? DNS_DONE : DNS_IDLE;
@@ -500,7 +501,11 @@ void net_task_run(void) {
 #if BRIDGE_MODEL
     /* After the identity and before the network: a protocol's work on the
      * first start then has the heap to itself. */
-    local_protocol_boot();
+    while (!bridge_kvs_is_ready()) { /* the radio task loads it */
+        watchdog_checkin(WDG_NET);
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    protocol_start();
     bridge_boot();
 #endif
     lwip_init();
@@ -535,7 +540,7 @@ void net_task_run(void) {
         TickType_t wait = more ? 0 : (session_busy ? 1 : pdMS_TO_TICKS(POLL_MS));
 #if BRIDGE_MODEL
         /* The local protocol's next timer, if sooner. */
-        uint32_t bridge_wait = local_protocol_next_ms();
+        uint32_t bridge_wait = protocol_next_ms(xTaskGetTickCount());
         if (bridge_wait < wait) {
             wait = (TickType_t)bridge_wait;
         }
@@ -595,7 +600,7 @@ void net_task_run(void) {
         watchdog_make_room(WDG_NET, 1000);
         /* After lwIP's input and timers: their events are recorded, and
          * the local protocol takes them now. */
-        more |= local_protocol_poll(&eth, link_up && have_addr);
+        more |= protocol_poll(xTaskGetTickCount(), link_up && have_addr);
         bridge_pass();
 #endif
 #if STATUS_PAGE || SERVER_MODE_NONE

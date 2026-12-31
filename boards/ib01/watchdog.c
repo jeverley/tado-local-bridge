@@ -19,7 +19,8 @@
 _Static_assert((4u << IWDG_PR_DIV64) == WDG_PRESCALER_DIV,
                "IWDG_PR_DIV64 does not divide by WDG_PRESCALER_DIV");
 
-_Static_assert(WDG_CSR_IWDGRSTF == RCC_CSR_IWDGRSTF && WDG_CSR_SFTRSTF == RCC_CSR_SFTRSTF,
+_Static_assert(WDG_CSR_IWDGRSTF == RCC_CSR_IWDGRSTF && WDG_CSR_SFTRSTF == RCC_CSR_SFTRSTF
+                   && WDG_CSR_PORRSTF == RCC_CSR_PORRSTF && WDG_CSR_BORRSTF == RCC_CSR_BORRSTF,
                "RCC_CSR reset flags");
 
 static volatile uint32_t   alive;

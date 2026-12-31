@@ -27,6 +27,9 @@ void network_address_get(char out[NETWORK_ADDRESS_MAX]) {
         (void)esp_ip4addr_ntoa(&a, out, NETWORK_ADDRESS_MAX);
     }
 }
+uint32_t network_address_raw(void) {
+    return atomic_load(&address);
+}
 bool network_setup_is_on(void) {
     return started && setup;
 }

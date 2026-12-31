@@ -25,6 +25,8 @@ uint32_t watchdog_reset_csr(void);
  * watchdog.c). */
 #define WDG_CSR_IWDGRSTF (1u << 29)
 #define WDG_CSR_SFTRSTF  (1u << 28)
+#define WDG_CSR_PORRSTF  (1u << 27)
+#define WDG_CSR_BORRSTF  (1u << 25)
 
 /* The reset cause as the stock firmware reports it in fw/state TLV 0x0180
  * (#59; its table at 0x59cd6, ~/ib01-backups/p82/parity-docs/uplink-tlvs.md
