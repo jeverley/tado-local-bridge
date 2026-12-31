@@ -38,6 +38,8 @@ enum change_what {
     LISTENER_FORGET,
     ACCESS_NEW,
     ACCESS_REMOVE,
+    IDENTITY_NEW,
+    FACTORY_RESET,
 };
 struct change_with {
     uint8_t        dev;
@@ -55,7 +57,8 @@ enum bridge_rc config_change_do(enum change_what          what,
                                 const struct change_with *w,
                                 uint32_t                  now_ms,
                                 uint8_t                  *zone);
-/* While the board listens it runs no home, so nothing of one can be changed. */
+/* While the board listens it runs no home, so nothing of one can be changed. A factory reset
+ * can be. */
 bool config_change_is_off(enum change_what what);
 
 /* The word for the framework's answer. */

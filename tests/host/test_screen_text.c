@@ -41,6 +41,13 @@ static void test_text(void) {
     f.asks     = true;
     f.password = "abcdefgh2345";
     says(&f, "The config page", "asks for access.", "Press PRG to", "unlock it.");
+    f.press = PRESS_SHORT;
+    says(&f, "The config page", "asks for access.", "Press PRG to", "unlock it.");
+    f.press = PRESS_SETUP;
+    says(&f, "Let go to set up", "the Wi-Fi.", "Hold on for a", "factory reset.");
+    f.press = PRESS_RESET;
+    says(&f, "Let go to erase", "everything.", "To cancel, cut", "the power.");
+    f.press    = PRESS_NONE;
     f.is_setup = true;
     says(&f, "Join this Wi-Fi:", "bridge-setup", "abcdefgh2345", "then 192.168.4.1");
 }

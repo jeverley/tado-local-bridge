@@ -52,11 +52,11 @@ for p in core model page none records config; do
     x=$(others $p)
     [ -z "$x" ] || bad "$p needs more than the board:" $x
 done
-board core 24
-board model 35
-board page 35
-board none 30
-board records 31
-board config 31
+board core 26
+board model 37
+board page 37
+board none 32
+board records 33
+board config 33
 [ "$fail" = 0 ] && echo "check_parts: each choice of parts needs the board alone"
 exit "$fail"

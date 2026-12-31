@@ -445,6 +445,16 @@ static void test_api_reads(void) {
     CHECK(is("zones", "{\"zones\":[]}\n"));
     CHECK(is("devices", "{\"devices\":[]}\n"));
     CHECK(is("bridge", BRIDGE_ALONE "\n"));
+    can_generate = true;
+    CHECK(is("bridge", BRIDGE_START ",\"identity\":\"none\",\"can\":[\"read\",\"change\"],\"ready\":true,\"key\":{\"used_s\":0}}\n"));
+    can_generate = false;
+    can_reset    = true;
+    CHECK(strstr(api("bridge"), ",\"can_reset\":true,\"can\":") != NULL);
+    can_reset    = false;
+    is_generated = true;
+    bridge_serial = "IB0000000001";
+    CHECK(strstr(api("bridge"), ",\"serial\":\"IB0000000001\",\"identity\":\"generated\",") != NULL);
+    is_generated = false;
     bridge_serial = "IB0000000000";
     has_listener  = true;
     has_rule      = true;

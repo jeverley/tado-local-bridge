@@ -11,6 +11,8 @@
  * flash (radio/store.h, docs/boards/ib01/design.md "Persistent storage"), read once at
  * boot by the radio task (it owns SPI1) and then fixed.
  *
+ * A board that has none can make one up when its owner asks (identity_make()).
+ *
  * Fail closed: without a valid record the bridge has no identity. The
  * radio link then has no own address, so nothing is acknowledged, answered
  * or sent and no network record is read (radio/radio_network.c); the session does
@@ -23,13 +25,22 @@ enum identity_state {
     IDENTITY_OK,
 };
 
-/* Radio task, once, after flash_boot(): reads the record if flash_ok, then
+/* Radio task, or on the ESP32-S3 the bridge's task where that one does not run,
+ * once, after flash_boot(): reads the record if flash_ok, then
  * publishes the result to the other tasks. */
 void identity_boot(bool flash_ok);
 
 /* Any task. Once it is not IDENTITY_PENDING it never changes again. The
  * net task waits for it before it sets the Ethernet MAC (boards/ib01/net.c). */
 enum identity_state identity_state(void);
+
+/* There is no trace of an identity record, so identity_make() can write one. */
+bool identity_is_blank(void);
+/* Makes up a serial and an EUI-64 and stores them, marked as generated: the
+ * next start uses them. Only while identity_is_blank(), so it never replaces
+ * one, and only where the board's store_port_ functions write there: the
+ * IB01's refuse. The one task that may write the radio's records then. */
+bool identity_make(void);
 
 /* The identity, or NULL unless identity_state() is IDENTITY_OK. */
 const struct store_id *identity(void);

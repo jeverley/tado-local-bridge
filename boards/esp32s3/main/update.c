@@ -4,6 +4,7 @@
 #include "update.h"
 
 #include "board_interface.h"
+#include "factory_reset.h"
 #include "network.h"
 #include "settings.h"
 
@@ -111,6 +112,9 @@ take(uint32_t num, bool more, const uint8_t *data, size_t len, bool signed_in) {
     const bool again = num + 1u == up.next; /* the last answer was lost */
     if (!signed_in) {
         return answer(BRIDGE_UPDATE_REFUSED, "not signed in");
+    }
+    if (factory_reset_is_asked()) {
+        return failed(BRIDGE_UPDATE_REFUSED, "restarting for a factory reset");
     }
     if (up.done) {
         return again && !more ? answer(BRIDGE_UPDATE_DONE, "the image is whole: restarting")
@@ -223,6 +227,10 @@ static void trial_poll(uint32_t now_ms) {
         }
         settings_restart(now_ms, UPDATE_TRIAL_MS); /* any restart goes back */
     }
+}
+
+bool update_is_done(void) {
+    return up.done;
 }
 
 void update_poll(uint32_t now_ms) {

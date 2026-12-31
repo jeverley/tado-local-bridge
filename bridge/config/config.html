@@ -49,7 +49,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 :disabled{opacity:.6}
 dialog{border:1px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--text);max-width:26rem;width:calc(100% - 2rem)}
 dialog::backdrop{background:#0008}
-dialog input{width:100%}
+dialog input:not([type=checkbox]){width:100%}
 dialog #more{display:block;margin:0}
 dialog #more:empty{display:none}
 dialog #keys{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
@@ -110,6 +110,11 @@ const WHY = {
   "manual busy": "The command could not be sent. Try again shortly.",
   "manual not_known": "No data received from its devices yet.",
   "time_zone invalid": "The time zone rule is not valid.",
+  "keep_wifi not_here": "This bridge is reset with its button only.",
+  "keep_wifi busy": "Not now. New firmware is being checked. Try again in a minute.",
+  "keep_wifi not_kept": "The reset could not be started.",
+  "identity not_here": "The bridge has an identity already, or cannot generate one.",
+  "identity busy": "Not now. The bridge is saving a change or checking new firmware. Try again in a minute.",
   "window full": "The maximum number of apps is paired. Remove one first."
 };
 const DOOR = {
@@ -627,16 +632,38 @@ async function setListen(on) {
 }
 function drawLog() {
   return [el("section", {}, keysOf(button("Stop monitoring", () => setListen(false)), button("Delete network key", async () => {
-    if (await ask("Delete the network key?", "Another pairing will be needed to obtain it again. Traces of the key can remain in flash memory. Before passing the bridge on, erase its flash over USB.", [["yes", "Delete"]])) change("DELETE", "listener/key");
+    if (await ask("Delete the network key?", "Another pairing will be needed to obtain it again. Traces of the key can remain in flash memory. Before passing the bridge on, do a factory reset without keeping the Wi-Fi details.", [["yes", "Delete"]])) change("DELETE", "listener/key");
   })))];
 }
+async function makeIdentity() {
+  if (!await ask("Generate an identity?", "The bridge creates a serial number and a radio address, stores them and restarts. They are not issued by tado. Use them only with this bridge on its own or with your own server, never with tado's server. A factory reset removes them.", [["yes", "Generate"]])) return;
+  statusAt = 0;
+  change("POST", "identity");
+}
+function drawIdentity() {
+  if (home.identity !== "none") return [];
+  return [el("section", {}, el("h2", {textContent: "Bridge identity"}), soft("This bridge has no serial number. It needs one before it can control devices or connect to a server."),
+    soft("A generated identity does not work with tado's own server.", "needs"), keysOf(button("Generate identity", makeIdentity)))];
+}
+async function factoryReset() {
+  const keep = el("input", {type: "checkbox"});
+  if (!await ask("Reset the bridge?", "The bridge erases its settings, schedules, identity and paired devices, and restarts. Your devices must then be paired again. Without the Wi-Fi details the bridge opens its own Wi-Fi for the setup, with a new password on its screen or in its log over USB. This cannot be undone.", [["yes", "Erase everything"]], undefined,
+    el("label", {}, keep, "Keep the Wi-Fi details"))) return;
+  statusAt = 0;
+  const r = await change("POST", "reset", {keep_wifi: keep.checked});
+  if (r && !r.error) say(keep.checked ? "The bridge is being reset. Reload this page in a minute." : "The bridge is being reset. It then opens its own Wi-Fi for the setup.");
+}
+function drawReset() {
+  if (!home.can_reset) return [];
+  return [el("section", {}, el("h2", {textContent: "Factory reset"}), soft("Erases everything the bridge has stored. The firmware is kept."), keysOf(button("Factory reset", factoryReset)))];
+}
 function drawBridge() {
-  if (listening()) return [el("section", {}, ...rows(brief())), ...drawUpdate()];
+  if (listening()) return [el("section", {}, ...rows(brief())), ...drawUpdate(), ...drawReset()];
   const apps = home.apps ? [drawApps(), drawAccess()] : [drawAccess()];
   if (status && status.listening === false) apps.push(el("section", {}, el("h2", {textContent: "Radio monitoring"}), soft("Record the messages between another tado bridge and its devices."), keysOf(button("Start monitoring", () => setListen(true)))));
-  apps.push(...drawUpdate());
+  apps.push(...drawIdentity(), ...drawUpdate(), ...drawReset());
   if (!status) return [soft("Waiting for the bridge status."), ...apps];
-  return [el("section", {}, ...rows([...brief(),
+  return [el("section", {}, ...rows([...brief(), ...(home.serial ? [["Serial number", home.serial + (home.identity === "generated" ? " (generated)" : "")]] : []),
     ["Schedules", {none: "None", no_time_zone: "Time zone not set", no_time: "Waiting for the current time", running: "Active"}[status.schedules]],
     ["Changes", status.saved ? "All saved" : "Saving..."]])), drawTime(), ...apps];
 }

@@ -175,6 +175,10 @@ size_t bridge_update_status_get(char *out, size_t cap);
 /* --- The bridge itself ----------------------------------------------------- */
 /* Serial, the images on it and which one runs, uptime, why it last started. */
 void bridge_info_get(struct bridge_info *out);
+/* A made-up one, if the bridge has none and can. */
+bool bridge_identity_generate(void);
+/* Erases all that the bridge keeps, at a restart. */
+bool bridge_factory_reset(bool keep_wifi);
 /* At the radio's next quiet moment. */
 void bridge_restart(void);
 ```
@@ -211,13 +215,13 @@ An image with no server has none of these.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |
-| Core | 26 | Sending to a device, its messages, the device list, new devices, pairing window, network key, updates, identity, what the bridge is, restart, light, log, borrowing memory, whether the network and the device list are there |
+| Core | 28 | Sending to a device, its messages, the device list, new devices, pairing window, network key, updates, identity and making one up, what the bridge is, restart, factory reset, light, log, borrowing memory, whether the network and the device list are there |
 | Model | 10 | Storage, whether an update is confirmed, locks, a device's serial, random numbers |
 | Coordinator | 1 | Removing a device |
 | Matter | 1 | Why the board started |
 | Config page | 1 | SHA-256, for the integrations' key |
 | The server, HomeKit | 1 | The clock |
-| **Total** | **40** | |
+| **Total** | **42** | |
 
 The status page needs none of its own. The page's build, server and uptime come from `bridge_info_get()`, with the serial and the images.
 

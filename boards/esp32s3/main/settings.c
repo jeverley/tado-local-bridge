@@ -18,6 +18,7 @@
 #define SPACE    "network"
 #define WIFI     "wifi"
 #define PASSWORD "setup"
+#define RESET    "reset" /* its own space, with one value of the same name */
 
 #if CONFIG_BRIDGE_NETWORK_WIFI
 _Static_assert(sizeof CONFIG_BRIDGE_WIFI_NAME <= WIFI_NAME_MAX,
@@ -91,6 +92,76 @@ bool settings_setup_password_get(char out[SETUP_PASSWORD_MAX]) {
     }
     out[sizeof r] = '\0';
     return blob_write(PASSWORD, out, SETUP_PASSWORD_MAX);
+}
+
+/* --- The factory reset --------------------------------------------------------------- */
+enum { RESET_ALL = 1, RESET_KEEP_WIFI };
+
+bool settings_reset_ask(bool keep_wifi) {
+    nvs_handle_t h;
+    bool         ok = false;
+    if (nvs_open(RESET, NVS_READWRITE, &h) == ESP_OK) {
+        ok = nvs_set_u8(h, RESET, keep_wifi ? RESET_KEEP_WIFI : RESET_ALL) == ESP_OK
+             && nvs_commit(h) == ESP_OK;
+        nvs_close(h);
+    }
+    return ok;
+}
+
+bool settings_reset_is_asked(bool *keep_wifi) {
+    nvs_handle_t h;
+    uint8_t      v = 0;
+    if (nvs_open(RESET, NVS_READONLY, &h) == ESP_OK) {
+        (void)nvs_get_u8(h, RESET, &v); /* 0 if there is none */
+        nvs_close(h);
+    }
+    *keep_wifi = v == RESET_KEEP_WIFI;
+    return v == RESET_ALL || v == RESET_KEEP_WIFI;
+}
+
+static bool space_clear(const char *name) {
+    nvs_handle_t h;
+    bool         ok = false;
+    if (nvs_open(name, NVS_READWRITE, &h) == ESP_OK) {
+        ok = nvs_erase_all(h) == ESP_OK && nvs_commit(h) == ESP_OK;
+        nvs_close(h);
+    }
+    return ok;
+}
+
+/* The next space that has to go, whoever's it is. False if there is none. One without a name is
+ * damage that no handle reaches. */
+static bool space_find(char name[NVS_NS_NAME_MAX_SIZE]) {
+    nvs_iterator_t it    = NULL;
+    bool           found = false;
+    for (esp_err_t e = nvs_entry_find(NVS_DEFAULT_PART_NAME, NULL, NVS_TYPE_ANY, &it);
+         e == ESP_OK && !found;
+         e = nvs_entry_next(&it)) {
+        nvs_entry_info_t info;
+        if (nvs_entry_info(it, &info) == ESP_OK && info.namespace_name[0] != '\0'
+            && strcmp(info.namespace_name, RESET) != 0 && strcmp(info.namespace_name, SPACE) != 0) {
+            strlcpy(name, info.namespace_name, NVS_NS_NAME_MAX_SIZE);
+            found = true;
+        }
+    }
+    nvs_release_iterator(it);
+    return found;
+}
+
+#define SPACES_MAX 254u /* that NVS can have */
+
+bool settings_clear_but_wifi(void) {
+    char name[NVS_NS_NAME_MAX_SIZE];
+    for (unsigned i = 0; i < SPACES_MAX && space_find(name); i++) {
+        if (!space_clear(name)) {
+            return false;
+        }
+    }
+    return space_clear(RESET);
+}
+
+bool settings_erase(void) {
+    return nvs_flash_erase() == ESP_OK && nvs_flash_init() == ESP_OK; /* it closes it first */
 }
 
 /* Any other value is what the memory had when the power came on. */

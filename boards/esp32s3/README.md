@@ -14,7 +14,8 @@ A first step: the bridge framework (`bridge/`) runs on an ESP32-S3, so far only 
 | The time | Works: from the time server the router names, or a public one. The IB01's own checks of each answer (`network/coord_sntp.c`) |
 | Config page | Works: `http://<address>/`, as on the IB01. The log has the address |
 | Updates | From the config page, with the old image back if the new one fails. In the emulator only so far |
-| Bridge identity and network | Read from the partition `radio`, if they are there. Nothing puts them there yet, except in the emulator |
+| Bridge identity | None at first. The config page can generate one, which stays until a factory reset ([`docs/config-page.md`](../../docs/config-page.md), "A generated identity"). In the emulator only so far |
+| Its network | Read from the partition `radio`, if it is there. Nothing puts it there yet, except in the emulator |
 | Server | None: the framework runs the home itself |
 
 `main/` and `devices/` provide `bridge/include/board_interface.h`, and one task calls all of the framework (`main/main.c`). `BRIDGE_SEND` is 0, as on the IB01.
@@ -31,12 +32,13 @@ Work in `boards/esp32s3`. There are two images, one for each radio, and both hav
 
 ### Wi-Fi
 
-1. With no Wi-Fi details the board opens a network of its own, `bridge-setup`. The log over USB (`idf.py -B build/<folder> monitor`) has its password, which is made up at the first start and stays. Heltec's V4 has it on its screen. Write it down if the board goes somewhere else.
+1. With no Wi-Fi details the board opens a network of its own, `bridge-setup`. The log over USB (`idf.py -B build/<folder> monitor`) has its password, which is made up at the first start and stays until a factory reset without "Keep the Wi-Fi details". Heltec's V4 has it on its screen. Write it down if the board goes somewhere else.
 2. Join it with a phone and open `http://192.168.4.1/`. Choose your Wi-Fi, which has to be a 2.4 GHz one, and give its password.
 3. The board restarts and joins it. Your router lists it as `bridge`, with its address.
 
-- **To change it:** hold the board's button for 5 s and let go. It opens its own network again, for 10 minutes. It never does so by itself once it has details, also when the Wi-Fi is lost.
-- **The details are not encrypted** in the board's flash. Erase it before you give the board away (`idf.py erase-flash`), which also removes the bridge's rooms and the listener's key.
+- **To change it:** hold the board's button for 10 to 20 s and let go. The light flashes from 10 s on, and the Heltec's screen says so. It opens its own network again, for 10 minutes. From 20 s on it is the factory reset. It never does so by itself once it has details, also when the Wi-Fi is lost.
+- **The details are not encrypted** in the board's flash. Before you give the board away do a factory reset, which also removes the bridge's rooms, its identity and the listener's key: on the config page under Bridge, without "Keep the Wi-Fi details", or by holding the button for 20 s ([`docs/config-page.md`](../../docs/config-page.md), "The factory reset"). If the details were built in, erase the flash instead (`idf.py erase-flash`), as they are in the firmware.
+- **The BOOT button's pin can be pulled by a USB program.** On a board with a serial chip, a terminal that holds DTR on and RTS off may look like a held button **[I]**. After 20 s, once it lets go, that would be a factory reset.
 - **They can be built in** with `idf.py menuconfig`, "Bridge". The password is then in `sdkconfig`, which git ignores, and in the image in `build/`. Share neither. What a phone gave goes first.
 
 ### The first flash

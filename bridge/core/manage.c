@@ -155,6 +155,14 @@ void bridge_info_get(struct bridge_info *out) {
     board_info_get(out);
 }
 
+bool bridge_identity_generate(void) {
+    return board_identity_generate();
+}
+
+bool bridge_factory_reset(bool keep_wifi) {
+    return board_factory_reset(keep_wifi);
+}
+
 void bridge_restart(void) {
     board_restart();
 }

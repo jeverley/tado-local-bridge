@@ -34,9 +34,10 @@ static bool     has_rule, has_time, saved;
 static uint32_t up_s = 90061;
 static bool     takes_updates, on_trial;
 static const char *bridge_serial = "";
+static bool        can_generate, is_generated, can_reset;
 static const char *rule = "";
 void bridge_info_get(struct bridge_info *out) {
-    *out = (struct bridge_info){.up_s = up_s, .server = "with no server", .takes_updates = takes_updates, .on_trial = on_trial};
+    *out = (struct bridge_info){.up_s = up_s, .server = "with no server", .takes_updates = takes_updates, .on_trial = on_trial, .can_generate = can_generate, .is_generated = is_generated, .can_reset = can_reset};
     snprintf(out->serial, sizeof out->serial, "%s", bridge_serial);
     memcpy(out->build, "abc1234", sizeof out->build);
 }

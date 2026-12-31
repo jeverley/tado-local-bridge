@@ -8,7 +8,8 @@
  * store_layout.h gives (boards/ib01/store_port.c on the IB01, flash models with power
  * cuts in tests/host/test_store.c and test_identity.c, the sector image in
  * tools/identity/identity.c).
- * Radio task only on the bridge (it owns SPI1).
+ * Radio task only on the IB01 (it owns SPI1). On the ESP32-S3 the bridge's task
+ * writes a generated identity, while the radio's task has no record to write.
  *
  * Power-cut rules [I]:
  *   - A slotted record is written to the older or invalid slot: erase,
@@ -75,10 +76,12 @@ uint32_t store_crc32(const uint8_t *p, size_t n);
  * 3) auth/token credential, at STORE_AT_ID. Written once at
  * provisioning by the host tool (tools/identity/), which links this file
  * and calls store_id_write() against an image of the two sectors; the
- * firmware only loads it (its flash driver refuses writes there).
+ * IB01's firmware only loads it (its flash driver refuses writes there). A
+ * board without a tado identity can write one that it made up, once, when
+ * its owner asks (identity_make(), radio/identity.h): that is version 4.
  *
- * Three versions under one magic, one slot rule: a slot holds a version 1,
- * 2 or 3 record, the newest slot of any version is the identity, and a
+ * Four versions under one magic, one slot rule: a slot holds a version 1,
+ * 2, 3 or 4 record, the newest slot of any version is the identity, and a
  * write goes to the slot that is not the newest of any version (with the
  * next seq above both). A firmware from before #39 knows version 1 only, one
  * from before #59 versions 1 and 2: for them a record of a later version
@@ -93,11 +96,13 @@ uint32_t store_crc32(const uint8_t *p, size_t n);
 #define STORE_ID_V1         1u          /* serial, EUI-64 */
 #define STORE_ID_V2         2u          /* serial, EUI-64, Ethernet MAC (#39) */
 #define STORE_ID_V3         3u          /* serial, EUI-64, MAC or zero, credential (#59) */
+#define STORE_ID_V4         4u          /* serial, EUI-64, both made up by the bridge itself */
 #define STORE_ID_SERIAL_MAX 16u
 #define STORE_ID_CRED_LEN   16u
 #define STORE_ID_LEN_V1     24u /* serial[16] ASCII, zero padded | EUI-64[8] */
 #define STORE_ID_LEN_V2     30u /* the version 1 payload | MAC[6] */
 #define STORE_ID_LEN_V3     46u /* the version 2 payload (MAC all zero: none) | credential[16] */
+#define STORE_ID_LEN_V4     STORE_ID_LEN_V1 /* the version 1 payload: the version is the mark */
 #define STORE_ID_LEN_MAX    STORE_ID_LEN_V3
 
 struct store_id {
@@ -107,6 +112,7 @@ struct store_id {
     uint8_t mac[6];                           /* transmission order; zero without has_mac */
     bool    has_cred;                         /* version 3: cred is the auth/token credential */
     uint8_t cred[STORE_ID_CRED_LEN];          /* TLV 0x0007's value; zero without has_cred */
+    bool    is_generated; /* version 4: not tado's, and never to go to tado's own server */
 };
 
 /* Is this an identity the bridge may use? Serial: 3 to 16 characters, two
@@ -116,16 +122,16 @@ struct store_id {
  * radio/mac.c mac_eui_suffix). MAC, if has_mac: unicast (bit 0 of the first
  * octet clear) and not all zero; without has_mac it must be all zero.
  * Credential, if has_cred: neither all 0x00 nor all 0xFF (blank or erased);
- * without has_cred it must be all zero. */
+ * without has_cred it must be all zero. A generated one has neither MAC nor
+ * credential, so it cannot pass for a real one at tado's server. */
 bool store_id_valid(const struct store_id *id);
-/* Payload layout: version 3 if id->has_cred, else version 2 if id->has_mac,
- * else version 1. False (and p, *version, *len zeroed) if
- * !store_id_valid(id). */
+/* Payload layout: version 4 if id->is_generated, version 3 if id->has_cred, else version 2 if
+ * id->has_mac, else version 1. False (and p, *version, *len zeroed) if !store_id_valid(id). */
 bool store_id_pack(const struct store_id *id,
                    uint8_t                p[STORE_ID_LEN_MAX],
                    uint16_t              *version,
                    uint16_t              *len);
-/* p holds STORE_ID_LEN_V1, _V2 or _V3 bytes as the version says. Version 3:
+/* p holds STORE_ID_LEN_V1, _V2, _V3 or _V4 bytes as the version says. Version 3:
  * has_mac if the MAC field is not all zero, has_cred always. False (and
  * *out zeroed) if the payload does not make a valid identity: unknown
  * version, padding not zero, serial, EUI-64, MAC or credential refused by
@@ -137,8 +143,10 @@ bool store_id_unpack(uint16_t version, const uint8_t *p, struct store_id *out);
  * in its place: a newest record that is refused leaves the bridge without
  * identity. *version (if not NULL): the record's version. */
 bool store_id_load(struct store_id *out, uint32_t *seq, uint16_t *version);
-/* Host provisioning tool only: on the bridge, boards/ib01/mx25r.c panics on a
- * write to the identity sectors. Refuses an invalid identity. */
+/* Is there any identity record at all, valid or not? As store_net_probe(). */
+bool store_id_probe(bool *any);
+/* The host's provisioning tool and identity_make() only: on the IB01, boards/ib01/mx25r.c panics on
+ * a write to the identity sectors. Refuses an invalid identity. */
 bool store_id_write(const struct store_id *id, uint32_t *seq);
 
 /* --- Network record -------------------------------------------------------- */

@@ -84,7 +84,9 @@ bool board_pairing_is_open(void);
 /* --- Identity and network key -------------------------------------------------- */
 /* As bridge_server.h has them. */
 enum bridge_identity_state board_identity_get(const struct store_id **out);
-bool                       board_network_key_get(uint8_t out[BRIDGE_KEY_LEN]);
+/* As bridge_manage.h has it. False on a board that comes with an identity. */
+bool board_identity_generate(void);
+bool board_network_key_get(uint8_t out[BRIDGE_KEY_LEN]);
 
 /* --- Updates --------------------------------------------------------------------- */
 /* The same, for one block at a time. */
@@ -99,6 +101,8 @@ size_t board_update_status_get(char *out, size_t cap);
 void board_info_get(struct bridge_info *out);
 /* At the radio's next quiet moment, so that no flash write is cut short. */
 void board_restart(void);
+/* As bridge_manage.h has it. False on a board where only a button does it. */
+bool board_factory_reset(bool keep_wifi);
 /* The light that shows the server's connection. */
 void board_light_set(bool on);
 

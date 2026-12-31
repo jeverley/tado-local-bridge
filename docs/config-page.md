@@ -26,7 +26,7 @@ flowchart LR
 | Zones | See a zone that is new, and put its device in with another. See why a device that has paired has no zone yet, and give it one. Rename a zone. Choose its measuring device, if it has more than one, and its Zone Controller. Give each zone and the hot water a weekly schedule ([`schedules.md`](schedules.md)). Go from a zone to one of its devices or to its controller's settings. With no app paired, add one |
 | Devices | Put a device in a zone or in a new one, set its temperature offset, remove it |
 | Heating | Say what each wall thermostat switches, whether there is a hot water tank (with a Zone Controller on OpenTherm: hot water control) and what switches it, and for each Zone Controller how it is connected and, for OpenTherm, the highest water temperature or none ([`boiler-connection.md`](boiler-connection.md)) |
-| Bridge | See how the bridge is doing: its firmware, how long it has run, how many devices need something, whether schedules run and whether all changes are saved. Set the time zone. With a local protocol that has apps, such as Matter: add one with a code, see them and remove one ([`local-apps.md`](local-apps.md)). Update the firmware from a file, on a board that takes updates ([`coordinator.md`](coordinator.md), "Updating the bridge") |
+| Bridge | See how the bridge is doing: its firmware, how long it has run, how many devices need something, whether schedules run and whether all changes are saved, and its serial number. Set the time zone. Generate an identity, on a board that has none ("A generated identity"). Reset an ESP32-S3 ("The factory reset"). With a local protocol that has apps, such as Matter: add one with a code, see them and remove one ([`local-apps.md`](local-apps.md)). Update the firmware from a file, on a board that takes updates ([`coordinator.md`](coordinator.md), "Updating the bridge") |
 
 **The firmware, the running time and the count of devices also show before it is unlocked,** so that the owner can look without going to the bridge. They name no zone and no device.
 
@@ -141,6 +141,27 @@ stateDiagram-v2
 - **A short press alone unlocks.** Holding the same button for 1 s opens the pairing window (`boards/ib01/app.c`) **[D]**, and that must not unlock anything, as somebody else may be waiting. In an image with a server a short press does nothing **[D]**.
 - **The pairing LED shows that a browser waits,** with two short flashes every 2 seconds, so that the owner does not press for a stranger.
 
+## A generated identity
+
+A bridge needs a serial and a radio address before it can send to a device or sign in to a server. A tado bridge has tado's own. An ESP32-S3 has none, so its owner can have one made up under Bridge, with **Generate identity** (jeverley, 2026-12-31: `decisions.md`, "No made-up identity by itself"). The bridge then restarts and uses it. Built, and tested on the host, in a browser and in the emulator only.
+
+- **What it is:** "IB" and ten random digits, as tado's are, and a random address that starts `00 1b c5`, which the devices' protocol asks for (`identity_make()`, `radio/identity.c`). A generated serial could by chance be that of a real bridge. That matters on tado's server alone.
+- **It is marked as generated,** by a version of its own of the identity record (version 4: `boards/ib01/design.md`, "Payloads"). Such a record cannot hold the secret that tado's own server asks for at the sign-in, so an image for that server refuses it already (`store_id_valid()`). The choice of a server, once it is built, has to look at the mark too (`is_generated`).
+- **Only a factory reset changes it** (jeverley, 2026-12-31). It is made only if the storage has no identity record, so none is replaced, also not one whose contents are damaged. After the reset the page offers the button again.
+- **Who may:** the unlocked page alone, not a program with the integrations' key. Not while a change is being saved, or new firmware is on trial, as the restart would undo either, and not while the board listens to another bridge.
+- **If the power goes meanwhile,** the bridge has a whole identity at the next start, or none and the button again.
+
+## The factory reset
+
+On an ESP32-S3 (jeverley, 2026-12-31), as "Factory reset" under Bridge, also while the board listens. The board's button does it too. Built, and tested on the host, in a browser and in the emulator only (`boards/esp32s3/main/factory_reset.c`).
+
+- **What goes:** the identity, the network with its key and devices, all that the framework keeps (zones, schedules, apps, the integrations' key), and the listener's key and switch. The firmware stays, and Wi-Fi details that were built into it. The password of the board's own network for the set-up goes with the Wi-Fi details, and the next one is new.
+- **The Wi-Fi details** go too, unless **Keep the Wi-Fi details** is ticked. It is not ticked at first: forgetting it costs a new set-up, and the other way round a password would stay on a board that is given away. Then the settings storage itself is erased, so no traces stay. With the details kept, old contents of that storage can.
+- **How:** the bridge notes the reset and restarts, and erases all of it before anything has read it. A reset that a power cut stopped goes on at the next start. For the last step, in which the note itself goes, there is a mark in the radio's partition (`tests/host/test_factory_reset.c` cuts at each step).
+- **Who may:** as with the identity, the unlocked page alone. Not while new firmware is on trial or about to start, as the other image may not know the note, and no update can end once the reset is asked for. The same goes for the button, and then only the log says so.
+- **The button** (`main/press.h`): held for 10 s and let go, it opens the Wi-Fi setup (jeverley, 2026-12-31; was: 5 s, too near to a hold that is to open the pairing window). Held for 20 s and let go, it is the factory reset, and nothing is kept, as it cannot ask. The light flashes slowly from 10 s, fast from 17 s and stays on from 20 s, and the Heltec's screen says what letting go would do. Cutting the power cancels it.
+- **The IB01's reset** is its own button alone, and keeps the identity, which is tado's (`boards/ib01/design.md`, "Implementation: factory reset (P6)"). Its page has no such section (`can_reset`).
+
 ## What protects it
 
 | Against | How |
@@ -151,7 +172,7 @@ stateDiagram-v2
 | A zone name with code in it | Names are shown as text, never as part of the page |
 | Being kept busy | One connection at a time with a time limit, at the lowest priority. On the ESP32 that is 20 s without progress and 300 s in all, for the listener's log |
 
-**Other programs** have a key of their own, which opens none of the page's requests. They and the page make the same requests for the home ([`integration-api.md`](integration-api.md)), and three of those are for the unlocked page alone: to make a key, to remove it, and to add an app.
+**Other programs** have a key of their own, which opens none of the page's requests. They and the page make the same requests for the home ([`integration-api.md`](integration-api.md)), and five of those are for the unlocked page alone: to make a key, to remove it, to add an app, to generate an identity, and the factory reset.
 
 **The gap that is left:** the page is not encrypted. Someone who can listen on the home network while it is unlocked could use the key until it locks, also to install firmware ([`coordinator.md`](coordinator.md), "Updating the bridge").
 
@@ -199,13 +220,15 @@ Heltec's V4 has a small one, 128 by 64 dots, on which four lines of 16 signs fit
 
 | When | It says |
 | :--- | :--- |
+| The button is held for 10 s | "Let go to set up the Wi-Fi. Hold on for a factory reset." |
+| It is held for 20 s | "Let go to erase everything. To cancel, cut the power." |
 | The board's own Wi-Fi is on, for the set-up | That network's name and password, and the address to open then |
 | A browser waits for the button | To press PRG |
 | Else | The board's address or "No Wi-Fi", whether it listens, how many messages it could read, and how long ago it last heard a frame of any tado network |
 
 - **It lights for a minute** after a start, a new address and a short press of the button, and as long as a browser waits. In the set-up it is 10 minutes. Its dots wear, and it may disturb the radio **[I]**, so it is dark the rest of the time.
 - **To find a good place for the board,** carry it about and look at "Last ... ago". A device reports about every half hour (`bridge/include/bridge.h`, `BRIDGE_QUIET_S`) **[I]**, so give each place time. **It counts every good frame,** also those of your tado bridge and of a neighbour's, so keep away from the tado bridge. Which devices are heard is on the page's Log tab.
-- **It never shows a key, a serial number or a room's name.** The password is that of the board's own Wi-Fi, which is on only for the set-up. It stays the same for later ones, so do not set the board up where a stranger can read it.
+- **It never shows a key, a serial number or a room's name.** The password is that of the board's own Wi-Fi, which is on only for the set-up. It stays the same for later ones until a factory reset that does not keep the Wi-Fi details, so do not set the board up where a stranger can read it.
 - **If it does not answer,** at neither level of its power pin, it is held in reset and so dark, the log says so, and the bridge runs on without it until the next start.
 
 The code is `boards/esp32s3/main/screen.c`, with Espressif's driver, and `screen_text.c`. The font is `font8x8`, in the public domain.

@@ -29,6 +29,8 @@ api "$at/api/v1/zones/1" | grep -q '"name":"By curl"' || bad "what was changed"
 [ "$(change PATCH zones/1 '{"name":"By curl"')" = $'{"error":"not_json"}\n400' ] || bad "no JSON"
 [ "$(change POST zones/1 '{}')" = $'{"error":"not_allowed"}\n405' ] || bad "a method"
 [ "$(change POST key '')" = $'{"error":"needs_button"}\n403' ] || bad "another key"
+[ "$(change POST reset '{"keep_wifi":true}')" = $'{"error":"needs_button"}\n403' ] || bad "a reset"
+[ "$(change POST identity '')" = $'{"error":"needs_button"}\n403' ] || bad "an identity"
 long=$(printf '%09000d' 0)
 [ "$(change PATCH zones/1 "$long")" = $'{"error":"too_long"}\n413' ] || bad "a long one"
 api -T - -X PATCH "$at/api/v1/zones/1" <<< '{}' | grep -q 'no_length"}$' || bad "of no length"

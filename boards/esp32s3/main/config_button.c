@@ -1,21 +1,17 @@
 /* The button and the light of the config page (bridge/include/config_page.h): a pin
  * each, or none (Kconfig.projbuild). */
 #include "config_page.h"
+#include "factory_reset.h"
 #include "network.h"
+#include "press.h"
 #include "screen.h"
 #include "settings.h"
-
-#include "button.h"
 
 #include "driver/gpio.h"
 #include "sdkconfig.h"
 
 #define BUTTON CONFIG_BRIDGE_CONFIG_BUTTON
 #define LIGHT  CONFIG_BRIDGE_CONFIG_LIGHT
-
-#define POLL_MS  10u
-#define HOLD_MS  1000u /* a longer press is none, as on the IB01 */
-#define SETUP_MS 5000u /* this long opens the Wi-Fi setup */
 
 static struct button button;
 
@@ -52,33 +48,39 @@ void config_button_poll(uint32_t now_ms) {
     press_when_asked(now_ms);
 #endif
 #if BUTTON >= 0
-    static bool     held;
-    static uint32_t last_ms, down_ms;
-    static bool     was_down, restarts;
-    static uint32_t restart_from_ms;
+    static uint32_t last_ms, restart_from_ms;
+    static bool     restarts;
     if (restarts) {
         settings_restart(now_ms, restart_from_ms);
         return;
     }
-    if (now_ms - last_ms >= POLL_MS) {
-        last_ms             = now_ms;
-        const bool     down = gpio_get_level(BUTTON) == 0;
-        const unsigned ev   = button_poll(&button, down, HOLD_MS / POLL_MS);
-        /* Once it is let go, as the BOOT button held at a start can start the loader instead. */
-        if (was_down && !down && now_ms - down_ms >= SETUP_MS) {
-            settings_setup_ask();
-            restarts        = true;
-            restart_from_ms = now_ms;
-        }
-        down_ms  = was_down ? down_ms : now_ms;
-        was_down = down;
-        if (button_is_short(ev, &held)) {
-            config_page_press();
-            screen_wake();
+    if (now_ms - last_ms >= PRESS_POLL_MS) {
+        last_ms = now_ms;
+        switch (press_poll(&button, gpio_get_level(BUTTON) == 0)) {
+            case PRESS_SHORT:
+                config_page_press();
+                screen_wake();
+                break;
+            case PRESS_SETUP:
+                settings_setup_ask();
+                restarts        = true;
+                restart_from_ms = now_ms;
+                break;
+            case PRESS_RESET: /* it cannot ask whether the Wi-Fi details are to stay */
+                (void)factory_reset_ask(false);
+                break;
+            default:
+                break;
         }
     }
 #endif
 #if LIGHT >= 0
-    (void)gpio_set_level(LIGHT, config_page_light_is_on(now_ms));
+    const enum button_led led = press_led(&button);
+    (void)gpio_set_level(
+        LIGHT, led == BUTTON_LED_NORMAL ? config_page_light_is_on(now_ms) : led == BUTTON_LED_ON);
 #endif
+}
+
+enum press config_button_now(void) {
+    return press_now(&button);
 }

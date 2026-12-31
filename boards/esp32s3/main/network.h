@@ -7,6 +7,8 @@
  * How it connects is chosen by which file is built (CMakeLists.txt):
  * network_wifi.c, or network_emulator.c. */
 
+#include "press.h"
+
 #include "esp_err.h"
 
 #include <stdbool.h>
@@ -46,8 +48,10 @@ void time_client_ask(void); /* now, as there is a network. From any task */
 /* web_socket.c: the config page on port 80. */
 void web_socket_poll(uint32_t now_ms);
 
-/* config_button.c: the config page's button and light. Held for 5 s, the button opens the setup. */
-void config_button_start(void);
-void config_button_poll(uint32_t now_ms);
+/* config_button.c: the config page's button and light. How long the button is held
+ * decides what it does (press.h). */
+void       config_button_start(void);
+void       config_button_poll(uint32_t now_ms);
+enum press config_button_now(void); /* for the screen */
 
 #endif

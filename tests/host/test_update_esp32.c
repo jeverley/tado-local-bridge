@@ -68,6 +68,10 @@ void network_address_get(char text[NETWORK_ADDRESS_MAX]) {
 bool network_setup_is_on(void) {
     return false;
 }
+static bool resets;
+bool        factory_reset_is_asked(void) {
+    return resets;
+}
 static bool saved = true;
 void settings_restart(uint32_t now, uint32_t since) {
     restarts += saved || now - since >= 10000u;
@@ -135,6 +139,12 @@ static void test_image(void) {
     on_trial = true;
     CHECK_EQ(put(0, 1024, true), BRIDGE_UPDATE_REFUSED);
     on_trial = false;
+    /* Nor may one end once a factory reset is asked for. */
+    CHECK_EQ(put(0, 1024, true), BRIDGE_UPDATE_CONTINUE);
+    resets = true;
+    CHECK_EQ(put(1, 904, false), BRIDGE_UPDATE_REFUSED);
+    CHECK(selects == 0 && open_n == 0);
+    resets = false;
     /* A block sent again counts once, also the last one. */
     for (uint32_t i = 0; i < 4u; i++) {
         CHECK_EQ(put(i, 1024, true), BRIDGE_UPDATE_CONTINUE);

@@ -69,6 +69,12 @@ void board_info_get(struct bridge_info *out) {
     memset(out, 0, sizeof *out);
 }
 void board_restart(void) {}
+bool board_factory_reset(bool keep_wifi) {
+    return keep_wifi;
+}
+bool board_identity_generate(void) {
+    return false;
+}
 bool board_pairing_request(bool open, uint32_t secs) {
     return false;
 }

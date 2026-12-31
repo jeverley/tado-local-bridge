@@ -37,7 +37,7 @@ struct config_edit {
     uint16_t           one;
     uint8_t            in, field, wrong;
     bool               has_body;
-    uint32_t           seen;    /* a bit for each field */
+    uint64_t           seen;    /* a bit for each field */
     uint8_t            dev;     /* what they say */
     bool               is_gone; /* there is no such device */
     bool               yes;

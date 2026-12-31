@@ -131,7 +131,8 @@ void screen_poll(uint32_t now_ms) {
     looked_ms = now_ms;
     char                address[NETWORK_ADDRESS_MAX];
     static char         password[SETUP_PASSWORD_MAX];
-    struct screen_facts f = {.asks     = config_page_is_waiting(),
+    struct screen_facts f = {.press    = config_button_now(),
+                             .asks     = config_page_is_waiting(),
                              .is_setup = network_setup_is_on(),
                              .password = password,
                              .address  = address};
@@ -144,10 +145,12 @@ void screen_poll(uint32_t now_ms) {
     if (f.is_setup && password[0] == '\0') {
         (void)settings_setup_password_get(password);
     }
-    const bool on = screen_light_poll(
-        &light, now_ms, woken || is_new || f.asks, f.is_setup ? SCREEN_SETUP_MS : SCREEN_LIT_MS);
-    woken       = false;
-    esp_err_t e = ESP_OK;
+    const bool on = screen_light_poll(&light,
+                                      now_ms,
+                                      woken || is_new || f.asks || f.press >= PRESS_SETUP,
+                                      f.is_setup ? SCREEN_SETUP_MS : SCREEN_LIT_MS);
+    woken         = false;
+    esp_err_t e   = ESP_OK;
     if (on) {
         const struct bridge_listener *l = bridge_listener_get();
         char                          text[SCREEN_LINES][SCREEN_SIGNS + 1u];

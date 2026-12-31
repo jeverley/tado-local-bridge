@@ -191,9 +191,29 @@ bool kvs_is_written(enum kvs_store s, uint32_t state) {
 /* What the bridge says of itself (bridge/core/manage.c). */
 static uint32_t info_up_s = 183960u;
 static bool     info_takes_updates;
+static void     info_identity_get(struct bridge_info *out);
 void            bridge_info_get(struct bridge_info *out) {
     *out = (struct bridge_info){
         .build = "abc1234", .server = "beside its own server", .up_s = info_up_s, .takes_updates = info_takes_updates};
+    info_identity_get(out);
+}
+
+static bool info_can_generate, info_can_reset;
+bool        bridge_factory_reset(bool keep_wifi) {
+    (void)keep_wifi;
+    return true;
+}
+static char info_serial[BRIDGE_INFO_SERIAL_MAX];
+bool        bridge_identity_generate(void) {
+    strcpy(info_serial, "IB0000000001");
+    info_can_generate = false;
+    return true;
+}
+static void info_identity_get(struct bridge_info *out) {
+    out->can_reset    = info_can_reset;
+    out->can_generate = info_can_generate;
+    out->is_generated = info_serial[0] != '\0';
+    strcpy(out->serial, info_serial);
 }
 
 /* The ids of the slots' devices (bridge/model/device_slot.c). */

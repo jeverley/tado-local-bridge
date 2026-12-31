@@ -51,7 +51,7 @@ menu "Bridge"
         default 0
         help
             Unlocks the page for the browser that asks (docs/config-page.md). It
-            joins the pin to ground. Held for 5 s it opens the Wi-Fi setup. 0 is the BOOT button that most development
+            joins the pin to ground. Held for 10 s it opens the Wi-Fi setup, and for 20 s it is the factory reset. 0 is the BOOT button that most development
             boards have. -1: none, and the page stays locked.
 
     config BRIDGE_CONFIG_LIGHT

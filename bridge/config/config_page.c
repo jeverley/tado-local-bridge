@@ -371,7 +371,8 @@ static void api_start(struct config_page_request *r) {
     r->is_reads = strcmp(method, "GET") == 0;
     if (r->is_reads ? of.kind >= STATE_READABLE : !config_edit_start(&r->edit, &of, method)) {
         says(r, 405, "not_allowed");
-    } else if (is_listening() && of.kind != STATE_BRIDGE && of.kind != STATE_LISTENER_KEY) {
+    } else if (is_listening() && of.kind != STATE_BRIDGE && of.kind != STATE_LISTENER_KEY
+               && of.kind != STATE_RESET) {
         says(r, 409, "listening"); /* it has no home of its own */
     } else if (!r->is_reads && (r->is_too_long || r->is_unmeasured)) {
         says(r, r->is_too_long ? 413u : 411u, r->is_too_long ? "too_long" : "no_length");
