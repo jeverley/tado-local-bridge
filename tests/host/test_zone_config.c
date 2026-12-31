@@ -1669,18 +1669,28 @@ static void test_tell_gathers(void) {
     CHECK_EQ(s, 30);
 }
 
-/* One that was silent all the while is told once it is heard, and as often again. */
+/* One that was silent all the while is told once it is heard. */
 static void test_tell_returns(void) {
     uint8_t z = 0;
     start();
     CHECK_EQ(zone_config_create("Hall", 1, &z), ZONE_CONFIG_OK);
-    for (unsigned n = 0; n < 2u; n++) {
-        for (unsigned i = 0; i < ZONE_CONFIG_TELL_MAX; i++) {
-            CHECK(TELLS(1, 61));
-        }
-        CHECK(!tells_within(7000));
-        device_heard(1, uptime_s);
+    for (unsigned i = 0; i < ZONE_CONFIG_TELL_MAX; i++) {
+        CHECK(TELLS(1, 61));
     }
+    CHECK(!tells_within(7000));
+    device_heard(1, uptime_s);
+    CHECK(TELLS(1, 1) && !tells_within(59) && TELLS(1, 1));
+    /* It is heard and never hears us, for a day: no more. */
+    for (unsigned i = 0; i < 144u; i++) {
+        CHECK(!tells_within(600));
+        device_heard(1, uptime_s);
+        device_reach_update(uptime_s);
+    }
+    /* But if it was away again. */
+    CHECK(!tells_within(BRIDGE_QUIET_S + 60u));
+    device_reach_update(uptime_s);
+    CHECK(!tells_within(60));
+    device_heard(1, uptime_s);
     CHECK(TELLS(1, 1) && reads_both(1, z));
     CHECK(!tells_within(600) && zone_config_due_get() == 0u);
 }
@@ -1741,6 +1751,36 @@ static void test_tell_order(void) {
     CHECK(TELLS(4, 12));
 }
 
+/* A measuring device that has read something else is no news to its controller, which would pause. */
+static void test_tell_offset(void) {
+    start_order();
+    CHECK_EQ(zone_config_offset_set(1, 50), ZONE_CONFIG_OK);
+    CHECK(TELLS(1, 12) && reads_both(1, 2) && zone_config_due_get() == 0u && !tells_within(600));
+}
+
+/* However many are told again and again, each is told once first. */
+static void test_tell_first(void) {
+    enum { FROM = 20, MANY = 14 };
+    start();
+    for (uint8_t d = FROM; d < FROM + MANY; d++) {
+        uint8_t z = 0;
+        char    serial[13], name[8];
+        snprintf(serial, sizeof serial, "VA12345679%02u", d);
+        snprintf(name, sizeof name, "Room %u", d);
+        port_gone &= ~((uint64_t)1 << d);
+        is_new(d, serial);
+        CHECK_EQ(zone_config_create(name, d, &z), ZONE_CONFIG_OK);
+        if (d == FROM) {
+            CHECK_EQ(zone_config_device_set(1, z), ZONE_CONFIG_OK);
+        }
+    }
+    unsigned n = 0;
+    while (tells_within(12) && told_dev() != 1u) {
+        n++;
+    }
+    CHECK_EQ(n, MANY);
+}
+
 /* A controller that loses a zone comes before all, also before the new measuring device of another
  * zone of its. It is told again once that one has read. */
 static void test_tell_order_loses(void) {
@@ -1761,6 +1801,35 @@ static void test_tell_order_loses(void) {
     CHECK(TELLS(6, 5) && reads_both(6, 2));
     CHECK(TELLS(1, 12) && reads_both(1, 2)); /* the controller's is a change again */
     CHECK(TELLS(4, 5) && reads_both(4, 2));
+}
+
+/* Each other way in which one loses something: it is the first all the same. */
+static void test_tell_order_loses_more(void) {
+    uint8_t z = 0;
+    /* The hot water, with a new measuring device. */
+    start_order();
+    CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_hot_water_set(BRIDGE_DEVICE_NONE), ZONE_CONFIG_OK);
+    CHECK(TELLS(4, 12) && TELLS(6, 5));
+    /* A zone whose last device moves to another. */
+    start_order();
+    CHECK_EQ(zone_config_create("Study", 2, &z), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_controller_set(z, 4), ZONE_CONFIG_OK);
+    char p[24];
+    snprintf(p, sizeof p, "h/7/z/%u/config", z);
+    for (uint8_t i = 1; i < 7u; i++) {
+        CHECK(i == 4u || i == 5u || reads_both(i, bridge_device_get(i)->zone));
+    }
+    CHECK(reads_both(4, 2) && read_doc(4, p, NULL) && !tells_within(70));
+    CHECK_EQ(zone_config_device_set(2, 2), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_measuring_set(2, 6), ZONE_CONFIG_OK);
+    CHECK(TELLS(4, 12) && TELLS(6, 5));
+    /* A thermostat that is to control no more. */
+    start_heated();
+    CHECK_EQ(zone_config_device_set(2, 1), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_measuring_set(1, 2), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_controls_set(4, false), ZONE_CONFIG_OK);
+    CHECK(TELLS(4, 12) && TELLS(2, 5));
 }
 
 static void test_kept(void) {
@@ -5861,6 +5930,9 @@ int ZONE_CONFIG_MAIN(void) {
     test_tell_returns();
     test_tell_order();
     test_tell_order_loses();
+    test_tell_order_loses_more();
+    test_tell_offset();
+    test_tell_first();
     test_kept();
     test_page();
     test_two_controllers();

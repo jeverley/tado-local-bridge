@@ -294,10 +294,11 @@ flowchart TD
 - **Steps that a change does not need fall away.**
 - **1 is first,** as it could otherwise keep the last call for heat of what it lost.
 - **2 before 3,** so that the zone has one that measures. Both do for some seconds, as with tado's cloud.
-- **A device that does not read** is told again after a minute, 5 times at most. If it was silent all that time, it is told again, as often, once it is heard. If it answered but did not read, only its own hourly look is left, as a valve could else home its motor again and again.
+- **A device that does not read** is told again after a minute, 5 times at most. If it was silent all that time, it is told twice more once it is heard. After that only its own hourly look is left, until it was silent for 90 minutes and is heard again: it may be heard and never hear the bridge, and a valve could home its motor again and again. So it is with one that answered but did not read.
+- **Each device is told once before any is told again,** so that many that do not answer hold up no other.
 - **A controller that read before the new measuring device** is told once more when that one has read. It may have asked it before that one knew that it measures.
 - **The wait at the start** has changes that are made together reach a valve as one, as each new document homes its motor.
-- **After a restart** it is not known which device measured before, so that one comes with the others. The new one is still first.
+- **After a restart** it is not known which device measured before, nor that a controller loses something. These then come with the others of their kind. The new measuring device comes first.
 
 **What it rests on:**
 
@@ -310,6 +311,7 @@ flowchart TD
 
 - **A new measuring device that is out of reach leaves the zone with none** until it is back or the owner chooses another. The zone's values stand still, and its valves go on by their own sensors after 30 minutes (`:1829-1836`) **[D]**, from code alone. The controller can keep the zone's last demand meanwhile **[I]**.
 - **A new one that reads more than 10 s after it was told** has the controller told twice, so with two pauses.
+- **A program that changes something every few seconds** has one device told every 30 s, and can keep the last ones of the order waiting for as long as it goes on.
 - **The time on air was not worked out.** A zone's devices now read within seconds of each other, each some hundred bytes. The limits of the radio stay, so in a large home some can come later.
 - **Not known:** what a device that does not measure answers to a controller that subscribes, and how a wireless sensor takes the role over, as the capture had two valves.
 

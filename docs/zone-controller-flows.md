@@ -59,7 +59,7 @@ flowchart TB
 | Warns the owner | The app saves a new controller or measuring device with no warning. It warns before a removal, and when a zone's last device leaves **[D]** | The framework warns of nothing. It reports facts, and the page asks before a removal |
 | Tells the zone's devices | Within 1 to 7 s **[D]** | 10 s after the last change, one device every 5 s, a new measuring device before the controller ([`coordinator.md`](coordinator.md), "The order in which devices are told") |
 | Tells the controller | Not known: the capture names the two valves only | Yes |
-| Tells one again that did not answer | Not known | Yes, after a minute, 5 times at most, and once it is heard again if it was silent |
+| Tells one again that did not answer | Not known | Yes, after a minute, 5 times at most, and twice once it is heard again if it was silent |
 | The device looks by itself every hour | Yes (`:145-146`) **[D]** | The same, it is the device that does it |
 | Shows who has not read yet | Not known | Yes, for every device, with when it was last heard |
 

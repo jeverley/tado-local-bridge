@@ -182,7 +182,8 @@ void zone_config_boot(void);
 #define ZONE_CONFIG_GAP_MS        5000u  /* between two devices */
 #define ZONE_CONFIG_TELL_MS       60000u /* before the same one is told again */
 /* Then its own hourly look, or when it is heard again if it was silent. */
-#define ZONE_CONFIG_TELL_MAX 5u
+#define ZONE_CONFIG_TELL_MAX  5u
+#define ZONE_CONFIG_TELL_BACK 2u /* so often then */
 void zone_config_poll(uint32_t now_ms);
 
 /* Devices still to read their new documents, a bit per slot. */
