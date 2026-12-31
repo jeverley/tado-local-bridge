@@ -1830,6 +1830,12 @@ static void test_tell_order_loses_more(void) {
     CHECK_EQ(zone_config_measuring_set(1, 2), ZONE_CONFIG_OK);
     CHECK_EQ(zone_config_controls_set(4, false), ZONE_CONFIG_OK);
     CHECK(TELLS(4, 12) && TELLS(2, 5));
+    /* Once it has read so, it is as any other. */
+    CHECK(read_doc(4, "d/RU1234567894/config", NULL) && read_doc(4, "h/7/z/1/config", NULL));
+    CHECK(reads_both(2, 1) && !bridge_device_is_due(4) && !bridge_device_is_due(2));
+    CHECK_EQ(zone_config_device_set(1, 1), ZONE_CONFIG_OK);
+    CHECK_EQ(zone_config_measuring_set(1, 1), ZONE_CONFIG_OK);
+    CHECK(TELLS(1, 12) && TELLS(2, 5) && TELLS(4, 5));
 }
 
 static void test_kept(void) {

@@ -311,7 +311,7 @@ flowchart TD
 
 - **A new measuring device that is out of reach leaves the zone with none** until it is back or the owner chooses another. The zone's values stand still, and its valves go on by their own sensors after 30 minutes (`:1829-1836`) **[D]**, from code alone. The controller can keep the zone's last demand meanwhile **[I]**.
 - **A new one that reads more than 10 s after it was told** has the controller told twice, so with two pauses.
-- **A program that changes something every few seconds** has one device told every 30 s, and can keep the last ones of the order waiting for as long as it goes on.
+- **A program that changes something every few seconds** has one device told every 30 s, and can keep the last ones of the order, and those to be told again, waiting for as long as it goes on.
 - **The time on air was not worked out.** A zone's devices now read within seconds of each other, each some hundred bytes. The limits of the radio stay, so in a large home some can come later.
 - **Not known:** what a device that does not measure answers to a controller that subscribes, and how a wireless sensor takes the role over, as the capture had two valves.
 
