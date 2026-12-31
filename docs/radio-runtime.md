@@ -882,7 +882,7 @@ Read from the ETSI texts on 2026-12-15 for the plan of this work ([`polite-acces
 
 ### The gates
 
-What the plan found missing for polite access, and where each stands since the 12 h bench run of 2026-12-17 ("PSA bench run S5-1 (#86)" above). The code cites them by number. Four are not closed; G1 and the owner's G2, G6 and G8 (`decisions.md`, 2026-12-16) stay open while polite access is on by default.
+Achim Vandierendonck's checklist for polite access, from his plan of 2026-12-15, and where each point stands since the 12 h run on his IB01, channel 16, of 2026-12-17 ("PSA bench run S5-1 (#86)" above). The code cites them by number. G1, G2, G6 and G8 are not closed. He turned polite access on by default knowing that of G2, G6 and G8 (`decisions.md`, "PSA on by default", 2026-12-16), and it holds on every channel since "No channel is special in the code" (fork owner, 2026-12-28).
 
 | Gate | What it asks | State |
 | :--- | :--- | :--- |
@@ -898,7 +898,7 @@ What the plan found missing for polite access, and where each stands since the 1
 | G10 | The values to declare | Done: "Declarations (G10, #85)" below |
 | G11 | AFA | Not required |
 
-All of this was measured on the IB01's CC110L. Another board's radio needs its own check of G2, G5, G6, G8 and G9.
+All of this is for the IB01's CC110L. Another board's radio needs its own check of G2, G5, G6, G8 and G9.
 
 **Standing [I].** A harmonised standard gives presumption of conformity to equipment that meets it. No lab has tested this firmware, and the owner of the bridge carries the responsibility.
 

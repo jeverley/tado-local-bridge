@@ -2,7 +2,7 @@
 
 Every decision that still applies: ignoring it today would give wrong code, a wrong build or a broken rule. Those that are done, ended or replaced are in [`decisions-history.md`](decisions-history.md).
 
-"Fork owner" is the owner of this project. "Owner" is the original project's, whose decisions up to 2026-12-20 hold here unless a later one replaces them. Issue and stage numbers (`#N`, `P0` to `P12`) are the original project's. An entry without a date is from 2026-11-11.
+"Fork owner" is the owner of this project, jeverley. "Owner" alone is Achim Vandierendonck (aavdiere), of the original project, whose decisions up to 2026-12-20 hold here unless a later one replaces them. Issue and stage numbers (`#N`, `P0` to `P12`) are the original project's. An entry without a date is from 2026-11-11. The other notes and the code use both words in the same way.
 
 ## Project and working rules
 
