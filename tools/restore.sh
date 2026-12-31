@@ -49,7 +49,7 @@ set -euo pipefail
 umask 077
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-issues=https://github.com/aavdiere/tado-bridge-firmware/issues
+issues=https://github.com/jeverley/tado-local-bridge/issues
 iface=${OPENOCD_INTERFACE:-interface/stlink.cfg}
 speed=${RESTORE_SWD_KHZ:-480}
 data=(internal.bin external.bin option-bytes.bin uid.bin)

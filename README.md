@@ -1,4 +1,4 @@
-# Tado Bridge Firmware
+# Tado Local Bridge
 
 A bridge framework for tado's radio devices, with the protocols that connect it to a smart home, made to run on more than one board. The first board is tado's own Internet Bridge (IB01), whose software it replaces. An ESP32-S3 is the second.
 
@@ -128,7 +128,7 @@ Security reports: [`SECURITY.md`](SECURITY.md).
 
 This project grew out of [aavdiere/tado-bridge-firmware](https://github.com/aavdiere/tado-bridge-firmware) by **Achim Vandierendonck**. The IB01's drivers and bootloader, the radio code, pairing, storage and the server connection began as his work, and much of that code is still his. That project replaces the IB01's software one for one, and its release v0.1.0 was tested on a real bridge.
 
-The framework, running a home with no server, Matter, HomeKit and the ESP32-S3 were added here.
+The framework, running a home with no server, Matter, HomeKit and the ESP32-S3 were added here, at first in [jeverley/tado-bridge-firmware](https://github.com/jeverley/tado-bridge-firmware), a fork of his. Pull request numbers in commits up to 31 December 2026 are that repository's.
 
 You can support his work on Tipeee:
 

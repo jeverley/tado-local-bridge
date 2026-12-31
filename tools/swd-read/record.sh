@@ -26,7 +26,7 @@
 
 swd_iface=${OPENOCD_INTERFACE:-interface/stlink.cfg}
 swd_speed=${PROVISION_SWD_KHZ:-4000}
-swd_issues=https://github.com/aavdiere/tado-bridge-firmware/issues
+swd_issues=https://github.com/jeverley/tado-local-bridge/issues
 swd_log=
 swd_tmp=
 swd_elf=

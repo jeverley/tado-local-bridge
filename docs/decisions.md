@@ -6,6 +6,7 @@ Every decision that still applies: ignoring it today would give wrong code, a wr
 
 ## Project and working rules
 
+- A repository of its own, jeverley/tado-local-bridge (fork owner, 2026-12-31), with the whole history. The fork jeverley/tado-bridge-firmware stays, as leaving the fork network would remove its pull requests, and those to the original project have their branches there.
 - A standalone project (fork owner, 2026-12-31): the IB01 is one board among several. We no longer merge from the original project, aavdiere/tado-bridge-firmware, nor keep branches for it: a useful fix is ported by hand. Its code stays in the tree as ordinary source, with its history and copyright, as most of it is changed here; it is not fetched when building. The notes of one board are in `docs/boards/`, and finished plans and records in `docs/history/`. It replaces "A project of its own" (2026-12-27) in `decisions-history.md`.
 - Decisions are in two files (fork owner, 2026-12-31): this one for what applies, by topic, and `decisions-history.md` for the rest. An entry is current if ignoring it today would give wrong code, a wrong build or a broken rule. One that is partly replaced stays here with that part marked. Entries were moved word for word, and any shortening comes later, a topic at a time. How to add one: `CLAUDE.md`, "Docs conventions".
 - The original owner's three permissions for their bench no longer apply, and the original goal, a self-hosted server with no Tado cloud, is replaced (fork owner, 2026-12-31). All four are in `decisions-history.md`.

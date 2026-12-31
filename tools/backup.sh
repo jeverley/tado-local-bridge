@@ -26,7 +26,7 @@ set -euo pipefail
 umask 077
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-issues=https://github.com/aavdiere/tado-bridge-firmware/issues
+issues=https://github.com/jeverley/tado-local-bridge/issues
 files=(internal.bin external.bin option-bytes.bin otp.bin uid.bin)
 iface=${OPENOCD_INTERFACE:-interface/stlink.cfg}
 # SWD clock in kHz. 4000 is the ST-Link V2's fastest; on the bench bridge
