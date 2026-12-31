@@ -13,6 +13,7 @@
 
 static esp_partition_t parts[2] = {{UNITS * UNIT, UNIT, false}, {4u * UNIT, UNIT, false}};
 static uint8_t         flash[2][UNITS * UNIT];
+static size_t          worn = SIZE_MAX; /* a unit of the radio's that stays, with no error */
 /* What each page of the settings has. */
 static bool     page_used[PAGES];
 static unsigned note_page, wifi_page;
@@ -54,7 +55,9 @@ esp_err_t esp_partition_erase_range(const esp_partition_t *p, size_t off, size_t
     if (!step()) {
         return ESP_FAIL;
     }
-    memset(flash[p - parts] + off, 0xFF, n);
+    if (p != &parts[0] || off != worn) {
+        memset(flash[p - parts] + off, 0xFF, n);
+    }
     return ESP_OK;
 }
 int esp_task_wdt_reset(void) {
@@ -185,6 +188,22 @@ static void test_cuts(void) {
     has_radio = true;
 }
 
+/* A network that did not go keeps its counter, and the reset is not over. */
+static void test_worn(void) {
+    for (uint8_t keep = 0; keep < 4u; keep++) {
+        for (worn = STORE_AT_NET; worn < STORE_AT_CTR; worn += UNIT) {
+            fill();
+            CHECK(settings_reset_ask(keep));
+            factory_reset_run();
+            CHECK(is_all(flash[0] + STORE_AT_CTR, STORE_AT_DEVLIST - STORE_AT_CTR, 0x5A));
+            CHECK(is_all(flash[1], parts[1].size, 0xFF) && has_note && has_wifi);
+        }
+        worn = SIZE_MAX;
+        factory_reset_run();
+        check_gone(keep);
+    }
+}
+
 static void test_ask(void) {
     fill();
     confirmed = false;
@@ -211,6 +230,7 @@ static void test_ask(void) {
 
 int main(void) {
     test_cuts();
+    test_worn();
     test_ask();
     return TEST_REPORT("test_factory_reset");
 }
