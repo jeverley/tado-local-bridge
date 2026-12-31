@@ -56,13 +56,65 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 
 - **Wi-Fi, updates over the network, and any real board.**
 
+## The home in Home Assistant
+
+**Planned, not built.** The trial has one thermostat, on the bridge itself. Agreed (jeverley, 2026-12-31): the hot water is a water heater, "Measured by" can be changed, and each zone has its own presets. What is marked "proposed" is not agreed.
+
+```mermaid
+flowchart TD
+  B["tado bridge, the hub"]
+  B -->|child| L["Living room<br/>thermostat, Measured by"]
+  B -->|child| W["Hot water<br/>water heater"]
+  B -->|via| T["TRV left<br/>temperature, humidity, battery"]
+  B -->|via| S["Wall thermostat<br/>temperature, humidity, battery"]
+```
+
+- **Two relations.** ESPHome has `child` for a logical part, "for example one zone of a multi-zone controller", and `via` for a separate device that is reached through the board (`esphome/core/device.h`) **[D]**. So a zone and the hot water are `child`, and each tado device is `via`.
+- **One level only.** Each hangs on the bridge, and Home Assistant refuses a child of a child (`homeassistant/helpers/device_registry.py`) **[D]**. A device's zone shows by the area that both suggest.
+- **Every `via` device shows the bridge's maker and model** (`homeassistant/components/esphome/manager.py`) **[D]**, so its name has to say what it is.
+- **Beside Matter 1.7** ([`matter.md`](matter.md), "Sensors of a zone"): the same zones and devices, but no link from a thermostat to its sensors.
+
+### Measured by
+
+A list on each zone, with the zone's devices that measure. **What a change costs:** every device of the zone gets new documents, one device a minute, and each valve homes its motor, which takes battery and makes noise ([`coordinator.md`](coordinator.md), "Telling them"). Until they have read them, the old device goes on measuring. So it is a setting, and nothing to change by the time of day.
+
+| Point | Proposed |
+| :--- | :--- |
+| Where it shows | With the device's settings (`entity_category: config`), and not among the daily controls |
+| What it offers | The zone's devices that can measure, by the names they have in the YAML. Also with one device, as the list cannot come and go |
+| What it shows | The device that is chosen, at once. Nothing if none is known |
+| Whether it has taken effect | A second entity, "Settings pending", is on until all have read the change (`bridge_device_is_due()`) |
+| The same choice again | Changes nothing. The framework does so already, but for a zone that a server set up |
+| A choice that is refused | The list goes back to the device that measures, and the log says why |
+| The chosen device falls silent | Nothing changes by itself, as on the config page. If it leaves the zone the bridge chooses |
+| A device moves to another zone | On the config page. Home Assistant reads the list only when it connects **[D]**, so until then it can offer one that has left, which is refused |
+| Many changes in a row | Open, see below |
+
+**Open:** whether the bridge limits how often it can be changed. An automation that changes it every few minutes would wear the valves. The config page and the API have no limit either.
+
+### Hot water
+
+Home Assistant's list of modes for it is fixed and has no "Schedule", and it always has a target (`homeassistant/components/esphome/water_heater.py`) **[D]**. Proposed, with the same words as Home Assistant has for our Matter water heater:
+
+| In Home Assistant | The hot water |
+| :--- | :--- |
+| "Off" | Off by hand, until the schedule's next change |
+| "Eco" | On by hand, until then |
+| "High demand" | On for an hour, then as before |
+| A switch beside it, "Follow schedule" | On while it follows. Turning it on ends a change by hand, and turning it off keeps what is so now |
+| Target | Over OpenTherm it can be set. With a relay it is fixed at 55 °C, which nothing measures |
+
+### Home and away for each zone
+
+**It needs the framework first,** which has no away. It is agreed there, for each zone, for after a run on a real bridge ([`integration-api.md`](integration-api.md), "Home and away"). Then a zone has the presets "Home" and "Away". A zone with no schedule cannot be away. ESPHome's water heater has an away mode of its own, for the hot water **[D]**. Until then the thermostats have no presets, as one that does nothing would mislead.
+
 ## What is missing
 
 - **The radio.** It needs a task of its own on the second core, outside ESPHome's loop. Whether it answers devices in time beside ESPHome only a real board can show. The radio code uses mbedTLS 3's AES and SHA-256, whose names version 4 no longer offers. Small headers in this board's folder can lead them to the chip's own AES and to PSA's hash, so that `radio/` stays as it is for the IB01 **[I]**, not built yet.
 - **`BRIDGE_SEND` is 1** in this image alone (`esphome/idf/tado_board/project_include.cmake`), as there is only the pretend valve. It has to become a choice that is off by default before a radio is added.
 - **The config page's button.** Without it the page stays locked, so zones and schedules cannot be changed there. It should be a real button on the board, as it proves that somebody is there.
 - **Zones are listed in the YAML** by their number, and a new one needs a new image. A zone that does not exist yet shows as off, with no temperature.
-- **Hot water.** Home Assistant always gives an ESPHome water heater a target, and its modes are a fixed list with no "Schedule" (`homeassistant/components/esphome/water_heater.py`) **[D]**.
+- **Hot water, "Measured by", and the two kinds of sub-device** ("The home in Home Assistant").
 - **Sensors for each device, away, and changes with a duration.**
 - **Schedules in Home Assistant.** ESPHome's protocol has none, so they stay on the config page.
 - **A factory reset** of what the framework keeps, and the page's updates. ESPHome does the updates.
