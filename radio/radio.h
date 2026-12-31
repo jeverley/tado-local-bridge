@@ -11,7 +11,7 @@ struct fwupd_op;
 /* The bridge receives, and unless the image is built receive-only
  * (RADIO_TX_ALLOWED=0, radio/txrules.h) sends, on one channel: its network's, from
  * the network record, or before there is one the channel a new network would get
- * (network_channel(), radio/network.h). It is read once at start and the radio
+ * (radio_network_channel(), radio/radio_network.h). It is read once at start and the radio
  * never goes to another by itself: a factory reset, the only thing that takes the
  * record away, restarts the board. */
 
@@ -46,7 +46,7 @@ bool radio_pairing_open(void);
 
 /* The factory reset button was held (boards/ib01/app.c, P6): at its next quiet
  * moment the radio task erases the network record and the counter log
- * (network_factory_reset()), keeps the identity record, and restarts the
+ * (radio_network_factory_reset()), keeps the identity record, and restarts the
  * MCU, which then boots without a network. Any task. */
 void radio_request_factory_reset(void);
 

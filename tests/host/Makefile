@@ -54,7 +54,7 @@ TESTS := test_mac test_lowpan test_txgate test_csl test_relay test_link \
          test_icmp6 test_cca test_csl_psa test_cc110l_psa test_airtime_psa test_link_psa \
          test_radio_csl test_radio_csl_psa test_csl_fp test_csl_fp_psa test_radio_csl_fp \
          test_cc110l_fp_psa test_csl_nofp test_csl_nofp_psa test_radio_csl_nofp \
-         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_radio_rx test_network \
+         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_radio_rx test_radio_network \
          test_cc110l_duty test_link_duty test_relay_duty
 
 # Protocol modules each test links.
@@ -119,7 +119,7 @@ test_cloud_guard_SRCS := server/cloud_guard.c ../bridge/core/coap.c
 test_members_SRCS := ../bridge/core/members.c
 # Network record and counter log against a flash model with power cuts (#37).
 test_store_SRCS := store.c
-test_network_SRCS := network.c
+test_radio_network_SRCS := radio_network.c
 # Identity record (#21), as the provisioning tool writes it and the boot loads it.
 test_identity_SRCS := store.c
 # Server record (#93): host and CA checks, the record against a flash

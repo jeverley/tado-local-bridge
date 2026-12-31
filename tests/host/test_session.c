@@ -411,7 +411,7 @@ void radio_notify_link(void) {
 void radio_request_remote_pairing(void) {
     asked_pairing++;
 }
-uint8_t network_channel(void) {
+uint8_t radio_network_channel(void) {
     return 26;
 }
 bool radio_pairing_open(void) {

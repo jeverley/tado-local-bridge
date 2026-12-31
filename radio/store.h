@@ -157,7 +157,7 @@ struct store_net {
  * air are made for (txgate_channel_allowed(), radio/txgate.h), with a PAN a network
  * may have (mac_pan_usable(): not 0xffff or 0xfffe). The PAN need not be tado's
  * 0xABCD (#43): the bridge uses the record's PAN in its wake-up frames and
- * beacon, and the record's channel for everything (radio/network.c). */
+ * beacon, and the record's channel for everything (radio/radio_network.c). */
 bool store_net_allowed(const struct store_net *n);
 
 /* The newest valid network record that store_net_allowed() accepts. */

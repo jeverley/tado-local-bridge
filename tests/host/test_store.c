@@ -1014,13 +1014,13 @@ static void test_factory_reset(void) {
     bool             any = true, found = true;
     CHECK(!store_net_load(&got, &seq));
     CHECK(store_net_probe(&any));
-    CHECK(!any); /* "no network record": network_create() may run */
+    CHECK(!any); /* "no network record": radio_network_create() may run */
     CHECK(store_ctr_highest(&max, &found));
     CHECK(!found);
     CHECK(sector_blank(FLASH_NET_A) && sector_blank(FLASH_NET_B));
     CHECK(sector_blank(FLASH_CTR_A) && sector_blank(FLASH_CTR_B));
     CHECK_EQ(outside_sum(), sum);
-    /* A new network, as network_create() writes it. */
+    /* A new network, as radio_network_create() writes it. */
     struct store_net n = make_net(70, 0);
     CHECK(store_net_commit(&n, &got, &seq));
     CHECK_EQ(seq, 1);

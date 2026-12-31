@@ -519,7 +519,7 @@ add_executable(${BINARY}
     ../protocols/server/server_records.c
     ../protocols/server/etag.c
     ../radio/devlist.c
-    ../radio/network.c
+    ../radio/radio_network.c
     ../radio/radio.c
     ../radio/radio_bringup.c
     ../radio/radio_cc110l_rx.c

@@ -69,7 +69,7 @@ found=$(grep -rnE --include='*.[ch]' "^[[:space:]]*#[[:space:]]*include[[:space:
 # The radio task's shared files know no chip (radio/radio_chip.h): no register, buffer or pin.
 # What may be sent is the same for every chip, so its rules know none either (radio/txrules.h).
 chip='radio_gdo|gdo0_|cc110l|sx126[12]|(^|[^A-Z_])CC_[A-Z]'
-shared='radio.c radio_rx.c radio_csl.c radio_pair.c radio_chip.h radio_internal.h network.c txrules.c txrules.h txgate.c txgate.h psa.h'
+shared='radio.c radio_rx.c radio_csl.c radio_pair.c radio_chip.h radio_internal.h radio_network.c txrules.c txrules.h txgate.c txgate.h psa.h'
 for f in $shared; do
     [ -f "$root/radio/$f" ] || { echo "check_layers: no radio/$f"; fail=1; }
 done
@@ -90,8 +90,8 @@ found=$(cd "$root" && grep -HoE '^[[:space:]]*#[[:space:]]*include[[:space:]]*"[
     echo "$found"; fail=1; }
 # The factory reset, which no host test runs, clears a protocol's keys in every image, the network last.
 order=$(sed -n '/^void factory_reset/,/^}/p' "$root/boards/ib01/radio_flash.c" \
-    | grep -oE 'bridge_clear\(true\)|bridge_protocol_storage_erase\(\)|network_factory_reset\(\)' | tr '\n' ' ')
-[ "$order" = "bridge_clear(true) bridge_protocol_storage_erase() network_factory_reset() " ] \
+    | grep -oE 'bridge_clear\(true\)|bridge_protocol_storage_erase\(\)|radio_network_factory_reset\(\)' | tr '\n' ' ')
+[ "$order" = "bridge_clear(true) bridge_protocol_storage_erase() radio_network_factory_reset() " ] \
     || { echo "check_layers: factory_reset() erases: $order"; fail=1; }
 # The ESP-IDF component has every file of the framework.
 for f in $(cd "$root/bridge" && find . -name '*.c' | sed 's|^\./||'); do
