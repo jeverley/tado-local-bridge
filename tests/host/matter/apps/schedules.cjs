@@ -6,8 +6,8 @@ let bad=0; const ok=(what,v,...x)=>{ if(!v) bad++; say(v?'OK  ':'WRONG',what,...
 const until=async(what,f,s=40)=>{ const t=Date.now(); let v; while(Date.now()-t<s*1000){ v=await f().catch(e=>{last=e;return false}); if(v){ ok(what,true,((Date.now()-t)/1000).toFixed(1),'s'); return v;} await sleep(200);} ok(what,false); };
 (async()=>{
   let ws; for(;;){ try{ ws=await new Promise((y,n)=>{const w=new WebSocket('ws://127.0.0.1:5580/ws'); w.onopen=()=>y(w); w.onerror=n;}); break;}catch(e){ if(Date.now()-t0>150000){say('NO SERVER FAILED');process.exit(1)} await sleep(300);} }
-  let id=0; const wait={}; ws.onmessage=m=>{const d=JSON.parse(m.data); if(d.message_id&&wait[d.message_id]) wait[d.message_id](d);};
-  const cmd=(command,args)=>new Promise(r=>{const i=String(++id); wait[i]=r; ws.send(JSON.stringify({message_id:i,command,args}))});
+  let id=0; const wait=new Map(); ws.onmessage=m=>{const d=JSON.parse(m.data), answer=wait.get(d.message_id); if(typeof answer==='function') answer(d);};
+  const cmd=(command,args)=>new Promise(r=>{const i=String(++id); wait.set(i,r); ws.send(JSON.stringify({message_id:i,command,args}))});
   say('SERVER up');
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:420,height:760},deviceScaleFactor:2}), d=await b.newPage({viewport:{width:1100,height:1000},deviceScaleFactor:2});
   for (const x of [p,d]) { x.setDefaultTimeout(60000); x.on('pageerror',e=>{say('PAGE ERROR',e.message)}); }
