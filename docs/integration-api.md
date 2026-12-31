@@ -114,6 +114,7 @@ curl --digest -u api:<key> -H "X-Bridge-Api: 1" http://192.168.1.20/api/v1/zones
 | Of | Name | Is |
 | :--- | :--- | :--- |
 | The bridge | `can` | What this API does here: `read` and `change` |
+| | `identity` | `none` if it has none and the page can generate one, `generated` if `serial` was made up. Left out for a bridge with tado's own |
 | | `ready` | False just after a start, while nothing can be changed yet |
 | | `listening` | It listens to another bridge ([`debug-log.md`](debug-log.md)). Only on a board that can |
 | | `time_zone`, `day`, `time` | The rule for its clock, and its local time, with 0 for Monday. Left out while not set or not known |
@@ -327,6 +328,7 @@ All under `/api/v1`. A change that worked is answered with 204, and one that mad
 | `DELETE /apps/7` | Removes an app |
 | `POST /apps/window`, `DELETE /apps/window` | Lets one more app be added, or stops that. The first needs the button |
 | `POST /key`, `DELETE /key` | Makes a key, `{"key":"..."}`, in place of the one before, or removes it. Both need the button |
+| `POST /identity` | Generates an identity, after which the bridge restarts. 409 `not_here` if it has one or cannot. Needs the button ([`config-page.md`](config-page.md), "A generated identity") |
 
 - **One setting in each `PATCH`.** The framework saves each by itself, so with two the first could be saved and the second refused. With one, a change is made or not **[I]**.
 - **The same again is no change.** Setting a week today always writes the flash (`bridge/coordinator/schedule.c`, `schedule_set()`) **[D]**. The API first compares it with the one that is there, so a program that sends it every minute does not wear the flash.

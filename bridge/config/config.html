@@ -110,6 +110,8 @@ const WHY = {
   "manual busy": "The command could not be sent. Try again shortly.",
   "manual not_known": "No data received from its devices yet.",
   "time_zone invalid": "The time zone rule is not valid.",
+  "identity not_here": "The bridge already has an identity.",
+  "identity busy": "Not now. The bridge is saving a change or checking new firmware. Try again in a minute.",
   "window full": "The maximum number of apps is paired. Remove one first."
 };
 const DOOR = {
@@ -630,13 +632,23 @@ function drawLog() {
     if (await ask("Delete the network key?", "Another pairing will be needed to obtain it again. Traces of the key can remain in flash memory. Before passing the bridge on, erase its flash over USB.", [["yes", "Delete"]])) change("DELETE", "listener/key");
   })))];
 }
+async function makeIdentity() {
+  if (!await ask("Generate an identity?", "The bridge creates a serial number and a radio address, stores them and restarts. They are not issued by tado. Use them only with this bridge on its own or with your own server, never with tado's server. To undo this, the bridge's flash must be erased over USB.", [["yes", "Generate"]])) return;
+  statusAt = 0;
+  change("POST", "identity");
+}
+function drawIdentity() {
+  if (home.identity !== "none") return [];
+  return [el("section", {}, el("h2", {textContent: "Bridge identity"}), soft("This bridge has no serial number. It needs one before it can control devices or connect to a server."),
+    soft("A generated identity does not work with tado's own server.", "needs"), keysOf(button("Generate identity", makeIdentity)))];
+}
 function drawBridge() {
   if (listening()) return [el("section", {}, ...rows(brief())), ...drawUpdate()];
   const apps = home.apps ? [drawApps(), drawAccess()] : [drawAccess()];
   if (status && status.listening === false) apps.push(el("section", {}, el("h2", {textContent: "Radio monitoring"}), soft("Record the messages between another tado bridge and its devices."), keysOf(button("Start monitoring", () => setListen(true)))));
-  apps.push(...drawUpdate());
+  apps.push(...drawIdentity(), ...drawUpdate());
   if (!status) return [soft("Waiting for the bridge status."), ...apps];
-  return [el("section", {}, ...rows([...brief(),
+  return [el("section", {}, ...rows([...brief(), ...(home.serial ? [["Serial number", home.serial + (home.identity === "generated" ? " (generated)" : "")]] : []),
     ["Schedules", {none: "None", no_time_zone: "Time zone not set", no_time: "Waiting for the current time", running: "Active"}[status.schedules]],
     ["Changes", status.saved ? "All saved" : "Saving..."]])), drawTime(), ...apps];
 }

@@ -48,6 +48,11 @@ enum bridge_identity_state board_identity_get(const struct store_id **out) {
     }
 }
 
+/* It has tado's own, from its first flash (tools/identity/). */
+bool board_identity_generate(void) {
+    return false;
+}
+
 /* --- Updates ------------------------------------------------------------------------- */
 bool board_update_block(uint32_t num, bool more, const uint8_t *data, size_t len, bool signed_in) {
     return fwupd_task_submit(num, more, data, len, signed_in);

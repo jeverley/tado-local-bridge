@@ -14,7 +14,8 @@ A first step: the bridge framework (`bridge/`) runs on an ESP32-S3, so far only 
 | The time | Works: from the time server the router names, or a public one. The IB01's own checks of each answer (`network/coord_sntp.c`) |
 | Config page | Works: `http://<address>/`, as on the IB01. The log has the address |
 | Updates | From the config page, with the old image back if the new one fails. In the emulator only so far |
-| Bridge identity and network | Read from the partition `radio`, if they are there. Nothing puts them there yet, except in the emulator |
+| Bridge identity | None at first. The config page can generate one, for good ([`docs/config-page.md`](../../docs/config-page.md), "A generated identity"). In the emulator only so far |
+| Its network | Read from the partition `radio`, if it is there. Nothing puts it there yet, except in the emulator |
 | Server | None: the framework runs the home itself |
 
 `main/` and `devices/` provide `bridge/include/board_interface.h`, and one task calls all of the framework (`main/main.c`). `BRIDGE_SEND` is 0, as on the IB01.

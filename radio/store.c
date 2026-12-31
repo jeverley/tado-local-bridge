@@ -232,9 +232,10 @@ bool store_id_valid(const struct store_id *id) {
     bool cred_ok = id->has_cred ? !store_all_are(id->cred, STORE_ID_CRED_LEN, 0x00)
                                       && !store_all_are(id->cred, STORE_ID_CRED_LEN, 0xFF)
                                 : store_all_are(id->cred, STORE_ID_CRED_LEN, 0x00);
+    bool made_ok = !id->is_generated || (!id->has_mac && !id->has_cred);
     /* tado's OUI first, in stored order (docs/build.md P4). */
     return n >= 3u && n <= STORE_ID_SERIAL_MAX && id->eui64[0] == 0x00 && id->eui64[1] == 0x1B
-           && id->eui64[2] == 0xC5 && mac_ok && cred_ok;
+           && id->eui64[2] == 0xC5 && mac_ok && cred_ok && made_ok;
 }
 
 bool store_id_pack(const struct store_id *id,
@@ -250,7 +251,10 @@ bool store_id_pack(const struct store_id *id,
     memcpy(p, id->serial, strlen(id->serial));
     memcpy(p + STORE_ID_SERIAL_MAX, id->eui64, 8u);
     memcpy(p + ID_MAC_OFF, id->mac, 6u); /* all zero without has_mac */
-    if (id->has_cred) {
+    if (id->is_generated) {
+        *version = STORE_ID_V4;
+        *len     = STORE_ID_LEN_V4;
+    } else if (id->has_cred) {
         memcpy(p + ID_CRED_OFF, id->cred, STORE_ID_CRED_LEN);
         *version = STORE_ID_V3;
         *len     = STORE_ID_LEN_V3;
@@ -266,7 +270,7 @@ bool store_id_pack(const struct store_id *id,
 
 bool store_id_unpack(uint16_t version, const uint8_t *p, struct store_id *out) {
     memset(out, 0, sizeof *out);
-    if (version != STORE_ID_V1 && version != STORE_ID_V2 && version != STORE_ID_V3) {
+    if (version < STORE_ID_V1 || version > STORE_ID_V4) {
         return false;
     }
     memcpy(out->serial, p, STORE_ID_SERIAL_MAX); /* serial[16] stays NUL */
@@ -289,6 +293,7 @@ bool store_id_unpack(uint16_t version, const uint8_t *p, struct store_id *out) {
         out->has_cred = true;
         memcpy(out->cred, p + ID_CRED_OFF, STORE_ID_CRED_LEN);
     }
+    out->is_generated = version == STORE_ID_V4;
     if (!store_id_valid(out)) {
         mbedtls_platform_zeroize(out, sizeof *out);
         return false;
@@ -297,10 +302,10 @@ bool store_id_unpack(uint16_t version, const uint8_t *p, struct store_id *out) {
 }
 
 /* One identity slot: true if it holds a valid record (magic, header, CRC)
- * of version 1, 2 or 3; its payload, version and seq copied. A record's
+ * of version 1 to 4; its payload, version and seq copied. A record's
  * version field holds one value, so at most one of the reads finds it; a
  * slot with another magic is read for its first 4 bytes only (once per
- * version), as by store_slot_load(). Version 3 is tried last, so the reads
+ * version), as by store_slot_load(). Versions 3 and 4 are tried last, so the reads
  * of a slot holding a version 1 or 2 record are those from before #59. */
 static bool id_slot(uint32_t addr, uint8_t p[STORE_ID_LEN_MAX], uint16_t *version, uint32_t *seq) {
     if (slot_read(addr, STORE_ID_MAGIC, STORE_ID_V2, p, STORE_ID_LEN_V2, seq)) {
@@ -313,6 +318,10 @@ static bool id_slot(uint32_t addr, uint8_t p[STORE_ID_LEN_MAX], uint16_t *versio
     }
     if (slot_read(addr, STORE_ID_MAGIC, STORE_ID_V3, p, STORE_ID_LEN_V3, seq)) {
         *version = STORE_ID_V3;
+        return true;
+    }
+    if (slot_read(addr, STORE_ID_MAGIC, STORE_ID_V4, p, STORE_ID_LEN_V4, seq)) {
+        *version = STORE_ID_V4;
         return true;
     }
     return false;
@@ -345,6 +354,21 @@ bool store_id_load(struct store_id *out, uint32_t *seq, uint16_t *version) {
         *version = ok ? ra : 0u;
     }
     return ok;
+}
+
+/* Is this record's magic, its commit mark, in either slot? */
+static bool slots_probe(uint32_t slot_a, uint32_t magic, bool *any) {
+    uint8_t a[4], b[4];
+    if (!store_port_read(slot_a, a, sizeof a)
+        || !store_port_read(slot_a + STORE_SECTOR, b, sizeof b)) {
+        return false;
+    }
+    *any = le_get32(a) == magic || le_get32(b) == magic;
+    return true;
+}
+
+bool store_id_probe(bool *any) {
+    return slots_probe(STORE_AT_ID, STORE_ID_MAGIC, any);
 }
 
 /* store_slot_write() with the slot choice over all versions: the newest
@@ -395,13 +419,7 @@ bool store_net_load(struct store_net *out, uint32_t *seq) {
 }
 
 bool store_net_probe(bool *any) {
-    uint8_t a[4], b[4];
-    if (!store_port_read(STORE_AT_NET, a, sizeof a)
-        || !store_port_read(STORE_AT_NET + STORE_SECTOR, b, sizeof b)) {
-        return false;
-    }
-    *any = le_get32(a) == STORE_NET_MAGIC || le_get32(b) == STORE_NET_MAGIC;
-    return true;
+    return slots_probe(STORE_AT_NET, STORE_NET_MAGIC, any);
 }
 
 bool store_net_write(const struct store_net *n, uint32_t *seq) {

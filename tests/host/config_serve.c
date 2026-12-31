@@ -319,7 +319,7 @@ static void serve(int s) {
 }
 
 int main(int argc, char **argv) {
-    info_takes_updates = true;
+    info_takes_updates = info_can_generate = true;
     const struct sockaddr_in at  = {.sin_family = AF_INET,
                                     .sin_port   = htons((uint16_t)(argc > 1 ? atoi(argv[1]) : 8080)),
                                     .sin_addr   = {.s_addr = htonl(INADDR_LOOPBACK)}};

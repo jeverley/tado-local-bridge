@@ -24,7 +24,7 @@ void board_info_get(struct bridge_info *out) {
     out->run_st        = BRIDGE_IMAGE_PRESENT | BRIDGE_IMAGE_ACTIVE;
     memcpy(out->run_id, app->app_elf_sha256, sizeof out->run_id);
     memcpy(out->build, app->version, sizeof out->build);
-    devices_serial_get(out->serial, sizeof out->serial);
+    devices_identity_get(out);
 }
 /* The framework's task writes the flash itself, so nothing is cut short. */
 void board_restart(void) {

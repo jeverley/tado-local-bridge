@@ -17,6 +17,9 @@
  * identity is the old one or the new one, never another; nothing outside
  * the identity sectors changes; no byte is programmed twice without an
  * erase. */
+#include "identity.h"
+#include "log.h"
+#include "rng.h"
 #include "store.h"
 
 #include "flash_layout.h"
@@ -48,10 +51,13 @@ static struct {
  * changed by #59: id_slot() then tries version 3 as well, which adds one
  * 4-byte magic read for each slot that holds no version 1 or 2 record. With
  * that read taken out again, this test gives the old digest (checked
- * 2026-12-08); the programs and erases are those from before. */
-#define TRACE_ID_DIGEST 0x42df4b7e2fd46c70ull
-/* test_trace_v3(): taken from the code of #59 (2026-12-08). */
-#define TRACE_ID_V3_DIGEST 0x2cb582a68d1d694full
+ * 2026-12-08); the programs and erases are those from before. Changed again
+ * when id_slot() came to try version 4: one more such read. Without it both
+ * tests give the digests from before, 0x42df4b7e2fd46c70 and
+ * 0x2cb582a68d1d694f (checked 2026-12-31). */
+#define TRACE_ID_DIGEST 0x78aecaa304f3b36aull
+/* test_trace_v3() */
+#define TRACE_ID_V3_DIGEST 0x80f4a239cb277159ull
 
 static uint32_t rnd(void) {
     uint32_t x = fm.rnd ? fm.rnd : 0x9E3779B9u;
@@ -225,7 +231,7 @@ static struct store_id make_kind(unsigned kind, unsigned tag) {
 static bool same_id(const struct store_id *a, const struct store_id *b) {
     return strcmp(a->serial, b->serial) == 0 && memcmp(a->eui64, b->eui64, 8) == 0
            && a->has_mac == b->has_mac && memcmp(a->mac, b->mac, 6) == 0
-           && a->has_cred == b->has_cred && memcmp(a->cred, b->cred, STORE_ID_CRED_LEN) == 0;
+           && a->is_generated == b->is_generated && a->has_cred == b->has_cred && memcmp(a->cred, b->cred, STORE_ID_CRED_LEN) == 0;
 }
 
 /* What a firmware from before #39 loads: version 1 only, by
@@ -360,7 +366,7 @@ static void test_valid(void) {
     /* No other version; the same bytes as version 3 have a blank (all
      * zero) credential. */
     CHECK(!store_id_unpack(0, p, &back));
-    CHECK(!store_id_unpack(4, p, &back));
+    CHECK(!store_id_unpack(5, p, &back));
     CHECK(!store_id_unpack(STORE_ID_V3, p, &back));
     CHECK_EQ(back.serial[0], 0);
     /* The MAC: unicast, not all zero; a MAC without has_mac is refused. */
@@ -1099,6 +1105,173 @@ static void test_trace_v3(void) {
     CHECK_EQ(fm.trace, TRACE_ID_V3_DIGEST);
 }
 
+/* Version 4: one that a bridge made up. */
+static void test_generated(void) {
+    struct store_id id = make_id(1), got;
+    uint8_t         p[STORE_ID_LEN_MAX];
+    uint16_t        ver, len;
+    uint32_t        seq;
+    id.is_generated = true;
+    CHECK(store_id_pack(&id, p, &ver, &len));
+    CHECK_EQ(ver, STORE_ID_V4);
+    CHECK_EQ(len, STORE_ID_LEN_V4);
+    CHECK(store_id_unpack(STORE_ID_V4, p, &got));
+    CHECK(got.is_generated && same_id(&got, &id));
+    CHECK(store_id_unpack(STORE_ID_V1, p, &got));
+    CHECK(!got.is_generated); /* the version alone tells */
+    /* It never has what tado's own server asks for. */
+    struct store_id c = make_id_cred_nomac(1), m = make_id_mac(1);
+    c.is_generated = m.is_generated = true;
+    CHECK(!store_id_valid(&c) && !store_id_valid(&m));
+    CHECK(!store_id_pack(&c, p, &ver, &len));
+    /* Beside the other versions the newest slot wins. */
+    flash_stock();
+    reboot();
+    struct store_id a = make_id_cred(2);
+    CHECK(store_id_write(&a, NULL));
+    CHECK(store_id_write(&id, &seq));
+    CHECK_EQ(seq, 2);
+    CHECK(store_id_load(&got, &seq, &ver) && ver == STORE_ID_V4 && same_id(&got, &id));
+    CHECK(store_id_write(&a, &seq));
+    CHECK_EQ(seq, 3);
+    CHECK(store_id_load(&got, &seq, &ver) && ver == STORE_ID_V3 && same_id(&got, &a));
+}
+
+/* --- identity_make() (radio/identity.c) ----------------------------------------- */
+void log_printf(const char *fmt, ...) {
+    (void)fmt;
+}
+static int rng_left = -1; /* calls until it fails, -1 for never */
+static int rng_same = -1; /* all bytes are this */
+bool       rng_try_bytes(void *out, size_t len) {
+    if (rng_left == 0) {
+        return false;
+    }
+    rng_left -= rng_left > 0;
+    for (size_t i = 0; i < len; i++) {
+        ((uint8_t *)out)[i] = rng_same >= 0 ? (uint8_t)rng_same : (uint8_t)rnd();
+    }
+    return true;
+}
+
+static void flash_empty(void) {
+    reboot();
+    memset(mem, 0xFF, sizeof mem);
+    identity_boot(true);
+}
+
+static void test_make(void) {
+    struct store_id first;
+    unsigned        ops;
+    flash_empty();
+    const uint64_t sum = outside_sum();
+    CHECK(identity_is_blank() && identity() == NULL);
+    /* No random numbers, or none that are of use: nothing is written. */
+    ops = fm.ops;
+    for (rng_left = 0; rng_left < 10; rng_left++) {
+        const int was = rng_left;
+        CHECK(!identity_make());
+        rng_left = was;
+    }
+    rng_same = 7; /* ten digits, and then none for the address */
+    rng_left = 10;
+    CHECK(!identity_make());
+    rng_left = -1;
+    rng_same = 250;
+    CHECK(!identity_make());
+    rng_same = -1;
+    CHECK_EQ(fm.ops, ops);
+    CHECK(identity_is_blank());
+
+    /* It is for the next start, and there is no second one. */
+    CHECK(identity_make());
+    CHECK(identity_state() == IDENTITY_NONE && !identity_is_blank());
+    CHECK(!identity_make());
+    identity_boot(true);
+    CHECK(identity_state() == IDENTITY_OK && !identity_is_blank());
+    first = *identity();
+    CHECK(first.is_generated && !first.has_mac && !first.has_cred);
+    CHECK_EQ(strlen(first.serial), 12);
+    CHECK_EQ(strncmp(first.serial, "IB", 2), 0);
+    CHECK_EQ(strspn(first.serial + 2, "0123456789"), 10);
+    CHECK(first.eui64[0] == 0x00 && first.eui64[1] == 0x1B && first.eui64[2] == 0xC5);
+    ops = fm.ops;
+    CHECK(!identity_make());
+    CHECK_EQ(fm.ops, ops);
+    CHECK_EQ(outside_sum(), sum);
+
+    /* Another bridge gets another one. Every digit comes, in every place. */
+    unsigned seen[10] = {0};
+    for (unsigned i = 0; i < 300; i++) {
+        flash_empty();
+        CHECK(identity_make());
+        identity_boot(true);
+        CHECK(identity() != NULL);
+        CHECK(strcmp(identity()->serial, first.serial) != 0
+              && memcmp(identity()->eui64, first.eui64, 8) != 0);
+        for (unsigned d = 0; d < 10; d++) {
+            seen[d] |= 1u << (identity()->serial[2 + d] - '0');
+        }
+    }
+    for (unsigned d = 0; d < 10; d++) {
+        CHECK_EQ(seen[d], 0x3FF);
+    }
+
+    /* One that is there stays, in either slot and also if it cannot be used. */
+    static const uint32_t slots[] = {FLASH_ID_A, FLASH_ID_B};
+    for (unsigned s = 0; s < 2; s++) {
+        uint8_t  p[STORE_ID_LEN_MAX];
+        uint16_t ver, len;
+        flash_empty();
+        CHECK(store_id_pack(&first, p, &ver, &len));
+        plant(slots[s], STORE_ID_MAGIC, ver, len, p, 1u);
+        mem[slots[s] + STORE_REC_HDR] ^= 1u;
+        identity_boot(true);
+        CHECK(identity_state() == IDENTITY_NONE && !identity_is_blank());
+        ops = fm.ops;
+        CHECK(!identity_make());
+        CHECK_EQ(fm.ops, ops);
+    }
+    /* Nor when the flash cannot be used, or read. */
+    memset(mem, 0xFF, sizeof mem);
+    identity_boot(false);
+    CHECK(!identity_is_blank() && !identity_make());
+    fm.dead = true;
+    identity_boot(true);
+    CHECK(!identity_is_blank() && !identity_make());
+}
+
+/* The power goes at any step: at the next start there is a whole one, or none and it can
+ * be made. */
+static void test_make_cuts(void) {
+    unsigned whole = 0, none = 0;
+    for (unsigned k = 1;; k++) {
+        flash_empty();
+        fm.rnd    = 13u * k;
+        fm.cut_in = k;
+        const bool said = identity_make();
+        const bool done = fm.cut_in != 0;
+        reboot();
+        identity_boot(true);
+        if (identity_state() == IDENTITY_OK) {
+            whole++;
+        } else {
+            CHECK(!said);
+            none++;
+            if (identity_is_blank()) {
+                CHECK(identity_make());
+                identity_boot(true);
+                CHECK(identity_state() == IDENTITY_OK);
+            }
+        }
+        if (done) {
+            CHECK(said);
+            break;
+        }
+    }
+    CHECK(whole > 0 && none >= 3);
+}
+
 int main(void) {
     test_valid();
     test_trace();
@@ -1108,5 +1281,8 @@ int main(void) {
     test_versions();
     test_v3();
     test_cuts();
+    test_generated();
+    test_make();
+    test_make_cuts();
     return TEST_REPORT("test_identity");
 }

@@ -17,7 +17,7 @@ if(CONFIG_BRIDGE_DEVICES_CC1101 OR CONFIG_BRIDGE_DEVICES_PRETEND_CHIP)
         txkind txrules zone devices)
     list(TRANSFORM shared PREPEND ${root}/radio/)
     list(TRANSFORM shared APPEND .c)
-    set(srcs ${shared} radio/start.c radio/storage.c radio/support.c ${listener_srcs}
+    set(srcs ${shared} radio/start.c radio/board_identity.c radio/storage.c radio/support.c ${listener_srcs}
         ${listener}/listen_radio.c)
     if(CONFIG_BRIDGE_DEVICES_CC1101)
         list(APPEND srcs radio/bus.c radio/cc1101.c)
@@ -35,11 +35,11 @@ elseif(CONFIG_BRIDGE_DEVICES_SX1262)
     # The listener alone: the radio's task cannot use this chip yet (docs/boards/esp32s3/sx1262.md, "The
     # shared code"). What listens needs of the protocol is shared.
     set(radio 1)
-    set(shared mac ccm lowpan pair sx1262)
+    set(shared mac ccm lowpan pair sx1262 identity store txgate)
     list(TRANSFORM shared PREPEND ${root}/radio/)
     list(TRANSFORM shared APPEND .c)
     set(srcs no_radio.c no_pairing.c ${shared} ${sx126x}/sx126x.c radio/start_listener.c
-        radio/support.c radio/bus.c radio/sx1262_pins.c ${listener_srcs} ${listener}/listen_sx1262.c)
+        radio/board_identity.c radio/storage.c radio/support.c radio/bus.c radio/sx1262_pins.c ${listener_srcs} ${listener}/listen_sx1262.c)
     if(CONFIG_BRIDGE_BOARD_HELTEC_V4)
         list(APPEND srcs ${variants}/heltec_v4.c)
     elseif(CONFIG_BRIDGE_BOARD_XIAO_SX1262)
@@ -49,7 +49,7 @@ elseif(CONFIG_BRIDGE_DEVICES_SX1262)
         ${root}/bridge/core ${sx126x})
     set(fragment LDFRAGMENTS radio/linker.lf)
 else()
-    set(srcs pretend_devices.c no_pairing.c)
+    set(srcs pretend_devices.c no_pairing.c no_identity.c)
 endif()
 
 # WHOLE_ARCHIVE: the framework calls back into this component.

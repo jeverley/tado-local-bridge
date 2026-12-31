@@ -1,5 +1,6 @@
 /* The radio's records on this board (radio/store.h): the partition "radio", laid
  * out by store_layout.h. */
+#include "storage.h"
 #include "devlist.h"
 #include "radio_internal.h"
 #include "store.h"
@@ -14,9 +15,13 @@ static bool is_inside(uint32_t addr, size_t n) {
     return partition != NULL && addr < STORE_AT_END && n <= STORE_AT_END - addr;
 }
 
-/* As on the IB01, the firmware never writes its own identity. */
+/* The identity is written once, when the owner asks for one, and never by accident. */
+static bool identity_allowed;
+void        storage_identity_allow(bool on) {
+    identity_allowed = on;
+}
 static bool may_write(uint32_t addr, size_t n) {
-    return addr >= STORE_AT_NET && is_inside(addr, n);
+    return (addr >= STORE_AT_NET || identity_allowed) && is_inside(addr, n);
 }
 
 bool store_port_read(uint32_t addr, uint8_t *dst, size_t n) {

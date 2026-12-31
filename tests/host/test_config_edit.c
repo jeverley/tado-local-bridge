@@ -466,6 +466,7 @@ static void test_edit_refused(void) {
         {"apps/window", "GET", "POST, DELETE"},
         {"listener/key", "GET", "DELETE"},
         {"key", "GET", "POST, DELETE"},
+        {"identity", "GET", "POST"},
         {"zones/3", "patch", "GET, PATCH"},
         {"zones/3", "get", "GET, PATCH"},
     };
@@ -509,20 +510,45 @@ static void test_edit_refused(void) {
     CHECK(refuses("PATCH", "zones/3", "{\"name\":\"A\"}", "409", "listening"));
     CHECK(refuses("PATCH", "bridge", "{\"time_zone\":\"GMT0\"}", "409", "listening"));
     CHECK(refuses("DELETE", "key", NULL, "409", "listening"));
+    CHECK(refuses("POST", "identity", NULL, "409", "listening"));
     CHECK(makes("PATCH", "bridge", "{\"listening\":false}", "listen 0"));
     CHECK(makes("DELETE", "listener/key", NULL, "forget"));
     is_listening = false;
 }
 
-/* The key and another app are for the one who can press the button. */
+bool bridge_identity_generate(void) {
+    return !store_full && made_is("identity") == BRIDGE_OK;
+}
+
+/* The key, another app and an identity are for the one who can press the button. */
 static void test_edit_button(void) {
     edit_home();
     const unsigned was = writes;
     CHECK(refuses("POST", "key", NULL, "403", "needs_button"));
     CHECK(refuses("DELETE", "key", NULL, "403", "needs_button"));
+    can_generate = true;
+    CHECK(refuses("POST", "identity", NULL, "403", "needs_button"));
     CHECK(refuses("POST", "apps/window", NULL, "403", "needs_button"));
     CHECK(refuses("POST", "apps/window", "{}", "403", "needs_button"));
+    /* A new identity: only for a bridge without one, and not while a restart costs something. */
+#define IDENTITY_SAYS(word) \
+    (strcmp(sent_body("POST", "identity", NULL, true, 3), "{\"error\":\"" word "\"}\n") == 0)
+    can_generate = false;
+    CHECK(IDENTITY_SAYS("not_here") && has("409"));
+    can_generate = on_trial = true;
+    CHECK(IDENTITY_SAYS("busy") && has("503"));
+    on_trial = saved = false;
+    CHECK(IDENTITY_SAYS("busy") && has("503"));
+    saved      = true;
+    store_full = true;
+    CHECK(IDENTITY_SAYS("not_kept") && has("409"));
+    store_full = false;
     CHECK_EQ(writes, was);
+    CHECK(*sent_body("POST", "identity", NULL, true, 3) == '\0' && has("204")
+          && strcmp(made, "identity") == 0);
+    made[0]      = '\0';
+    can_generate = false;
+    writes       = was;
     CHECK(*sent_body("POST", "apps/window", NULL, true, 3) == '\0' && has("204")
           && strcmp(made, "app open") == 0);
     made[0] = '\0';

@@ -101,6 +101,8 @@ size_t bridge_update_status_get(char *out, size_t cap);
 #define BRIDGE_IMAGE_ID_LEN    16u
 struct bridge_info {
     char        serial[BRIDGE_INFO_SERIAL_MAX]; /* "" if the bridge has no identity */
+    bool        can_generate;                   /* it has none, and can make one up */
+    bool        is_generated;                   /* the serial is one that it made up */
     const char *server;                         /* for people: "with no server" */
     uint32_t    up_s;                           /* since it last started */
     uint8_t     reset;                          /* why it did, in tado's codes */
@@ -114,6 +116,10 @@ struct bridge_info {
     char     build[BRIDGE_BUILD_LEN];     /* the commit it is built from, no end mark */
 };
 void bridge_info_get(struct bridge_info *out);
+/* With can_generate alone: the bridge makes up a serial and a radio address,
+ * keeps them for good and restarts a moment later. They work with a server of
+ * the owner's own and never with tado's. False if they could not be kept. */
+bool bridge_identity_generate(void);
 /* At the radio's next quiet moment, so that no flash write is cut short. */
 void bridge_restart(void);
 

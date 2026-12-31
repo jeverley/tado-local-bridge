@@ -23,6 +23,7 @@ Nothing in this section has run on a real bridge or board.
 - The ESP32-S3 can listen to a home's own tado bridge and log the messages on its config page, to confirm what devices and tado's server send. See [`docs/debug-log.md`](https://github.com/jeverley/tado-local-bridge/blob/main/docs/debug-log.md). Tested in an emulator only.
 - The ESP32-S3 takes its Wi-Fi details from a phone, and updates from its config page. Tested in an emulator only, except for the Wi-Fi, which is only built.
 - The ESP32-S3 works with a second radio, the SX1262, beside the CC1101, on two boards: Heltec's WiFi LoRa 32 V4, whose screen says how to reach the bridge, and Seeed's XIAO kit. Both only listen. Tested with a simulated radio only.
+- The ESP32-S3's config page can generate an identity for the bridge, a serial number and a radio address, which it needs before it can control devices or connect to a server of your own. It never works with tado's own server, and only erasing the flash removes it. The page also shows the bridge's serial number. Tested in an emulator only.
 
 ### Changed
 

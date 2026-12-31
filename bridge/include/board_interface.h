@@ -84,7 +84,9 @@ bool board_pairing_is_open(void);
 /* --- Identity and network key -------------------------------------------------- */
 /* As bridge_server.h has them. */
 enum bridge_identity_state board_identity_get(const struct store_id **out);
-bool                       board_network_key_get(uint8_t out[BRIDGE_KEY_LEN]);
+/* As bridge_manage.h has it. False on a board that comes with an identity. */
+bool board_identity_generate(void);
+bool board_network_key_get(uint8_t out[BRIDGE_KEY_LEN]);
 
 /* --- Updates --------------------------------------------------------------------- */
 /* The same, for one block at a time. */

@@ -121,7 +121,7 @@ test_members_SRCS := ../bridge/core/members.c
 test_store_SRCS := store.c
 test_radio_network_SRCS := radio_network.c
 # Identity record (#21), as the provisioning tool writes it and the boot loads it.
-test_identity_SRCS := store.c
+test_identity_SRCS := store.c identity.c
 # Server record (#93): host and CA checks, the record against a flash
 # model with power cuts, bit flips and other data, as the provisioning
 # tool writes it and the boot loads it.

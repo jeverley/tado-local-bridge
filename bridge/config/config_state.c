@@ -375,6 +375,9 @@ static void bridge(struct text *t, uint32_t now_ms) {
         add(t, ",");
         add_text(t, "serial", info.serial);
     }
+    if (info.can_generate || info.is_generated) {
+        add(t, ",\"identity\":\"%s\"", info.is_generated ? "generated" : "none");
+    }
     add(t,
         ",\"can\":[\"read\",\"change\"],\"ready\":%s",
         yes_no(bridge_zones_check() == BRIDGE_OK));
@@ -550,6 +553,7 @@ bool config_state_find(const char *path, struct state_of *of) {
         {"apps/window", STATE_APP_WINDOW},
         {"listener/key", STATE_LISTENER_KEY},
         {"key", STATE_KEY},
+        {"identity", STATE_IDENTITY},
     };
     static const char ZONE[] = "zones/", DEVICE[] = "devices/", WATER[] = "hot_water",
                       APP[] = "apps";

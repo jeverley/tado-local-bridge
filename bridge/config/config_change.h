@@ -38,6 +38,7 @@ enum change_what {
     LISTENER_FORGET,
     ACCESS_NEW,
     ACCESS_REMOVE,
+    IDENTITY_NEW,
 };
 struct change_with {
     uint8_t        dev;

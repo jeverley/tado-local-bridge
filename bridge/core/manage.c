@@ -155,6 +155,10 @@ void bridge_info_get(struct bridge_info *out) {
     board_info_get(out);
 }
 
+bool bridge_identity_generate(void) {
+    return board_identity_generate();
+}
+
 void bridge_restart(void) {
     board_restart();
 }

@@ -87,6 +87,9 @@ void board_info_get(struct bridge_info *out) {
     memset(out, 0, sizeof *out);
 }
 void board_restart(void) {}
+bool board_identity_generate(void) {
+    return false;
+}
 
 static void fresh(void) {
     /* What a caller of the case before left behind. */

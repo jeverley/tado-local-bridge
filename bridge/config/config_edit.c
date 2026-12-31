@@ -68,9 +68,10 @@ static const struct {
     {STATE_LISTENER_KEY, DELETE, WITH_NOTHING, LISTENER_FORGET, NULL},
     {STATE_KEY, POST, WITH_NOTHING, ACCESS_NEW, NULL},
     {STATE_KEY, DELETE, WITH_NOTHING, ACCESS_REMOVE, NULL},
+    {STATE_IDENTITY, POST, WITH_NOTHING, IDENTITY_NEW, NULL},
 };
 #define FIELDS_N (sizeof FIELDS / sizeof FIELDS[0])
-_Static_assert(FIELDS_N <= 32u, "a bit for each in seen");
+_Static_assert(FIELDS_N <= 64u, "a bit for each in seen");
 
 static bool takes(uint8_t kind, uint8_t method) {
     for (unsigned i = 0; i < FIELDS_N; i++) {
@@ -124,7 +125,7 @@ static bool field_start(struct config_edit *e, const char *name) {
         if (FIELDS[i].kind == e->kind && FIELDS[i].method == e->method && FIELDS[i].name != NULL
             && strcmp(FIELDS[i].name, name) == 0) {
             const bool again = e->seen >> i & 1u;
-            e->seen |= (uint32_t)1 << i;
+            e->seen |= (uint64_t)1 << i;
             e->field = i;
             return !again;
         }
@@ -378,7 +379,7 @@ static bool is_all_there(const struct config_edit *e) {
     for (unsigned i = 0; i < FIELDS_N; i++) {
         if (FIELDS[i].kind == e->kind && FIELDS[i].method == e->method && FIELDS[i].name != NULL) {
             of++;
-            n += e->seen >> i & 1u;
+            n += (unsigned)(e->seen >> i & 1u);
         }
     }
     return e->method == POST  ? n == of
@@ -434,7 +435,7 @@ void config_edit_make(
     }
     const enum change_what what = (enum change_what)what_of(e);
     if (!is_owner
-        && (what == ACCESS_NEW || what == ACCESS_REMOVE
+        && (what == ACCESS_NEW || what == ACCESS_REMOVE || what == IDENTITY_NEW
             || (what == APP_WINDOW && e->method == POST))) {
         *out = (struct edit_result){.code = 403, .word = "needs_button"};
         return;

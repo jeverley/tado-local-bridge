@@ -23,6 +23,7 @@ enum state_kind {
     STATE_APP_WINDOW,
     STATE_LISTENER_KEY,
     STATE_KEY,
+    STATE_IDENTITY,
 };
 struct state_of {
     uint8_t  kind;     /* enum state_kind */

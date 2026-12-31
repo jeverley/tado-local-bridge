@@ -3,6 +3,7 @@
 #include "bridge.h"
 #include "bridge_apps.h"
 #include "bridge_listener.h"
+#include "bridge_manage.h"
 #include "config/config_access.h"
 
 #include <string.h>
@@ -56,6 +57,16 @@ static enum bridge_rc app_remove(uint16_t id) {
 static enum bridge_rc listen(bool on) {
     const struct bridge_listener *l = bridge_listener_get();
     return l == NULL ? BRIDGE_NOT_HERE : on && !bridge_is_saved() ? BRIDGE_BUSY : l->is_on_set(on);
+}
+
+/* As above, and an image that is on trial would go back to the one before. */
+static enum bridge_rc identity_new(void) {
+    struct bridge_info info;
+    bridge_info_get(&info);
+    return !info.can_generate                    ? BRIDGE_NOT_HERE
+           : info.on_trial || !bridge_is_saved() ? BRIDGE_BUSY
+           : bridge_identity_generate()          ? BRIDGE_OK
+                                                 : BRIDGE_NOT_KEPT;
 }
 
 bool config_change_is_off(enum change_what what) {
@@ -160,6 +171,8 @@ enum bridge_rc config_change_do(enum change_what          what,
             return config_access_make(now_ms) ? BRIDGE_OK : BRIDGE_NOT_KEPT;
         case ACCESS_REMOVE:
             return config_access_remove(now_ms) ? BRIDGE_OK : BRIDGE_NOT_KEPT;
+        case IDENTITY_NEW:
+            return identity_new();
         case TIME_ZONE:
             return bridge_time_zone_set(w->name, now_ms);
         default:
