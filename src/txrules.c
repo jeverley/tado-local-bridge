@@ -152,7 +152,7 @@ uint32_t txrules_close_starts(void) {
 
 #if RADIO_PSA
 /* The dialogue our last transmission belongs to (src/psa.h PSA_TON_DLG_US,
- * owner decision 2026-12-16). Task context only: written by
+ * Achim's decision 2026-12-16). Task context only: written by
  * txrules_sent() and by txrules_ack(); the interrupt never reads it.
  *   dlg_valid: our last transmission was to one device, dlg_peer: our
  *     unicast Data frame (the last frame of a train) or an Enhanced ACK,
@@ -179,7 +179,7 @@ enum txrules_ack_toff txrules_ack_toff(void) {
 
 #if RADIO_PSA && RADIO_FP_COALESCE
 /* The Frame Pending follow-up in a dialogue (src/radio_chip.h
- * radio_tx_followup(), owner decision 2026-12-17, #76). Task context.
+ * radio_tx_followup(), Achim's decision 2026-12-17, #76). Task context.
  *   dlg_fp: the last Data frame of ours in the dialogue (dlg_valid) carried
  *     Frame Pending; written with dlg_valid by txrules_sent(),
  *     cleared by txrules_ack() when its ACK opens a dialogue.
@@ -277,7 +277,7 @@ enum radio_tx_result txrules_frame(uint8_t              channel,
     struct emission      last = last_emission();
     enum radio_tx_result rule = polite(&last, timebase_us(), len, &pass->extra_us, &pass->cont);
 #if RADIO_PSA && RADIO_FP_COALESCE
-    /* The dialogue reading for the Frame Pending follow-up (owner
+    /* The dialogue reading for the Frame Pending follow-up (Achim's
      * decision 2026-12-17, src/radio_chip.h radio_tx_followup()): a frame
      * Toff refuses goes if it is radio_tx_followup()'s, a unicast
      * Data frame not for pairing, and continues the dialogue with its
@@ -363,7 +363,7 @@ enum radio_tx_result txrules_ack(uint8_t       channel,
 #if RADIO_PSA
     /* An Enhanced ACK is a transmission of its own (src/psa.h): less than
      * PSA_TOFF_US after our last one ended (G4) it goes only if it
-     * continues a dialogue with the device it answers (dlg_valid, owner
+     * continues a dialogue with the device it answers (dlg_valid, Achim's
      * decision 2026-12-16): our last transmission was to that device (the
      * gate has just checked that the ACK's destination, bytes 3-10, is the
      * answered frame's source), and the dialogue ends within

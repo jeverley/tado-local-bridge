@@ -2,7 +2,7 @@
 
 Process flows for a zone that calls for heat, and for each change of its Zone Controller or measuring device (2026-12-24). The yardstick is what tado's server was seen to do, and what is simplest.
 
-**Status: agreed by the fork owner on 2026-12-24, built and host-tested [V host]. Not run on hardware.** The rules in full are in [`coordinator.md`](coordinator.md), the app's own flows in [`tado-app-flows.md`](tado-app-flows.md).
+**Status: agreed by jeverley on 2026-12-24, built and host-tested [V host]. Not run on hardware.** The rules in full are in [`coordinator.md`](coordinator.md), the app's own flows in [`tado-app-flows.md`](tado-app-flows.md).
 
 ## How sure each step is
 

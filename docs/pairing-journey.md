@@ -1,6 +1,6 @@
 # From pairing to a working zone
 
-**Agreed and built** ("The plan" below; 2026-12-29, after an idea of the fork owner), for a bridge with no server. A device that pairs gets a zone of its own at once, so that it works in a Matter app without a visit to the config page. What the fork owner has decided is marked so; the rest is open.
+**Agreed and built** ("The plan" below; 2026-12-29, after an idea of jeverley), for a bridge with no server. A device that pairs gets a zone of its own at once, so that it works in a Matter app without a visit to the config page. What jeverley has decided is marked so; the rest is open.
 
 A **zone** is one or more devices that share a target, and shows as one thermostat in an app. "Room" here is a real room of the house.
 
@@ -52,14 +52,14 @@ If all 16 zones are taken it waits on the page as well.
 - **A second one changes nothing.** A zone keeps the controller it has when another joins (`tests/host/test_zone_config.c`, `test_first_controller()`) **[V host]**.
 - **A receiver takes over from a thermostat** that was only assumed to control the heating, but not from one that the owner set ([`heating-setup.md`](heating-setup.md), "What is asked, and what is assumed") **[D]**.
 - **A start value.** A new zone is on at 20 °C ([`coordinator.md`](coordinator.md)) **[D]**.
-- **Making a zone** is refused until the device has said what it is (`bridge/coordinator/zone_config.c:1578-1592`) **[D]**, and that can take a while. So the bridge has to remember who is waiting, also over a restart (fork owner, 2026-12-29).
+- **Making a zone** is refused until the device has said what it is (`bridge/coordinator/zone_config.c:1578-1592`) **[D]**, and that can take a while. So the bridge has to remember who is waiting, also over a restart (jeverley, 2026-12-29).
 
 So it looks like a small change in the framework, with one small record to store **[I]**.
 
 ## Rules
 
 1. **One zone for each device,** made by the bridge, also for a wall thermostat or a sensor, as each can measure a room.
-2. **Called "Zone 3"** if the home has two zones already, whatever those are called (fork owner, 2026-12-29). It replaces the choice of the same day to name it after its device, "TRV VA0123456789", as the page shows the devices on the zone's card.
+2. **Called "Zone 3"** if the home has two zones already, whatever those are called (jeverley, 2026-12-29). It replaces the choice of the same day to name it after its device, "TRV VA0123456789", as the page shows the devices on the zone's card.
    - The number is one more than there are zones. If a zone has that very name, it is the next number that none has. So it need not be the framework's own number of the zone, which nobody sees as a name.
    - The name is stored, and stays when other zones come or go. The owner renames it on the page or in a Matter app.
    - Matter names a device after its zone and kind as before, "Zone 3 TRV" ([`matter.md`](matter.md)).
@@ -71,22 +71,22 @@ So it looks like a small change in the framework, with one small record to store
 
 7. **A device that waits gets its zone by itself** once nothing is in the way any more, for example when a zone was deleted.
    - In a home that a server ran before, it waits until the zone of every device there is known. Some devices never say it, and then the owner ends the wait: by giving the new device its zone, or by placing or removing the other ("When the wait needs the owner" below).
-8. **After a controller is replaced, the page asks once** (fork owner, 2026-12-29) whether the zones that call no boiler should call the new one. Built 2026-12-29 **[V host]**. By themselves they stay without one: removing a controller sets them to none, and a new receiver does not change that. It asks in either order, also if the new one paired before the old one was removed, unless more than one other is then in the network ([`coordinator.md`](coordinator.md)). New zones do call it, so the heating looks as if it works while the old zones stay cold. The question names the zones, and leaves out what would go beyond 10.
+8. **After a controller is replaced, the page asks once** (jeverley, 2026-12-29) whether the zones that call no boiler should call the new one. Built 2026-12-29 **[V host]**. By themselves they stay without one: removing a controller sets them to none, and a new receiver does not change that. It asks in either order, also if the new one paired before the old one was removed, unless more than one other is then in the network ([`coordinator.md`](coordinator.md)). New zones do call it, so the heating looks as if it works while the old zones stay cold. The question names the zones, and leaves out what would go beyond 10.
 
 These were checked in a mock-up, from start to end for each kind of home and device (2026-12-29). It follows the rules, but is not the real page.
 
 ## What the page says
 
-**"Zone" in place of "room"** (fork owner, 2026-12-29). A device that has just paired has a zone of its own, which need not be a room, and two valves in one large room can be two zones. It also keeps them apart from the rooms in an app.
+**"Zone" in place of "room"** (jeverley, 2026-12-29). A device that has just paired has a zone of its own, which need not be a room, and two valves in one large room can be two zones. It also keeps them apart from the rooms in an app.
 
 - The tab "Rooms" becomes "Zones", with one line at its top: "A zone is one or more devices that share a temperature. Each zone shows as one thermostat in your apps."
-- **The page looks the same in every home** (fork owner, 2026-12-29). A new zone has the same card as any other, first in the list and marked, with "Same room as another device?" and "Done" added. A device that waits always gets the same two menus: a zone to join, or the controller of a new zone. The menus are left out only when there is nothing to choose, or all 16 zones are in use. All of it is under the tab "Zones", which shows how many need a look, "Zones (1)". Built 2026-12-29 **[V host]**. A device that has not said what it is only shows that, as there is nothing to do for it.
+- **The page looks the same in every home** (jeverley, 2026-12-29). A new zone has the same card as any other, first in the list and marked, with "Same room as another device?" and "Done" added. A device that waits always gets the same two menus: a zone to join, or the controller of a new zone. The menus are left out only when there is nothing to choose, or all 16 zones are in use. All of it is under the tab "Zones", which shows how many need a look, "Zones (1)". Built 2026-12-29 **[V host]**. A device that has not said what it is only shows that, as there is nothing to do for it.
 - "Room" stays where the real room is meant: "Is this in the same room as another device?"
-- **Names of devices have capitals** (fork owner, 2026-12-29): "Wall Thermostat", "Temperature Sensor", "Wireless Receiver". In a sentence about any such device they stay small.
-- **A device listed in a zone can be clicked** (fork owner, 2026-12-29). That opens its card under Devices, with its last contact, zone and temperature offset. Built 2026-12-29 **[V host]**, as are the next three.
-- **The Zone Controller stays a menu on the card,** as before. It is called "Controller" there, as the card is a zone's already. If it cannot be changed, because the zone's own thermostat controls it or the home has no controller, the menu is there but fixed **[I]**. Texts about the whole home keep "Zone Controller", tado's name for it (fork owner, 2026-12-29).
-- **"Measured by" stays a menu too,** but only for a zone with more than one device (fork owner, 2026-12-29). It also shows while no device measures the zone.
-- **"Controller settings",** a button beside "Add a schedule", opens that controller's card under Heating, with its boiler connection and water limit (fork owner, 2026-12-29). It is not there if the zone has no controller.
+- **Names of devices have capitals** (jeverley, 2026-12-29): "Wall Thermostat", "Temperature Sensor", "Wireless Receiver". In a sentence about any such device they stay small.
+- **A device listed in a zone can be clicked** (jeverley, 2026-12-29). That opens its card under Devices, with its last contact, zone and temperature offset. Built 2026-12-29 **[V host]**, as are the next three.
+- **The Zone Controller stays a menu on the card,** as before. It is called "Controller" there, as the card is a zone's already. If it cannot be changed, because the zone's own thermostat controls it or the home has no controller, the menu is there but fixed **[I]**. Texts about the whole home keep "Zone Controller", tado's name for it (jeverley, 2026-12-29).
+- **"Measured by" stays a menu too,** but only for a zone with more than one device (jeverley, 2026-12-29). It also shows while no device measures the zone.
+- **"Controller settings",** a button beside "Add a schedule", opens that controller's card under Heating, with its boiler connection and water limit (jeverley, 2026-12-29). It is not there if the zone has no controller.
 - **A menu of zones shows only those that can take the device:** not one with 7 devices, nor one with a thermostat or sensor for a second one **[I]**.
 - **What it says of a zone fits its devices:** "Its radiators only heat up while the boiler is already running." only if there is a TRV **[I]**.
 - The page's requests follow, such as `zone_name` for `room_name`, and so does a name that the bridge makes up, "Zone 3" for "Room 3". A zone that has a name keeps it.
@@ -129,23 +129,23 @@ Its downsides **[I]**:
 
 - **So:** only for homes that need it, and only once the rest has run on hardware.
 
-## For the owner to decide
+## For jeverley to decide
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |
 | 1 | Does each newly paired device get a zone of its own at once? | Yes, with no setting to turn it off. It changes the decision of 2026-12-24 that the owner gives a device its first zone |
 | 2 | Also a wall thermostat and a sensor? | Yes |
 | 3 | What happens from the 11th zone on a Zone Controller, or with several of them? | The device waits on the page, which says why |
-| 4 | What is the zone called at first? | "Zone 3" if there are two others (fork owner, 2026-12-29). It replaces "TRV VA0123456789", after its device, as the page shows the devices on the zone's card |
+| 4 | What is the zone called at first? | "Zone 3" if there are two others (jeverley, 2026-12-29). It replaces "TRV VA0123456789", after its device, as the page shows the devices on the zone's card |
 | 5 | Does the page ask whether a new device shares a room? | Yes |
 | 6 | Is a schedule only offered, for every zone and the hot water? | Yes. It replaces the default schedule that was proposed the same day |
 | 7 | Is the limit of 16 zones kept? | Yes, until somebody needs more |
 | 8 | Does the bridge join the demand of further zones? | Not now |
-| 9 | Does the page ask, after a controller was replaced, whether the zones call the new one? | Yes (fork owner, 2026-12-29). It does not do so by itself, as the owner may have wanted none |
+| 9 | Does the page ask, after a controller was replaced, whether the zones call the new one? | Yes (jeverley, 2026-12-29). It does not do so by itself, as the owner may have wanted none |
 
 ## The plan
 
-Agreed by the fork owner on 2026-12-29. **All six steps are built,** and none has run on hardware. It touches five parts of the framework, but only for images with no server (`BRIDGE_COORDINATOR`).
+Agreed by jeverley on 2026-12-29. **All six steps are built,** and none has run on hardware. It touches five parts of the framework, but only for images with no server (`BRIDGE_COORDINATOR`).
 
 ### What changes in each part
 
@@ -172,7 +172,7 @@ flowchart LR
 
 ### What stays over a restart
 
-**The list of waiting devices is kept** (fork owner, 2026-12-29), so a restart does not leave a device to be set up by hand. The other two are kept with it, as they cost 3 bytes **[I]**:
+**The list of waiting devices is kept** (jeverley, 2026-12-29), so a restart does not leave a device to be set up by hand. The other two are kept with it, as they cost 3 bytes **[I]**:
 
 | What | Bytes |
 | :--- | ---: |
@@ -256,13 +256,13 @@ The wall thermostat is not placed by itself, though it reads its zone's document
 
 | | Mock-up | Real page | Recommendation |
 | :--- | :--- | :--- | :--- |
-| Schedules | A button on the zone's card, for one simple day | Until step 3 a tab of its own, with whole weeks, hot water and the time zone | On the zone's card, with whole weeks, and no tab (fork owner, 2026-12-29). Built, see below |
+| Schedules | A button on the zone's card, for one simple day | Until step 3 a tab of its own, with whole weeks, hot water and the time zone | On the zone's card, with whole weeks, and no tab (jeverley, 2026-12-29). Built, see below |
 | Matter code | Shown at once in an empty home | Made when the owner asks, for a limited time | Keep that. In a home with no app, the Zones tab shows "Add an app", which does the same. Built |
 | Warnings, such as a low battery or a pending update | Not shown | On each device | Keep them |
 
 ### Schedules without a tab
 
-A schedule belongs to its zone, so it is on the zone's card and the tab goes (fork owner, 2026-12-29). The tab lists the zones a second time, and little else is on it:
+A schedule belongs to its zone, so it is on the zone's card and the tab goes (jeverley, 2026-12-29). The tab lists the zones a second time, and little else is on it:
 
 | On the tab before **[D]** | Its place now **[D]** |
 | :--- | :--- |

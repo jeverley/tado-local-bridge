@@ -5,7 +5,7 @@ BUILD_DIR		?= build
 FIRMWARE		?= $(BUILD_DIR)/$(BINARY).elf
 # The bootloader (#24), built with the application by the same CMake run.
 BOOTLOADER		:= $(BUILD_DIR)/$(BINARY)-boot.elf
-# Radio transmitter (cmake/CMakeLists.txt, owner decision 2026-11-17):
+# Radio transmitter (cmake/CMakeLists.txt, Achim's decision 2026-11-17):
 # 1 builds it in, 0 a receive-only image.
 RADIO_TX_ALLOWED	?= 1
 ifeq ($(filter 0 1,$(RADIO_TX_ALLOWED)),)
@@ -16,7 +16,7 @@ endif
 # its channel, whatever the image was built with.
 RADIO_NET_CHANNEL	?= 26
 # Radio access mode (stage S4, #80; src/psa.h, cmake/CMakeLists.txt): 1
-# polite spectrum access, 0 the 1 % duty cycle. On by default (owner
+# polite spectrum access, 0 the 1 % duty cycle. On by default (Achim's
 # decision 2026-12-16, #87).
 RADIO_PSA		?= 1
 ifeq ($(filter 0 1,$(RADIO_PSA)),)
@@ -25,7 +25,7 @@ endif
 # Frame Pending follow-ups (#76, S3-5; src/csl.h, cmake/CMakeLists.txt):
 # 1 sends a device's next queued frame right after its Enhanced ACK to a
 # frame with Frame Pending, without a train; 0 sends every frame behind a
-# train. On by default (owner decision 2026-12-19, #76).
+# train. On by default (Achim's decision 2026-12-19, #76).
 RADIO_FP_COALESCE	?= 1
 ifeq ($(filter 0 1,$(RADIO_FP_COALESCE)),)
 $(error RADIO_FP_COALESCE must be 0 or 1, not '$(RADIO_FP_COALESCE)')

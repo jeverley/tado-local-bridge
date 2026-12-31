@@ -6,7 +6,7 @@
  * Rules (CLAUDE.md "Hard rules", docs/boards/ib01/test-bench.md):
  *   1. Transmit only on the channel of the bridge's own network, the one its
  *      network record holds. Without a network nothing is sent. No channel is
- *      special (fork owner, 2026-12-28; until then channel 26 was closed to
+ *      special (jeverley, 2026-12-28; until then channel 26 was closed to
  *      every normal image). The driver says which channel the chip really is
  *      on, from what sets its carrier, so a changed base frequency or spacing
  *      counts as off the plan.
@@ -18,7 +18,7 @@
  *      frame classes a coordinator sends are let through.
  *   5. A beacon goes out only as part of pairing, as the answer to a Beacon
  *      Request, to its sender. A Beacon Request is a broadcast: since #62
- *      (owner decision 2026-12-10, CLAUDE.md) the bridge answers any tado
+ *      (Achim's decision 2026-12-10, CLAUDE.md) the bridge answers any tado
  *      device's inside a pairing window the owner opened, as stock does; the
  *      window is the caller's (src/pair.h; the gate cannot see it), and so is
  *      the choice of device.
@@ -32,7 +32,7 @@
 #include <stdint.h>
 
 /* The channel of a new network: the build option RADIO_NET_CHANNEL, default 26,
- * as tado's own bridge uses (fork owner, 2026-12-28; `make RADIO_NET_CHANNEL=16`
+ * as tado's own bridge uses (jeverley, 2026-12-28; `make RADIO_NET_CHANNEL=16`
  * for tests near a network that must not notice them). It has no say in a
  * network that exists: the record holds that one's channel. */
 #ifndef RADIO_NET_CHANNEL

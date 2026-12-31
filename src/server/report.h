@@ -1,9 +1,9 @@
 #ifndef REPORT_H
 #define REPORT_H
 
-/* The bridge's own reports to the server (#59, owner decision 4,
+/* The bridge's own reports to the server (#59, Achim's decision 4,
  * 2026-12-08: the stock bridge's own uplinks, staged; act, neighbors and
- * err, then fw/state, sen and GET config, owner decisions 2026-12-09). The
+ * err, then fw/state, sen and GET config, Achim's decisions 2026-12-09). The
  * config request's bytes, its Block2 transfer and the text of its TLVs are
  * src/server/config_get.h (log only: nothing acts on a config TLV). Hardware
  * independent: the neighbour table, when each
@@ -49,7 +49,7 @@
  *              burst; again while no config was processed since the boot,
  *              after a failed transfer, and 3600 s after a good one [D].
  * Ours [I] where stock was not seen:
- *   - The token stays ours, 4 random bytes (stock: TKL 0; owner decision
+ *   - The token stays ours, 4 random bytes (stock: TKL 0; Achim's decision
  *     7), the same for every block of one transfer (tanoclo reassembles
  *     Block1 by address and token, lib/message-router/index.js:580).
  *   - The neighbour table: every device address seen as the source of a
@@ -72,7 +72,7 @@
  *     interrupted one goes again in the next session. None at a login
  *     while the state is the one last reported (stock sent act at one of
  *     two boots).
- *   - fw/state with our own values (owner decision 1, 2026-12-09):
+ *   - fw/state with our own values (Achim's decision 1, 2026-12-09):
  *     versions REPORT_FW_MAJOR << 6 plus our FW_VERSION (report_fw_version()),
  *     a major stock never uses (stock: 60 and 92); 0x0035/0x0036 our
  *     candidate slot and 0x0039/0x003c our previous slot (the same
@@ -126,7 +126,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define REPORT_NBR_MAX       MEMBERS_MAX /* owner decision 2026-12-10: 64 devices (#61) */
+#define REPORT_NBR_MAX       MEMBERS_MAX /* Achim's decision 2026-12-10: 64 devices (#61) */
 #define REPORT_NBR_EXPIRE_MS 3600000u    /* 1 h; the spare reports about every 12 min [I] */
 
 #define REPORT_FID_SELF    0x01d0u
@@ -148,7 +148,7 @@
 #define REPORT_FID_SEN        0x0160u
 
 #define REPORT_FW_TYPE 8u /* 0x01a0: stock's constant */
-/* Our versions' major (owner decision 2026-12-10, was 1000): stock uses 60
+/* Our versions' major (Achim's decision 2026-12-10, was 1000): stock uses 60
  * and 92, and the stock formatter prints any version >= 0xa00 as
  * major.minor. The tado app read 1000.0 = 0xfa00 as the signed 16-bit
  * number -1536, so every version stays <= 0x7fff: 256.0 = 0x4000. */

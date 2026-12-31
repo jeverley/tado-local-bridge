@@ -1,7 +1,7 @@
 #ifndef WS_PING_H
 #define WS_PING_H
 
-/* The WebSocket keepalive (#15, #59 owner decision 5, 2026-12-08), split
+/* The WebSocket keepalive (#15, #59 Achim's decision 5, 2026-12-08), split
  * from src/server/ws.c so that the host tests can check it
  * (tests/host/test_ws_ping.c). Hardware independent, no state of its own.
  *

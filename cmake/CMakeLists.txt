@@ -14,7 +14,7 @@ set(OPENCM3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/libopencm3")
 set(LWIP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/lwip")
 set(MBEDTLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/mbedtls")
 
-# Server mode (P8.1 stage 1, #45; docs/history/direct-cloud-plan.md, owner decision:
+# Server mode (P8.1 stage 1, #45; docs/history/direct-cloud-plan.md, Achim's decision:
 # a build option, no storage format change): `tanoclo` (default), the
 # self-hosted server (since #93 from the server record in flash, with
 # NET_SERVER_HOST:NET_SERVER_PORT below as the fallback), or `tado`,
@@ -85,7 +85,7 @@ if(NOT FW_VERSION MATCHES "^[0-9]+$" OR FW_VERSION GREATER 4294967295)
 endif()
 
 ################################################################################
-# Radio transmitter (owner decision 2026-11-17, docs/decisions.md,
+# Radio transmitter (Achim's decision 2026-11-17, docs/decisions.md,
 # "Transmitter on"): ON by default, so the committed build transmits on its
 # network's channel, within the transmit gate (src/txgate.h), the airtime budget and
 # the PATABLE cap (src/cc110l.c). OFF builds a receive-only image: the
@@ -106,7 +106,7 @@ endif()
 
 ################################################################################
 # The channel of a new network (src/txgate.h): 26 by default, as tado's own
-# bridge uses (fork owner, 2026-12-28; 16 before). A bridge that has a network
+# bridge uses (jeverley, 2026-12-28; 16 before). A bridge that has a network
 # receives and transmits on that network's channel, the one in its record, whatever
 # is set here. 10 to 27: the channels that the bridge's limits on time on air are
 # made for. Checked again in src/txgate.h. From the top-level Makefile:
@@ -122,7 +122,7 @@ message("Radio: a new network is on channel ${RADIO_NET_CHANNEL}; one the bridge
 # Radio access mode (stage S4, #80; docs/radio-runtime.md "Polite spectrum access", src/psa.h):
 # ON builds polite spectrum access, 90 s per hour with Toff 100 ms, Ton 1 s,
 # trains charged by span and a listen before the Enhanced ACK; OFF keeps the
-# 1 % duty cycle, 30 s per hour. ON by default (owner decision 2026-12-16,
+# 1 % duty cycle, 30 s per hour. ON by default (Achim's decision 2026-12-16,
 # #87). Passed to every
 # application source as RADIO_PSA=0 or 1. From the top-level Makefile:
 # `make RADIO_PSA=0`.
@@ -145,7 +145,7 @@ endif()
 # Frame Pending follow-ups (#76, stage S3-5; docs/history/frame-pending-trial.md,
 # docs/history/polite-access-plan.md C4, src/csl.h): ON sends a device's next queued
 # frame right after its Enhanced ACK to a frame with Frame Pending, without a
-# wake-up train; OFF sends every frame behind a train. ON by default (owner
+# wake-up train; OFF sends every frame behind a train. ON by default (Achim's
 # decision 2026-12-19, #76). Passed to every application source as RADIO_FP_COALESCE=0 or 1.
 # From the top-level Makefile: `make RADIO_FP_COALESCE=0`.
 option(RADIO_FP_COALESCE "Frame Pending follow-ups: a device's next frame without a train" ON)

@@ -140,7 +140,7 @@ MIT, see [`LICENSE`](LICENSE). Code ported from other projects and third-party c
 
 ## FAQ
 
-Written by the original project's owner, about that project.
+Written by Achim Vandierendonck, about the original project.
 
 **Q: Why make it identical to the existing internet bridge instead of simplifying for local use?**
 

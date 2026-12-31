@@ -62,7 +62,7 @@ A block turned off sends `61e0`=0. The device then uses 5 °C for a zone (`:534-
 
 A dial always sends the same manual change, and the devices do not know when it should end: that was a room setting in tado's cloud (`:309-325`) **[D]**. So it needs something in the bridge. A timer from tado's app, or "until the next block", is sent as another kind, `6240`=3, but with no end either (`:277-302`) **[D]**.
 
-The framework decides (fork owner, 2026-12-30; until then it was left to the layer above). `resume(zone)` ends a manual change, `6240`=0 in the message above. When that happens by itself is one setting for each zone: **until the next block**, **for a duration**, or **indefinitely**. One change can have an end of its own. With the first, the block change and the end of the manual change are one message. It runs in the bridge, so it works without Home Assistant. Its limits **[I]**: a block change that passes while the bridge is off does not end a manual change. The timer for a duration, and what comes after one, is in [`integration-api.md`](integration-api.md), "The timer". Midnight is no block change when the day starts with the target the evening ended on.
+The framework decides (jeverley, 2026-12-30; until then it was left to the layer above). `resume(zone)` ends a manual change, `6240`=0 in the message above. When that happens by itself is one setting for each zone: **until the next block**, **for a duration**, or **indefinitely**. One change can have an end of its own. With the first, the block change and the end of the manual change are one message. It runs in the bridge, so it works without Home Assistant. Its limits **[I]**: a block change that passes while the bridge is off does not end a manual change. The timer for a duration, and what comes after one, is in [`integration-api.md`](integration-api.md), "The timer". Midnight is no block change when the day starts with the target the evening ended on.
 
 A block that is to end a manual change waits while a command to the zone has no answer, or was given up and the device has not said yet what it is on. A newer manual change drops it. `due` in `bridge_schedule_now_get()` says that a block waits (2026-12-26), until the device has it. The end of a duration is owed to the device in the same way. A device that was out of reach is asked every hour, so the block can be that late **[V host]**.
 
@@ -126,17 +126,17 @@ The hot water comes last, and only if a device switches it. With "No hot water t
 | Copy | To other zones, ticked in a list. One Save then covers them all. It replaces the week they have, as in the tado app **[D]**, and leaves alone when their manual changes end. Not to or from the hot water |
 | Save, Cancel, Delete | Nothing counts before Save. Delete asks first, and the zone stays as it is set then |
 
-- **A new schedule starts with a proposal,** 20 °C from 07:00 and 18 °C from 22:00 on every day, and on from 07:00 to 22:00 for the hot water (fork owner, 2026-12-30). It is only a start to edit. The values are in `bridge/config/defaults.json`, in the API's form of a schedule, and the build puts them in the page (fork owner, 2026-12-30). The heating's is what tado gives a new room, by its engineering blog ("How tado° starts heating hundreds of thousands of homes at 7:00", part 1) **[D]**. That was read in the excerpts of a search only, is about five years old, and does not say what tado gives the hot water. That tado has the same hours there is the fork owner's recollection. A post of 2016 on tado's API shows a hot water schedule with them, by the excerpts of a search, but it may be its writer's own ("The Tado API", blog.scphillips.com) **[I]**. tanoclo starts with 20 °C and 50 °C all day (`tanoclo/ws-server/api/routes/zones/schedule.js:88-108`, version `345347a`) **[D]**.
+- **A new schedule starts with a proposal,** 20 °C from 07:00 and 18 °C from 22:00 on every day, and on from 07:00 to 22:00 for the hot water (jeverley, 2026-12-30). It is only a start to edit. The values are in `bridge/config/defaults.json`, in the API's form of a schedule, and the build puts them in the page (jeverley, 2026-12-30). The heating's is what tado gives a new room, by its engineering blog ("How tado° starts heating hundreds of thousands of homes at 7:00", part 1) **[D]**. That was read in the excerpts of a search only, is about five years old, and does not say what tado gives the hot water. That tado has the same hours there is jeverley's recollection. A post of 2016 on tado's API shows a hot water schedule with them, by the excerpts of a search, but it may be its writer's own ("The Tado API", blog.scphillips.com) **[I]**. tanoclo starts with 20 °C and 50 °C all day (`tanoclo/ws-server/api/routes/zones/schedule.js:88-108`, version `345347a`) **[D]**.
 - **Fewer kinds of days:** going from each day to every day takes Monday's for all, and the page says so before it does it.
 - **An edit is not lost if the page locks** after 10 minutes. It is kept in that browser tab and is there again after the next unlock. Done or Cancel drops it.
 
-**When a manual change ends** goes for the button on a thermostat, a TRV's wheel and the apps alike. It is one menu with the tado app's three choices (fork owner, 2026-12-30). A zone that is turned off by hand comes on again after a duration too, which the page says beside the menu. A single change can last differently ([`integration-api.md`](integration-api.md), "Step 4: targets and modes").
+**When a manual change ends** goes for the button on a thermostat, a TRV's wheel and the apps alike. It is one menu with the tado app's three choices (jeverley, 2026-12-30). A zone that is turned off by hand comes on again after a duration too, which the page says beside the menu. A single change can last differently ([`integration-api.md`](integration-api.md), "Step 4: targets and modes").
 
 ### A new zone
 
 A tado account comes with a default schedule already set up (tado help 3387209) **[D]**. Here a new zone has none until the owner saves one, and it keeps what is set on the thermostat or in an app.
 
-**Agreed** (fork owner, 2026-12-29): that stays so, and the page offers a schedule when it shows a new zone. A default schedule was proposed the same day and is dropped by this: it would end a target that somebody set from a Matter app at the next block. Reasons and wording: [`pairing-journey.md`](pairing-journey.md), "Schedules".
+**Agreed** (jeverley, 2026-12-29): that stays so, and the page offers a schedule when it shows a new zone. A default schedule was proposed the same day and is dropped by this: it would end a target that somebody set from a Matter app at the next block. Reasons and wording: [`pairing-journey.md`](pairing-journey.md), "Schedules".
 
 ### Setting the time zone
 
@@ -150,7 +150,7 @@ Without one the bridge refuses a schedule, so that no home heats an hour out. So
 
 - **On or off** is all that a relay can do, so the page shows no temperature. The stored form needs one, and the bridge puts in 55 °C, as in freedo's captures (`PROTOCOL.md:208`) **[D]**.
 - **With an OpenTherm boiler** that switches the hot water, the list has temperatures from 30 to 65 °C, or to the boiler's own limit. The hot water's answer has them as `max`, in 0.01 °C, and `tank`.
-- **Off with nothing that turns it on again,** its card says that a tank should be heated above 55 °C once a week, and that the bridge does not do so by itself (fork owner, 2026-12-30). So does the editor for a week that never turns it on. It says "a tank" as only OpenTherm tells whether there is one. Why: [`coordinator.md`](coordinator.md), "Hot water and legionella".
+- **Off with nothing that turns it on again,** its card says that a tank should be heated above 55 °C once a week, and that the bridge does not do so by itself (jeverley, 2026-12-30). So does the editor for a week that never turns it on. It says "a tank" as only OpenTherm tells whether there is one. Why: [`coordinator.md`](coordinator.md), "Hot water and legionella".
 - **Below 55 °C with a tank,** the page says that legionella can survive in it. It says so only for a boiler that reports a tank (`046c`), and Save works all the same.
 - **A receiver was never tried.** The message is the same as for a wall thermostat, which is what freedo and tanoclo do **[D]**. Whether a receiver follows it has to be seen on hardware ("Steps").
 
@@ -230,7 +230,7 @@ The new record, its flash area and the new messages need a `fw-reviewer` verdict
 
 ## Decisions
 
-The fork owner took all three as proposed (2026-12-22).
+jeverley took all three as proposed (2026-12-22).
 
 | # | Question | Decided |
 | :--- | :--- | :--- |
@@ -238,6 +238,6 @@ The fork owner took all three as proposed (2026-12-22).
 | S2 | Devices' copy: a step of its own? | Yes, after the bridge runs the week |
 | S3 | A week in UTC for the devices, or the offset in their documents? | UTC |
 
-**On the page** (fork owner, 2026-12-25): the days are grouped in three ways as in the tado app, and a new schedule starts with a proposal (20 °C from 07:00 and 18 °C from 22:00 since 2026-12-30), which counts only once it is saved.
+**On the page** (jeverley, 2026-12-25): the days are grouped in three ways as in the tado app, and a new schedule starts with a proposal (20 °C from 07:00 and 18 °C from 22:00 since 2026-12-30), which counts only once it is saved.
 
-**No zone gets a schedule by itself** (fork owner, 2026-12-29). The page offers one when it shows a new zone ([`pairing-journey.md`](pairing-journey.md), "Schedules").
+**No zone gets a schedule by itself** (jeverley, 2026-12-29). The page offers one when it shows a new zone ([`pairing-journey.md`](pairing-journey.md), "Schedules").

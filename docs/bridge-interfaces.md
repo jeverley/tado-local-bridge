@@ -1,6 +1,6 @@
 # The bridge framework's interfaces
 
-**Agreed 2026-12-23 (fork owner).** The diagram below is the target, and the table under it says what is built. A change to the plan or the code updates both in the same commit. All five steps are done. Nothing here has run on a bridge yet: "The first run on a bridge" says what to look at.
+**Agreed 2026-12-23 (jeverley).** The diagram below is the target, and the table under it says what is built. A change to the plan or the code updates both in the same commit. All five steps are done. Nothing here has run on a bridge yet: "The first run on a bridge" says what to look at.
 
 ## The target
 
@@ -113,7 +113,7 @@ Built 2026-12-23 **[V host]**.
 | `HOMEKIT=1` with a server | Yes | Yes | | Yes | |
 | `BRIDGE_MODEL=1` with a server | Yes | Yes | | Yes | |
 
-- **One page, not two** (fork owner, 2026-12-24). An image with no server always has the config page ([`config-page.md`](config-page.md)), which also shows how the bridge is doing.
+- **One page, not two** (jeverley, 2026-12-24). An image with no server always has the config page ([`config-page.md`](config-page.md)), which also shows how the bridge is doing.
 - `STATUS_PAGE=0` leaves the status page out of an image with a server. `STATUS_PAGE=1` is refused without the model, as there is nothing to show, and with no server.
 - `BRIDGE_SEND=1` needs the model, as today. It stays off by default.
 - `BRIDGE_FRAMEWORK` is gone. The build stops and names `BRIDGE_MODEL` if it is still given.
@@ -236,7 +236,7 @@ With the debug probe attached, for every image, as none has run on a bridge.
 5. **A message for a device that is not the home's** is refused, and nothing is sent.
 6. **HomeKit images.** The server connects again while HomeKit is in use, and an update starts with a controller connected. Its 1 KB buffer needs 9 KB of heap to stay free.
 
-### Decided 2026-12-23 (fork owner)
+### Decided 2026-12-23 (jeverley)
 
 | # | Question | Decision |
 | :--- | :--- | :--- |
@@ -374,7 +374,7 @@ Flash and memory in bytes **[V build]**. The memory is as before, or 16 bytes le
 - **The task.** `session.c`, `ws.c` and `tls.c` use FreeRTOS for the time. ESP-IDF has it too.
 - **The step after.** With those done the folder can become `servers/`, as in [`bridge-framework.md`](bridge-framework.md).
 
-## Decided 2026-12-23 (fork owner)
+## Decided 2026-12-23 (jeverley)
 
 | # | Question | Decision |
 | :--- | :--- | :--- |

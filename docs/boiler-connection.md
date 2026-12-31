@@ -52,7 +52,7 @@ The code is what an installer picks in the menu on the device (104210, steps 4 a
 - **A relay cannot pass one on.** Its limit is set on the boiler.
 - **What tado offers** is in [`tado-app-flows.md`](tado-app-flows.md), "Limits".
 
-**This bridge** (fork owner, 2026-12-24) takes 30 to 75 °C or none for each Zone Controller. What a server had is taken over once, when it is first seen, and stays. A new device has none, and nothing waits for it.
+**This bridge** (jeverley, 2026-12-24) takes 30 to 75 °C or none for each Zone Controller. What a server had is taken over once, when it is first seen, and stays. A new device has none, and nothing waits for it.
 
 **One case still asks.** A Zone Controller has a server's documents and its limit was not seen. A document without one would lift a limit that may protect underfloor heating, so the owner says which, or none. A device on a relay is not asked for, until its connection is changed. A reset does not answer the question either, as the limit protects the floor and not the device: only a device that never named a connection counts as new.
 
@@ -72,7 +72,7 @@ The app shows a temperature if the server says that the home's hot water can hav
 
 ## For the config page
 
-1. Show what the device reports. If it reports nothing, or the owner wants to change it, ask "Is it connected to the boiler by OpenTherm?" (fork owner, 2026-12-24). The question is about the wires and not the boiler, as one that knows OpenTherm can also be switched by a relay.
+1. Show what the device reports. If it reports nothing, or the owner wants to change it, ask "Is it connected to the boiler by OpenTherm?" (jeverley, 2026-12-24). The question is about the wires and not the boiler, as one that knows OpenTherm can also be switched by a relay.
 
    | Answer | Set |
    | :--- | :--- |

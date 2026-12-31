@@ -1,13 +1,13 @@
 #ifndef CONFIG_GET_H
 #define CONFIG_GET_H
 
-/* GET d/<IB>/config, the bridge's own config request (#59, owner decision
+/* GET d/<IB>/config, the bridge's own config request (#59, Achim's decision
  * 2026-12-09): the request bytes, the Block2 transfer of the answer and the
  * text of its TLVs for the log. Hardware independent
  * (tests/host/test_report.c); src/server/report.c schedules it among the other own
  * uplinks, src/server/session.c sends it, stores the ETag (src/server/etag.h) and logs.
  *
- * LOG ONLY. The owner's decision is to log the config's TLVs and never act
+ * LOG ONLY. Achim's decision is to log the config's TLVs and never act
  * on any of them; in particular 0x016a (the stock bridge's RF channel,
  * which stock applies to the radio) must never retune ours (CLAUDE.md
  * channel rules, docs/boards/ib01/test-bench.md). So the TLVs leave this module only as

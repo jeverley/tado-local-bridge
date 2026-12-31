@@ -1,13 +1,13 @@
 # What controls the heating and the hot water
 
-How the parts of a home's set-up relate (fork owner, 2026-12-24). This is the model and the plan. What is built and what is not is under "Plan".
+How the parts of a home's set-up relate (jeverley, 2026-12-24). This is the model and the plan. What is built and what is not is under "Plan".
 
-Marks as in the other notes: **[D]** documented in a repo or by tado, **[I]** our own inference or choice, **[owner]** told by the fork owner. "Help N" is `https://support.tado.com/en/articles/N`.
+Marks as in the other notes: **[D]** documented in a repo or by tado, **[I]** our own inference or choice, **[jeverley]** told by jeverley. "Help N" is `https://support.tado.com/en/articles/N`.
 
 ## In short
 
-- **Measuring a room and controlling the heating are two jobs.** A wall thermostat can do either or both. How it gets its power says nothing about it **[owner]**.
-- **A wireless receiver has two switches,** one for the heating and one for the hot water. It takes the place of the heating and hot water programmer **[owner]**, help 4582310 **[D]**. A home has one at most (help 3403673) **[D]**.
+- **Measuring a room and controlling the heating are two jobs.** A wall thermostat can do either or both. How it gets its power says nothing about it **[jeverley]**.
+- **A wireless receiver has two switches,** one for the heating and one for the hot water. It takes the place of the heating and hot water programmer **[jeverley]**, help 4582310 **[D]**. A home has one at most (help 3403673) **[D]**.
 - **A wall thermostat can switch the heating, its own zone's valve, or nothing.** Which one is the owner's answer.
 - **The heating is set up once,** apart from zones and devices. Zones change now and then.
 
@@ -49,9 +49,9 @@ The two parts meet in one place: which Zone Controller a zone calls.
 
 | Where it is | What it does |
 | :--- | :--- |
-| In a zone with no TRV | Measures the room and calls for heat, through whichever Zone Controller the zone has **[owner]**, help 3481994 **[D]** |
-| In a zone with TRVs | Gives a better reading than the TRVs' own **[owner]**, help 3405606 **[D]** |
-| Wired for power alone, with a receiver in the home | Measures. The receiver controls the heating and the hot water **[owner]** |
+| In a zone with no TRV | Measures the room and calls for heat, through whichever Zone Controller the zone has **[jeverley]**, help 3481994 **[D]** |
+| In a zone with TRVs | Gives a better reading than the TRVs' own **[jeverley]**, help 3405606 **[D]** |
+| Wired for power alone, with a receiver in the home | Measures. The receiver controls the heating and the hot water **[jeverley]** |
 | Installed as a wireless temperature sensor | Measures. It cannot be a Zone Controller (help 4836146) **[D]** |
 | Wired to a boiler, a relay or a zone valve | Is a Zone Controller, and can measure its room too |
 | Wired to its own zone's valve, with a receiver at the boiler | Opens its valve, and the receiver switches the boiler (help 3482224) **[D]** |
@@ -97,14 +97,14 @@ tado's compatibility guide for the Smart Thermostat V3+ (UK and Ireland, Novembe
 
 ## Zone rules
 
-As the tado app has them (fork owner, 2026-12-24) **[owner]**. They replace the earlier choice to keep empty rooms, which tado does not have. Built 2026-12-24 for a home with no server, host-tested, not tried on hardware **[V host]**.
+As the tado app has them (jeverley, 2026-12-24) **[jeverley]**. They replace the earlier choice to keep empty rooms, which tado does not have. Built 2026-12-24 for a home with no server, host-tested, not tried on hardware **[V host]**.
 
 | Rule | Evidence |
 | :--- | :--- |
 | A zone is made with its first device. There is no empty zone | Help 3392828 **[D]** |
 | When the last device is moved or removed, the zone goes, and its schedule too. The owner is asked first | Help 3746222 **[D]**, for the schedule **[I]** |
-| A device is in no zone only between pairing and its first zone. After that it can be moved to another zone or removed from the home, never just taken out | The tado app's room page **[D]**, fork owner, 2026-12-24 **[owner]** |
-| It gets its zone first, then its settings: until then the bridge refuses them and says why. A wall thermostat always has a zone. The bridge and a wireless receiver never have one. | Fork owner, 2026-12-24 **[owner]** |
+| A device is in no zone only between pairing and its first zone. After that it can be moved to another zone or removed from the home, never just taken out | The tado app's room page **[D]**, jeverley, 2026-12-24 **[jeverley]** |
+| It gets its zone first, then its settings: until then the bridge refuses them and says why. A wall thermostat always has a zone. The bridge and a wireless receiver never have one. | jeverley, 2026-12-24 **[jeverley]** |
 | What the hot water is controlled from is in a zone as well: one sensor can do both. The hot water is shown as a zone of its own, with a name that can be changed | The live home's sensor, in the tado app, 2026-12-24 **[D]**. What such a device is sent is our inference (H4) |
 | 7 devices at most in a zone, and one of them at most a wall thermostat or a wireless sensor | Help 3752302 **[D]** |
 | 10 zones call one Zone Controller | Help 4689126 **[D]**. The app does not check it, and neither does this bridge: more are allowed |
@@ -125,7 +125,7 @@ Each device gets a role for each zone, as a set of bits **[D]** (`freedo/docs/PR
 | `02` | Controls a zone that it is not in | tanoclo (`docs/coap_tlv.md`, 6.1b) **[D]** |
 | `09` | Measures and does not control | tanoclo (the same table) **[D]**. A wireless sensor that measures has `0d` (`:1836`) **[D]** |
 
-tanoclo keeps the two jobs apart in the same way: a thermostat with interface 200 gets `09` if it measures its zone and `03` if another does, and no record if it is in no zone (`tanoclo/ws-server/lib/db-zones/state.js:541-565`) **[D]**. freedo reads the bits likewise: with bit 3 a thermostat acts on its zone, so `09` is not a sensor's role, and bit 1 without bit 3 is a member that stands in (`freedo/docs/tanoclo_firmware_verification.md:148-172`) **[D]**. The fork owner says that both match how a home behaves (2026-12-24) **[owner]**. No capture shows either value.
+tanoclo keeps the two jobs apart in the same way: a thermostat with interface 200 gets `09` if it measures its zone and `03` if another does, and no record if it is in no zone (`tanoclo/ws-server/lib/db-zones/state.js:541-565`) **[D]**. freedo reads the bits likewise: with bit 3 a thermostat acts on its zone, so `09` is not a sensor's role, and bit 1 without bit 3 is a member that stands in (`freedo/docs/tanoclo_firmware_verification.md:148-172`) **[D]**. jeverley says that both match how a home behaves (2026-12-24) **[jeverley]**. No capture shows either value.
 
 **The interface, tag `015d`, is handed back as it was seen.** A thermostat that is given another rewrites the firmware of its interface part, and stops working until it is served a valid one (`freedo/docs/PROTOCOL.md:622-665`) **[D]**. So the bridge never changes it by itself when a thermostat is said to switch the heating or not. While it is not known, a thermostat that has a set-up is told nothing. A blank one has none, and is sent none.
 
@@ -149,14 +149,14 @@ Only for a home with no server. With one, the server decides and the bridge rela
 
 | # | Finding | Fix |
 | :--- | :--- | :--- |
-| 1 | A thermostat that switched the heating is taken to have stopped once it read `09` or `03`, and nobody is warned | No warning, as the fork owner decided. H2 is to be answered on hardware before anyone relies on it |
+| 1 | A thermostat that switched the heating is taken to have stopped once it read `09` or `03`, and nobody is warned | No warning, as jeverley decided. H2 is to be answered on hardware before anyone relies on it |
 | 2 | One that a server set up, and whose set-up was not seen, is taken to switch nothing beside a receiver. It is told nothing, and nobody is warned | It is told once the owner says so or changes something in its zone: until then a server may still run it |
 | 3 | An interface of 200 set by the owner is lost again | Keep it |
 | 4 | A server's `03` with interface 200 is read as switching the heating | Read it as switching nothing |
 | 5 | Moving more than 10 zones to the receiver at once gives no warning | None is given any more |
 | 6 | A reset thermostat gets its former interface back. Needed if it switches the heating, not if it only measures | Always hand it back. With none, nothing drives the relay again and it keeps its last state, so the second review took this back |
 
-**The framework gives no warnings** (fork owner, 2026-12-24) **[owner]**. It saves what is valid, tells the devices, and reports facts: who is in a zone, what measures there, what controls it, what is still missing, and which device has yet to read a change. The tado app keeps no such warning either. What to ask before a change is for the page.
+**The framework gives no warnings** (jeverley, 2026-12-24) **[jeverley]**. It saves what is valid, tells the devices, and reports facts: who is in a zone, what measures there, what controls it, what is still missing, and which device has yet to read a change. The tado app keeps no such warning either. What to ask before a change is for the page.
 
 **A thermostat that is said to switch nothing** is told so by its zone's documents. A thermostat in no zone has no such answer: the zone comes first.
 

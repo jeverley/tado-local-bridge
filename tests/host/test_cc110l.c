@@ -5,7 +5,7 @@
  * bytes.
  *
  * The firmware's switch RADIO_TX_ALLOWED is a build option, ON by default
- * (cmake/CMakeLists.txt, owner decision 2026-11-17): this program tests the
+ * (cmake/CMakeLists.txt, Achim's decision 2026-11-17): this program tests the
  * driver as the default firmware builds it, and tests/host/Makefile
  * compiles it with RADIO_TX_ALLOWED=1. test_cc110l_off.c tests a
  * receive-only build (RADIO_TX_ALLOWED=0).
@@ -1370,7 +1370,7 @@ static uint64_t emit_sum, emit_max;
  * charge as each frame's end. A frame of the task less than
  * PSA_TDISREGARD_US after a frame of the task continues its transmission,
  * which stays within PSA_TON_US. An Enhanced ACK less than PSA_TOFF_US
- * after our last end must continue a dialogue (owner decision 2026-12-16):
+ * after our last end must continue a dialogue (Achim's decision 2026-12-16):
  * our last transmission was to the device it answers, and from the
  * dialogue's start to the ACK's end at most PSA_TON_DLG_US. Anything else
  * starts PSA_TOFF_US or more after the last end. This model keeps its own
@@ -1816,7 +1816,7 @@ static void test_psa_rules(void) {
     check_clean();
 }
 
-/* Dialogues (src/psa.h PSA_TON_DLG_US, owner decision 2026-12-16): within
+/* Dialogues (src/psa.h PSA_TON_DLG_US, Achim's decision 2026-12-16): within
  * Toff a PSA build sends an Enhanced ACK only if it continues a dialogue
  * with the device it answers, up to 4 s from the dialogue's start; Toff
  * after the dialogue still holds back every other transmission. A 1 %
@@ -2081,7 +2081,7 @@ static void test_dialogue(void) {
 
 #if RADIO_PSA && RADIO_FP_COALESCE
 /* The Frame Pending follow-up in a dialogue (src/cc110l.h
- * radio_tx_followup(); owner decision 2026-12-17, #76): within Toff only
+ * radio_tx_followup(); Achim's decision 2026-12-17, #76): within Toff only
  * the marked frame, a unicast Data frame not for pairing, to the device
  * of the dialogue, after a Data frame of ours to it with Frame Pending,
  * and within PSA_TON_DLG_US of the dialogue's start; it continues the

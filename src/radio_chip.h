@@ -124,7 +124,7 @@ enum radio_tx_result radio_tx_start_cca(const uint8_t *frame, size_t len, unsign
 #if RADIO_PSA && RADIO_FP_COALESCE
 /* radio_tx_start_cca() for the coordinator's Frame Pending follow-up (#76,
  * src/csl.c fp_start(), the only caller through src/radio_csl.c,
- * CSL_SEND_FOLLOWUP; owner decision 2026-12-17: the dialogue reading of
+ * CSL_SEND_FOLLOWUP; Achim's decision 2026-12-17: the dialogue reading of
  * src/psa.h PSA_TON_DLG_US extended to it). Within PSA_TOFF_US of our last
  * transmission it goes, where every other frame of the task gets
  * RADIO_TX_TOFF, only if it continues a dialogue: a unicast Data frame, not a

@@ -4,7 +4,7 @@
 
 ## Result in one line
 
-The spare device does not accept another PAN: it filters wake-up frames on PAN `0xABCD` whatever PAN its network was formed with [V]. The PAN stays fixed at `0xABCD` (owner, 2026-11-23). The record-sourced PAN code stays on main.
+The spare device does not accept another PAN: it filters wake-up frames on PAN `0xABCD` whatever PAN its network was formed with [V]. The PAN stays fixed at `0xABCD` (Achim, 2026-11-23). The record-sourced PAN code stays on main.
 
 ## Images
 
@@ -41,7 +41,7 @@ Spare paired on PAN `0xABCD` (record seq 3); 25 overlay PUTs 60 s apart.
 - 4 PUTs: 17 of 17 downlinks delivered on attempt 1 with a short train; ACKs prepared = sent; airtime 6.5 s/h. One "mic fail 1" right after the re-pair, not repeated [V].
 - Rollback caveat [D] (`fw-reviewer`): images older than `90ad9dc` refuse a record with a PAN other than `0xABCD` and stay silent. Moot now, the record is `0xABCD` again.
 
-## Decisions (owner, 2026-11-23)
+## Decisions (Achim, 2026-11-23)
 
 Keep fixed PAN `0xABCD` (plan step 2); the random PAN of step 3 is not built. Keep the three commits on main although the PAN stays `0xABCD`; close #43 (`decisions.md`).
 

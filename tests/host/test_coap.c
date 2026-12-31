@@ -141,7 +141,7 @@ static void test_cmds(void) {
               BRIDGE_CMD_REBOOT,
               stock_reboot_ack,
               sizeof stock_reboot_ack);
-    /* d/rfkey (owner decision 2, 2026-12-08): answered as stock, test_rfkey(). */
+    /* d/rfkey (Achim's decision 2, 2026-12-08): answered as stock, test_rfkey(). */
 
     /* Other methods, other paths. */
     static const struct {

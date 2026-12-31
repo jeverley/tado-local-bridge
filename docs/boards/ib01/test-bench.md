@@ -1,8 +1,8 @@
 # Test bench
 
-How the bench IB01 is connected, what Claude may do with it, and how the owner's other tado network is protected.
+How the bench IB01 is connected, what Claude may do with it, and how Achim's other tado network is protected.
 
-Owner decisions, 2026-11-11, unless noted. Status tags: **[V]** measured, **[D]** documented, **[I]** inference.
+Achim's decisions, 2026-11-11, unless noted. Status tags: **[V]** measured, **[D]** documented, **[I]** inference.
 
 ## Records
 
@@ -16,44 +16,44 @@ Records of single tests and flash sessions are in two sibling files (split off 2
 | Link | Connection |
 | :--- | :--- |
 | SWD | ST-Link V2 on the test points: 3V3, GND, SWDIO, SWCLK (`hardware.md`) |
-| Power | **USB, owner-changed supply (2026-11-14)**; the ST-Link 3V3 wire is disconnected, the ST-Link carries only GND, SWDIO and SWCLK. Never feed the board from two sources at once (`tanoclo/patch_ib_firmware/README.md:211`). Until 2026-11-14: ST-Link 3V3 only, which sagged (below) |
+| Power | **USB, changed supply (2026-11-14)**; the ST-Link 3V3 wire is disconnected, the ST-Link carries only GND, SWDIO and SWCLK. Never feed the board from two sources at once (`tanoclo/patch_ib_firmware/README.md:211`). Until 2026-11-14: ST-Link 3V3 only, which sagged (below) |
 | Ethernet | Bridge straight to a USB Ethernet adapter on the laptop, `enp0s13f0u2u2`, on a private subnet of its own |
 | RF | RTL-SDR dongle on the laptop, receiving 863-873 MHz |
 | Server | tanoclo in Docker on the laptop, reachable only on the private Ethernet link |
 
-**Power risk:** the ENC28J60 draws much more current while transmitting than the MCU and radio. A clone ST-Link's 3.3 V regulator may sag under that load. The fallback is a current-limited 3.3 V bench supply with the ST-Link wired without its 3V3. That fallback is a decision for the owner.
+**Power risk:** the ENC28J60 draws much more current while transmitting than the MCU and radio. A clone ST-Link's 3.3 V regulator may sag under that load. The fallback is a current-limited 3.3 V bench supply with the ST-Link wired without its 3V3. That fallback is a decision for jeverley.
 
 **The sag is real (2026-11-14) [V]:** with the ENC28J60 PHY active and the link up, the board's VDDA measures 2.67-2.83 V, below the chip's 3.10 V minimum. With the chip in power save it measures 3.09-3.21 V. The ST-Link reports 3.20 V in both cases, so its own reading does not show the sag. Out of range, the chip stops answering on SPI2 (`hardware.md`, "Cause: the supply sags below the ENC28J60's minimum"). Check it with `tools/bench/enc28j60_supply.tcl`.
 
-**Fixed by the owner-changed supply (2026-11-14) [V]:** VDDA 3.28-3.29 V with the PHY on, in power save and on again, measured by `tools/bench/enc28j60_supply.tcl` against the running firmware. The ST-Link still reports about 3.20 V, its own regulator rather than the board (OpenOCD `Target voltage`). P3.1 results: `hardware.md`, "Result: margin test and 10-minute run".
+**Fixed by the changed supply (2026-11-14) [V]:** VDDA 3.28-3.29 V with the PHY on, in power save and on again, measured by `tools/bench/enc28j60_supply.tcl` against the running firmware. The ST-Link still reports about 3.20 V, its own regulator rather than the board (OpenOCD `Target voltage`). P3.1 results: `hardware.md`, "Result: margin test and 10-minute run".
 
-## What Claude may do (owner, 2026-11-11)
+## What Claude may do (Achim, 2026-11-11)
 
 Claude may flash the bench bridge and run tests on it, within these gates:
 
 1. **P0 first.** No new firmware until the backup is done twice and compared, read protection is confirmed at level 0, and the restore has been rehearsed. Claude may run P0 itself once the hardware is connected.
 2. **Never change option bytes** (read protection, write protection, brown-out level) without asking. A wrong read-protection change can erase the chip or lock it permanently (`design.md`).
 3. **Flash with OpenOCD and verify** every write. Keep the backup images ready for a restore.
-4. **Review first:** `fw-reviewer` must give a "safe to flash" verdict before radio transmit code (P5) or bootloader code (P7) goes onto the board. Since 2026-11-17 the default build has the transmitter in (`RADIO_TX_ALLOWED` 1, owner decision, `decisions.md`), so every default image is radio transmit code; an image for work that does not need the transmitter can be built receive-only with `make RADIO_TX_ALLOWED=0` (`build.md`, "Build options").
+4. **Review first:** `fw-reviewer` must give a "safe to flash" verdict before radio transmit code (P5) or bootloader code (P7) goes onto the board. Since 2026-11-17 the default build has the transmitter in (`RADIO_TX_ALLOWED` 1, Achim's decision, `decisions.md`), so every default image is radio transmit code; an image for work that does not need the transmitter can be built receive-only with `make RADIO_TX_ALLOWED=0` (`build.md`, "Build options").
 5. **Never reconfigure PA13 or PA14** (SWD). Without NRST on the test points, losing SWD makes recovery hard.
-6. **Hardware steps still belong to the owner:** plugging cables, pressing buttons, probing. Ask for them.
+6. **Hardware steps still belong to jeverley:** plugging cables, pressing buttons, probing. Ask for them.
 
 ## The other tado network
 
-The owner runs a stock tado network nearby at the same time. Our test network must never disturb it.
+Achim runs a stock tado network nearby at the same time. Our test network must never disturb it.
 
 **Shared parameters [D]:** both networks use the same band, the same PAN ID `0xABCD` and the same address suffix (`radio.md`). They differ only in **RF channel** and **network key**.
 
 Rules:
 1. **Find its channel with the SDR before any radio transmit** (P2). Stock defaults to channel 26 but may differ per install (`radio.md`).
-2. **Our network is on another channel than a live one within range,** at least 5 channels (about 1 MHz) away **[I]**: channel 16 for the bench. The firmware no longer sees to that: a new network goes on 26, as tado's do, unless the image was built with `RADIO_NET_CHANNEL=16` (fork owner, 2026-12-28). So before flashing check two things: the image's channel, and that of a network the bridge has already. The boot log names the second. A bridge that ran stage P7.1 may also have an older record for 26 in its other slot, which is used if the newer one is damaged: look at both. **Sending on 26 near a live network needs the owner's approval and a `fw-reviewer` verdict.**
+2. **Our network is on another channel than a live one within range,** at least 5 channels (about 1 MHz) away **[I]**: channel 16 for the bench. The firmware no longer sees to that: a new network goes on 26, as tado's do, unless the image was built with `RADIO_NET_CHANNEL=16` (jeverley, 2026-12-28). So before flashing check two things: the image's channel, and that of a network the bridge has already. The boot log names the second. A bridge that ran stage P7.1 may also have an older record for 26 in its other slot, which is used if the newer one is damaged: look at both. **Sending on 26 near a live network needs jeverley's approval and a `fw-reviewer` verdict.**
    All tado networks have the PAN `0xABCD`, so on the same channel our broadcast wake-up trains, every 3 to 10 minutes, also wake the other network's battery devices. With listening first the stock network stayed within the limits set for it (`p71-results.md`).
-3. **Receive-only on the stock channel.** Listening there to measure stock timing as a reference is fine. Never ACK, answer, wake or replay anything there without the owner's approval (rule 2).
-4. **Answer only frames addressed to our own EUI-64.** Freedo's ACK rule already does this (`radio-runtime.md`). Exception (owner decision 2026-12-16, #88; [D] `src/icmp6.c`:175-181): an IPv6 Neighbor Solicitation sent to our solicited-node multicast address counts as addressed to us when its target is our own address and the frame is secured with our network key (key-holders only); the Neighbor Advertisement, and an Echo Reply to an Echo Request for our own address under the same conditions, is allowed. Anything else stays unanswered.
-5. **Pairing windows on the bench only on channel 16,** unless the owner approved another (rule 2), and bounded: at most 120 s (owner decision 2026-12-10; 10 minutes before), for any tado device since P10 stage 2 (#62; before it, the one device named at build time; see the rule below), with fixed limits on what a window sends (owner spec 2026-11-17). Stock devices only join while in pairing mode, but our Router Advertisements under the pairing key must not reach the stock channel.
-   **Rule from P10 (owner, 2026-12-10, `decisions.md`; built in stage 2 (#62), bench-verified with the spare 2026-12-10, `docs/radio-runtime.md` "Any device (#62)"):** inside a pairing window (opened by the owner via button, tanoclo or the tado app, at most 120 s, logged) the bridge answers any tado device's Beacon Request, as stock does. No build names one device any more (fork owner, 2026-12-28). **So no device of a live network may be searching while a window is open:** devices scan channels 11, 16, 21 and 26 with Beacon Requests (`bench-radio.md`, "Channel scan result") and could join ours.
+3. **Receive-only on the stock channel.** Listening there to measure stock timing as a reference is fine. Never ACK, answer, wake or replay anything there without jeverley's approval (rule 2).
+4. **Answer only frames addressed to our own EUI-64.** Freedo's ACK rule already does this (`radio-runtime.md`). Exception (Achim's decision 2026-12-16, #88; [D] `src/icmp6.c`:175-181): an IPv6 Neighbor Solicitation sent to our solicited-node multicast address counts as addressed to us when its target is our own address and the frame is secured with our network key (key-holders only); the Neighbor Advertisement, and an Echo Reply to an Echo Request for our own address under the same conditions, is allowed. Anything else stays unanswered.
+5. **Pairing windows on the bench only on channel 16,** unless jeverley approved another (rule 2), and bounded: at most 120 s (Achim's decision 2026-12-10; 10 minutes before), for any tado device since P10 stage 2 (#62; before it, the one device named at build time; see the rule below), with fixed limits on what a window sends (Achim's spec 2026-11-17). Stock devices only join while in pairing mode, but our Router Advertisements under the pairing key must not reach the stock channel.
+   **Rule from P10 (Achim, 2026-12-10, `decisions.md`; built in stage 2 (#62), bench-verified with the spare 2026-12-10, `docs/radio-runtime.md` "Any device (#62)"):** inside a pairing window (opened by the owner via button, tanoclo or the tado app, at most 120 s, logged) the bridge answers any tado device's Beacon Request, as stock does. No build names one device any more (jeverley, 2026-12-28). **So no device of a live network may be searching while a window is open:** devices scan channels 11, 16, 21 and 26 with Beacon Requests (`bench-radio.md`, "Channel scan result") and could join ours.
 6. **Fresh network key** for the test network, generated as in `design.md`. Never try to obtain the stock network's key.
-7. **Test device: one spare real tado device** that is not part of the stock network (owner, 2026-11-16; until then "no test device yet", 2026-11-11). Its EUI-64 stays out of git. Never power up tanoclo's ESP32 emulator with its default configuration: it transmits on channel 26 (`tanoclo/esphome/tado_emulator/tado_emulator.yaml:47`) **[D]**.
+7. **Test device: one spare real tado device** that is not part of the stock network (Achim, 2026-11-16; until then "no test device yet", 2026-11-11). Its EUI-64 stays out of git. Never power up tanoclo's ESP32 emulator with its default configuration: it transmits on channel 26 (`tanoclo/esphome/tado_emulator/tado_emulator.yaml:47`) **[D]**.
 8. **Listen-before-transmit stays on,** which also helps coexistence (`radio-runtime.md`).
 
 ## The bench unit's own stock configuration [V]
@@ -85,7 +85,7 @@ The backup shows the bench IB01 is configured for **channel 26**, the same chann
 - `tools/sdr/hs18place.py`: for the temporary #18 test image, places each bridge ACK inside a TLS handshake step, between steps or outside, from the RTT `rx: t` and `hs18:` ticks, and checks the tick against the air time. Usage and result: `bench-radio.md`, "ACK during a TLS handshake (#18)".
 - `tools/sdr/burstzoom.py`: per-pulse close look at one stretch of a capture (edges, carrier, tone/sweep/FSK, -10 dB width, optional PNG), for bursts `burstscan.py` cannot explain.
 - `tools/bench/flash22_force.py`: forces counter-log sector erases on the running bridge for #22, through the telnet port of the OpenOCD that `tools/rtt.sh` started: `mdw` reads and two `mww` writes (`ctr.next`, then `limit`), never a halt, reset or flash command. It forces only when a frame counter has been used since the last reservation and the previous lowering has been taken, checks the counter log's RAM state after every append, and stops on anything unexpected. Usage and the aim modes: its docstring and `bench-flash-update.md`, "Flash work during traffic (#22) result". With `--put-log` it aims at a downlink just queued (from the PUT driver's response lines), and with `--csl-state` it logs the coordinator's state and hold at each write (used in `bench-flash-update.md`, "Flash work during traffic (#22) rerun").
-- `tools/bench/mac_check.py`: compares the bridge's Ethernet MAC (#39) with the owner's file `~/ib01-backups/original-bridge-mac.txt` without printing it. `neigh` lists `ip neigh` entries on the interface of the NetworkManager connection `bench` (via `nmcli`) (IP, state, and "the MAC file's MAC", "the placeholder" or "another MAC"). `lease` lists the dnsmasq-dhcp journal lines for either MAC (time, message, IP). `log FILE...` says whether a file holds the MAC in any common spelling. Read-only.
+- `tools/bench/mac_check.py`: compares the bridge's Ethernet MAC (#39) with Achim's file `~/ib01-backups/original-bridge-mac.txt` without printing it. `neigh` lists `ip neigh` entries on the interface of the NetworkManager connection `bench` (via `nmcli`) (IP, state, and "the MAC file's MAC", "the placeholder" or "another MAC"). `lease` lists the dnsmasq-dhcp journal lines for either MAC (time, message, IP). `log FILE...` says whether a file holds the MAC in any common spelling. Read-only.
 - `tools/sdr/flash22place.py`: places each uplink and the bridge's ACK inside or outside the forced flash windows of `flash22_force.py`'s log, from a `demod.py --csv` file and `timedcap.py`'s host times.
 - `tools/sdr/flash22down.py`: checks each bridge downlink against the forces of `flash22_force.py`'s log: on air (wake-up frames in its train, the device's ACK) and in the RTT (`tx:` attempt, result, wake-up frames; `no ack` lines), per force and in total. No address is printed.
 
@@ -115,7 +115,7 @@ Tested 2026-11-11 without changing anything.
 | :--- | :--- | :--- |
 | Network | No | NetworkManager profile `bench`, **shared** mode, on `enp0s13f0u2u2` (USB adapter) since 2026-12-15, before that `enp196s0f0`. Verified with the bridge connected (2026-11-11) **[V]**: link up at **10 Mb/s half duplex**, laptop at `10.42.0.1/24`, NAT to Wi-Fi |
 | Server address | No | Firmware connects to `10.42.0.1` directly, with that IP in tanoclo's TLS certificate. A DNS name would need root: `/etc/NetworkManager/dnsmasq-shared.d` is root-only **[V]** |
-| Docker | **Once, done** | Owner ran `sudo systemctl enable --now docker` (2026-11-11). Daemon active and enabled, server 29.9.3, usable without sudo **[V]** |
+| Docker | **Once, done** | Achim ran `sudo systemctl enable --now docker` (2026-11-11). Daemon active and enabled, server 29.9.3, usable without sudo **[V]** |
 | tanoclo port 988 | No | Ports below 1024 are privileged **[V]**, but Docker publishes them |
 | Firewall | No | firewalld, ufw, nftables and iptables services all inactive **[V]** |
 | ST-Link | No | udev rules with `uaccess` for 0483:3748 and 0483:374b are installed **[V]** |
@@ -127,9 +127,9 @@ Tested 2026-11-11 without changing anything.
 
 **Duplex [V]/[I]:** the ENC28J60 is 10BASE-T only and does not auto-negotiate, so the laptop falls back to half duplex. The link comes up even with the MCU halted, because the PHY starts on its own. The P3 driver must run the ENC28J60 in half duplex to match, or both sides must be forced to full duplex; a mismatch works but drops packets.
 
-**ST-Link 3V3 supply, revisited (2026-11-16, #35) [V]:** under the owner's temporary exception (`decisions-history.md`) the bench unit ran from the ST-Link 3V3 for entropy checks 2 and 3. VDDA measured 2.666-2.732 V by VREFINT. The ENC28J60 failed on every retry in one boot (ERXST `ffff`) and worked in another (session ready on attempt 2): marginal, not usable for Ethernet. VDDA is below the 2.7 V that x32 flash programming needs, so never flash on it. The exception is finished and the USB-only rule is back in force; the final state is USB, production image c2b9b4d verified.
+**ST-Link 3V3 supply, revisited (2026-11-16, #35) [V]:** under Achim's temporary exception (`decisions-history.md`) the bench unit ran from the ST-Link 3V3 for entropy checks 2 and 3. VDDA measured 2.666-2.732 V by VREFINT. The ENC28J60 failed on every retry in one boot (ERXST `ffff`) and worked in another (session ready on attempt 2): marginal, not usable for Ethernet. VDDA is below the 2.7 V that x32 flash programming needs, so never flash on it. The exception is finished and the USB-only rule is back in force; the final state is USB, production image c2b9b4d verified.
 
-**Supply with Ethernet connected [V]:** 3.20 V at the ST-Link with the PHY linked and the MCU halted. **Conflict (2026-11-14) [V]:** the board itself measures only 2.74-2.83 V by VREFINT in the same state, so the ST-Link figure is not the board voltage ("Power risk" above). The current draw that matters comes when the bridge transmits (P3). With the owner-changed supply the board reads 3.28-3.29 V with the PHY linked (core halted for the measurement, so not during a transmission; 2026-11-14) **[V]**.
+**Supply with Ethernet connected [V]:** 3.20 V at the ST-Link with the PHY linked and the MCU halted. **Conflict (2026-11-14) [V]:** the board itself measures only 2.74-2.83 V by VREFINT in the same state, so the ST-Link figure is not the board voltage ("Power risk" above). The current draw that matters comes when the bridge transmits (P3). With the changed supply the board reads 3.28-3.29 V with the PHY linked (core halted for the measurement, so not during a transmission; 2026-11-14) **[V]**.
 
 **With Ethernet plugged in, a reset lets the stock firmware reach the tado cloud** through the laptop's NAT, and transmit on channel 26. The stock firmware has been replaced by the P1 image (2026-11-11 **[V]**); keep it that way.
 
@@ -173,7 +173,7 @@ Not yet tested: the laptop's VPN (`tun0`) interface, which is not covered by the
 
 After the over-the-air restart into build a2ab227, OpenOCD 0.12 `rtt start` without a new `rtt setup` reused the old control block address. It read garbage and wrote its read offset into the new image's RAM (the control block ID bytes), so the 1 KB up buffer filled and lines were lost (the first session's lines). Always run `rtt setup` again, ideally at the new address (`arm-none-eabi-nm`), or restart `tools/rtt.sh` fresh after an image change. A USB replug also drops the OpenOCD session: restart `tools/rtt.sh` and `tools/sdr/rttlog.py`. Same mechanism as the note in `bench-flash-update.md`, "Identity v2 image (#39): first flash" [I].
 
-After a reset (OpenOCD reset run, 2026-12-10, [V]) lines are lost until OpenOCD has found the new RTT control block ("up-channel 0 not active"): most boot and TLV lines of the 09:45 run were missing. Host tcpdump is not installed on the bench host; interface counters sampled 4 times a second are enough for timing. A restart with reset code 0 and an empty neighbour table can come from disconnecting the SWD leads (09:41, owner).
+After a reset (OpenOCD reset run, 2026-12-10, [V]) lines are lost until OpenOCD has found the new RTT control block ("up-channel 0 not active"): most boot and TLV lines of the 09:45 run were missing. Host tcpdump is not installed on the bench host; interface counters sampled 4 times a second are enough for timing. A restart with reset code 0 and an empty neighbour table can come from disconnecting the SWD leads (09:41, Achim).
 
 ## Bench lesson: RTT polling interval (2026-12-19) [V]
 
@@ -191,4 +191,4 @@ P10 stage 3 bench log (2026-12-10): `test-bench-p10.md` (split off: this file is
 
 ## Bench lesson: stopping tanoclo-ws takes the portal down (2026-12-20) [V]
 
-Stopping `tanoclo-ws` in the tanoclo CT to keep a candidate from confirming (rollback test) also took the owner's portal behind nginx down with 502 (17:04:51 onward). Warn the owner first, or block only the bridge's connection. The bench bridge now runs the v0.1.0 release binaries (`release-pass-v0.1.0.md`).
+Stopping `tanoclo-ws` in the tanoclo CT to keep a candidate from confirming (rollback test) also took Achim's portal behind nginx down with 502 (17:04:51 onward). Warn Achim first, or block only the bridge's connection. The bench bridge now runs the v0.1.0 release binaries (`release-pass-v0.1.0.md`).

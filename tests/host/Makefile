@@ -11,12 +11,12 @@ FW_INC  := -I$(FW)/include
 MBEDTLS := $(ROOT)/vendor/mbedtls
 # The radio access mode (cmake option RADIO_PSA, src/psa.h): every program
 # is compiled with RADIO_PSA from the command line (default 1, polite
-# spectrum access, owner decision 2026-12-16, #87; `make test RADIO_PSA=0`
+# spectrum access, Achim's decision 2026-12-16, #87; `make test RADIO_PSA=0`
 # from the repository root runs them all as a 1 % duty cycle build), in its
 # own output directory. The channel-26 programs are always built with 0.
 RADIO_PSA ?= 1
 # Frame Pending follow-ups (cmake option RADIO_FP_COALESCE, #76, src/csl.h):
-# every program is compiled with it (default 1, as the firmware, owner
+# every program is compiled with it (default 1, as the firmware, Achim's
 # decision 2026-12-19; `make test RADIO_FP_COALESCE=0` from the repository
 # root runs them all without), in its own output directory; the
 # test_<name>_fp programs always with 1, the test_<name>_nofp programs always
@@ -109,7 +109,7 @@ test_config_get_SRCS := server/report.c ../bridge/core/members.c server/config_g
 # What tado mode refuses from the cloud (#46): firmware paths as tanoclo's
 # proxy filters them, certificate expiry.
 test_cloud_guard_SRCS := server/cloud_guard.c ../bridge/core/coap.c
-# The devices of our network (owner decision 2026-12-10, relay filter).
+# The devices of our network (Achim's decision 2026-12-10, relay filter).
 # test_session checks what is refused, in both server modes.
 test_members_SRCS := ../bridge/core/members.c
 # Network record and counter log against a flash model with power cuts (#37).
@@ -248,7 +248,7 @@ test_radio_csl_fp_DEPS := $(test_radio_csl_DEPS)
 test_radio_csl_fp_CFLAGS := $(test_radio_csl_CFLAGS)
 test_radio_csl_fp_FP := 1
 # The driver with it, in a PSA build: the follow-up's dialogue reading
-# (owner decision 2026-12-17, src/radio_chip.h radio_tx_followup()).
+# (Achim's decision 2026-12-17, src/radio_chip.h radio_tx_followup()).
 test_cc110l_fp_psa_MAIN := test_cc110l.c
 test_cc110l_fp_psa_SRCS := $(test_cc110l_SRCS)
 test_cc110l_fp_psa_DEPS := $(test_cc110l_DEPS)

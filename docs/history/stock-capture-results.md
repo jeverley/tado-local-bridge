@@ -94,7 +94,7 @@ The spare paired to the stock bridge (pairing run by the main session; analysis 
 
 ## Capture C (#56)
 
-**Done 2026-12-08 07:14-07:30 UTC [V]** (`~/ib01-captures/p82/captureA-findings.md`, "Capture C (#56)", sections C1-C7). Owner approval 2026-12-08 ("Do C"). Proxy on for home 1 at 07:14:52, SWD `reset run` at 07:14:56; the owner shortened the time box from 30 to 15 min; stopped 07:30:28 (proxy off, tanoclo restarted).
+**Done 2026-12-08 07:14-07:30 UTC [V]** (`~/ib01-captures/p82/captureA-findings.md`, "Capture C (#56)", sections C1-C7). Achim's approval 2026-12-08 ("Do C"). Proxy on for home 1 at 07:14:52, SWD `reset run` at 07:14:56; the owner shortened the time box from 30 to 15 min; stopped 07:30:28 (proxy off, tanoclo restarted).
 
 - **Guards:** zero `PROXY BLOCK`; no frame with `fw` in its path except the bridge's own `PUT fw/state`; no Block1 or large payload from the cloud [V] (findings, "Capture C", guards).
 - **Login:** the bridge logged in to the cloud at 07:15:18 with `POST auth/token` (0x0260 + 0x0007), answered 2.05 in 55 ms [V] (C1). The cloud's `config` for the bridge names the owner's imported home (0x015c) and RF channel 26 (0x016a) [V] (C1).
@@ -140,7 +140,7 @@ Commits 2a8b359, cd1c89c, e75a3de, 3cee8ac, dba21c2 bring the firmware closer to
 
 **Review:** fw-reviewer verdict **"safe to flash"** (2026-12-07): 0 critical, 0 high, 0 medium, 3 low (two of them in `design.md`, "Server reboots during the test window"). Rebuild identical. Application sha256 `71c9d0ccc441f4a0c90901edeb067c1fa398b4f9dc29a512c61e9e7f9b6201f8`, 179332 B; bootloader `ed7fce09...` unchanged. **Not flashed yet:** that is step 6, with the owner.
 
-**Owner decisions (2026-12-08)** (feature-parity goal of 2026-12-07: our firmware matches the stock bridge's observable behaviour). Planned, not built yet:
+**Achim's decisions (2026-12-08)** (feature-parity goal of 2026-12-07: our firmware matches the stock bridge's observable behaviour). Planned, not built yet:
 1. Login: use the stock login everywhere (tanoclo and cloud): only `POST auth/token` with TLV 0x0260 (serial) + TLV 0x0007 (16 B per-device credential), no `auth/key`. Needs 0x0007 from the unit's backup and an identity record v3 (storage format change, `fw-reviewer`). Where stock keeps 0x0007 is being searched. If it cannot be found, the fallback is the current login.
 2. Answer `GET d/rfkey` always, as stock: 2.05 + TLV 0x0003 (16 B network key), to any server (tanoclo and cloud). This fixes tanoclo's nightly 03:15 RF Key Broadcast.
 3. Found report as stock: `05 10` + joiner address + `06 10` + network key.
@@ -153,7 +153,7 @@ Status 2026-12-08: 1, 6 and 7 built and host-tested (identity record v3; login a
 
 Status 2026-12-09: 2, 3, 5 and the first stage of 4 (act, neighbors, err) built and host-tested, not yet reviewed or flashed: `d/rfkey` answered (`src/server/bridge_cmd.c`, key copy `link_net_key()`); found report with option 12 and the key, twice 10 s apart (`src/pair_found.c`); ping every 30 s on a fixed phase (`src/server/ws_ping.c`); own uplinks (`src/server/report.c`). `fw/state`, `GET config` and `sen` remain; what each needs: `server-api.md`, "Own uplinks (#59)".
 
-**Owner decisions (2026-12-09, #59):** `GET d/<IB>/config`: send it after the login as stock does, with the ETag of the last config received, kept over reboots in a new storage record (storage-format change, `fw-reviewer`); only log the TLVs of the answer (0x0143, 0x015c, 0x016a, 0x0158, ...), never act on them, never retune the radio from 0x016a. `PUT fw/state`: deferred until the research on each TLV's meaning is done; the owner will be asked again. Both not built yet. Batch-2 review nits fixed in 413c5c2 (found report: second copy timed from the first one's send) and 617131f (found RTT lines, act row, d/rfkey answered).
+**Achim's decisions (2026-12-09, #59):** `GET d/<IB>/config`: send it after the login as stock does, with the ETag of the last config received, kept over reboots in a new storage record (storage-format change, `fw-reviewer`); only log the TLVs of the answer (0x0143, 0x015c, 0x016a, 0x0158, ...), never act on them, never retune the radio from 0x016a. `PUT fw/state`: deferred until the research on each TLV's meaning is done; the owner will be asked again. Both not built yet. Batch-2 review nits fixed in 413c5c2 (found report: second copy timed from the first one's send) and 617131f (found RTT lines, act row, d/rfkey answered).
 
 ### Step 7 (#59), bench check 2026-12-09 [V]
 

@@ -4,7 +4,7 @@ Where the firmware can use less memory, part by part, and what each saving costs
 
 ## Part 0: the device tables across parts
 
-Found against `490ea22`, 2026-12-26; line numbers are that commit's. Each saving was first built in a copy and measured there. **Owner decision (fork owner, 2026-12-27):** all seven, A to G, and a device that is not on the list no longer counts as one of the home's.
+Found against `490ea22`, 2026-12-26; line numbers are that commit's. Each saving was first built in a copy and measured there. **Decided (jeverley, 2026-12-27):** all seven, A to G, and a device that is not on the list no longer counts as one of the home's.
 
 ### 1. The answer
 
@@ -60,7 +60,7 @@ Bytes saved in the server image. No step uses any heap. "Same" under ACK path me
 | B, C | A device with our key that is **not on the list** no longer counts as ours. Its messages still go to the server, but **no message from the server is sent to it, not even the answers to them**, so it repeats each one that wants an answer. It gets no zone settings, z/extui reads or unicast advertisements either, and is not reported as a neighbour | All 64 places are taken. This includes a removed device whose place went to a new one | It counts as ours by pushing out the real device silent longest, until that one speaks. Documented as "Full", `docs/boards/ib01/design.md:245` |
 | C | A server command to a joining device is accepted slightly **earlier**, once it is listed and not after its report | During pairing | Accepted after the report |
 
-With up to 64 tado devices, all listed, nothing is lost. Removed devices keep their place, so they count towards the 64. The new behaviour is better, as an unlisted device can no longer push out a real one. The owner accepted it.
+With up to 64 tado devices, all listed, nothing is lost. Removed devices keep their place, so they count towards the 64. The new behaviour is better, as an unlisted device can no longer push out a real one. jeverley accepted it.
 
 Without B, C and F, the other four steps save 2,416 bytes and give nothing up.
 
@@ -105,7 +105,7 @@ One commit each:
 
 **Done, 2026-12-27, at `1e30cda` [V host].** `tools/check-all.sh 490ea22` with ESP-IDF v5.5.7 loaded: all host tests, the seven images and the emulator test pass. The ACK path differs in the image with a server and HomeKit only, as in 2. Both ESP32-S3 builds are made with no warning, and the Wi-Fi one also with a made-up network name, as without a name the compiler leaves most of Wi-Fi out. `fw-reviewer`: safe to flash on the bench bridge, on channel 16, and with `HOMEKIT=1` for the timing run.
 
-**Merged without the runs below** (fork owner, 2026-12-27), as there is no bench. They have to pass before an image from this code runs a home.
+**Merged without the runs below** (jeverley, 2026-12-27), as there is no bench. They have to pass before an image from this code runs a home.
 
 **Still to do, on the bench.** Follow the rules of `test-bench.md`. Captures and logs stay outside git.
 
@@ -117,4 +117,4 @@ One commit each:
 | 4. A place that is used again | `SERVER_MODE=none` | A list with all 64 places taken, one device removed, then the spare device paired | The spare device takes that place, is read and gets its settings |
 
 - **Run 4 needs a prepared list** of 63 made-up devices, as there is one spare device. No tool here makes one, so it has to be written first. The host test `test_slots` covers the same steps until then.
-- **The owner is needed** for the cables and to put the spare device into pairing mode.
+- **jeverley is needed** for the cables and to put the spare device into pairing mode.

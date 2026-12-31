@@ -27,7 +27,7 @@
  *      (PAIR_WINDOW_MS at most) has passed, and any device, the same one
  *      again included, may pair in it.
  *
- * Who is answered (#62, owner decisions 2026-12-10, CLAUDE.md "Hard
+ * Who is answered (#62, Achim's decisions 2026-12-10, CLAUDE.md "Hard
  * rules", docs/history/any-device-plan.md "Stage 2"):
  *   - Any tado device (EUI-64 ending c5 1b 00 on the wire), as stock does. One exchange at a time:
  *     the beacon that starts an exchange makes its destination the
@@ -70,7 +70,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Owner decision 2026-12-10 (#62; replaces the 10 minutes of the owner
+/* Achim's decision 2026-12-10 (#62; replaces the 10 minutes of Achim's
  * spec 2026-11-17): the window lasts 120 s, then closes by itself; a
  * pairing does not close it. It is also the longest window: a window the
  * server opens (#40, src/pair_remote.h; tanoclo, the tado app) lasts the

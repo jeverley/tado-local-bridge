@@ -1,8 +1,8 @@
 # The radio on an ESP32-S3
 
-Plan, 2026-12-23. **Step 1 is built and has run in an emulator only.** It adds a CC1101 radio to [`boards/esp32s3/`](../../../boards/esp32s3/README.md), so that the board can talk to tado devices. The first image on a real board only listens. The SX1262 ([`sx1262.md`](sx1262.md)) is the other radio, and both stay supported (fork owner, 2026-12-30).
+Plan, 2026-12-23. **Step 1 is built and has run in an emulator only.** It adds a CC1101 radio to [`boards/esp32s3/`](../../../boards/esp32s3/README.md), so that the board can talk to tado devices. The first image on a real board only listens. The SX1262 ([`sx1262.md`](sx1262.md)) is the other radio, and both stay supported (jeverley, 2026-12-30).
 
-**The radio is to become an SX1262** (fork owner, 2026-12-28): [`sx1262.md`](sx1262.md). What is said here about two cores, flash, PSRAM and the steps holds for it as well.
+**The radio is to become an SX1262** (jeverley, 2026-12-28): [`sx1262.md`](sx1262.md). What is said here about two cores, flash, PSRAM and the steps holds for it as well.
 
 **[D]** is from a datasheet, documentation or our code, **[V]** was checked, **[I]** is our own reasoning.
 
@@ -157,7 +157,7 @@ Normally the ESP32-S3 stops **both** cores from running code out of flash while 
 
 **Recommended: run the program from PSRAM.** ESP-IDF copies it there at the start (`CONFIG_SPIRAM_XIP_FROM_PSRAM`), and flash work then no longer stops the cores **[D]**. This is why a board that sends needs PSRAM. Step 2 measures that it holds.
 
-**A board without PSRAM can listen** (fork owner, 2026-12-28), as a frame lost during flash work does no harm there. The radio's interrupt then waits for the flash, and `devices/radio/start.c` refuses to build an image that may send. The listener takes 48 KB of the internal memory for its queue and log. What is left with Wi-Fi is to be seen on a real board: the "memory:" line in its log, each minute (`main/main.c`). The listener's own figure at the start is from before Wi-Fi.
+**A board without PSRAM can listen** (jeverley, 2026-12-28), as a frame lost during flash work does no harm there. The radio's interrupt then waits for the flash, and `devices/radio/start.c` refuses to build an image that may send. The listener takes 48 KB of the internal memory for its queue and log. What is left with Wi-Fi is to be seen on a real board: the "memory:" line in its log, each minute (`main/main.c`). The listener's own figure at the start is from before Wi-Fi.
 
 To send without PSRAM, flash work would have to wait for quiet moments and pause for frames, as on the IB01. That is known to work, but it is the most delicate part of the radio code.
 
@@ -210,4 +210,4 @@ The time to answer is measured without answering: everything runs up to the comm
 | 3 | **Which address does the bridge use?** The radio's addresses assume tado's own prefix, so the board cannot simply use its Wi-Fi address | For a test network, one made up under that prefix, as freedo does. To take over from an IB01, that bridge's own, with the IB01 switched off for good. Before step 4 |
 | 4 | How to see what we send, with no bench | A second CC1101 as receiver for step 3. It cannot show weak signals on other channels, which an SDR can |
 
-Unchanged: nothing that sends on channel 26 near a live network without the owner's approval, never answer a frame that is not for us, the limits on time on air and power, and a safety review before anything that transmits. These rules are in the shared files, so the ESP32-S3 has them too.
+Unchanged: nothing that sends on channel 26 near a live network without jeverley's approval, never answer a frame that is not for us, the limits on time on air and power, and a safety review before anything that transmits. These rules are in the shared files, so the ESP32-S3 has them too.

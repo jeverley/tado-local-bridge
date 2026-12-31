@@ -78,7 +78,7 @@ static bool cca_next, cca_refused;
 #if RADIO_PSA && RADIO_FP_COALESCE
 /* csl_port_send() of the Frame Pending follow-up (CSL_SEND_FOLLOWUP, always
  * with CSL_SEND_CCA): through radio_tx_followup(), which may let it go
- * within Toff as part of the dialogue (owner decision 2026-12-17, #76). */
+ * within Toff as part of the dialogue (Achim's decision 2026-12-17, #76). */
 static bool followup_next;
 #endif
 
@@ -200,7 +200,7 @@ uint32_t csl_port_airtime_used_us(void) {
     return txrules_airtime_used_us();
 }
 
-/* Listen before transmit (owner decision 2026-11-11; dense since stage S4,
+/* Listen before transmit (Achim's decision 2026-11-11; dense since stage S4,
  * #78, docs/radio-runtime.md G1, G9). Busy if:
  *   - a packet was on the air at any time during the listen: a sync word
  *     (GDO0 edges), a frame still being read, or a frame of our own (an

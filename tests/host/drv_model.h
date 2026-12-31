@@ -25,7 +25,7 @@
  *     port waits that out, up to 16 ticks, before a frame (RADIO_TX_BUSY
  *     after that), and a listen that overlaps it is busy;
  *   - the dialogue of a PSA build for the Frame Pending follow-up
- *     (radio_tx_followup(), txrules_followup_toff_left_us(); owner
+ *     (radio_tx_followup(), txrules_followup_toff_left_us(); Achim's
  *     decision 2026-12-17, #76): our last Data frame's device and
  *     transmission start, whether it carried Frame Pending; an ACK of ours
  *     set with drv_own_frame_ends() belongs to no dialogue (a beacon, or an

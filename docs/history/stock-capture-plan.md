@@ -2,7 +2,7 @@
 
 **History.** Finished 2026-12-10. Today's rules: [`decisions.md`](../decisions.md). Results: [`stock-capture-results.md`](stock-capture-results.md).
 
-Owner request, 2026-12-07: put the bench bridge back on its original stock firmware, run it through tanoclo, and use what it does to close the remaining protocol gaps of our firmware. Status: done (planned 2026-12-07).
+Achim's request, 2026-12-07: put the bench bridge back on its original stock firmware, run it through tanoclo, and use what it does to close the remaining protocol gaps of our firmware. Status: done (planned 2026-12-07).
 
 ## Why
 
@@ -15,7 +15,7 @@ Our firmware matches tanoclo, not the stock bridge (`prototype-plan.md:318`). Th
 
 Not answered by this plan: a soak run, moving the live network's devices, other units (`prototype-plan.md:315`) and HomeKit (out of scope, `CLAUDE.md`).
 
-## Owner decisions for this stage (2026-12-07)
+## Achim's decisions for this stage (2026-12-07)
 
 - **The old backup is safe to run.** The owner's live tado setup is entirely different hardware, so the bench bridge's stock network (channel 26 in its backup, `test-bench.md:60`) is not the live network. The stock firmware runs as stock, on its own channel 26; no channel patch. Both networks must cope with a neighbour on the same channel anyway.
 - **The stock firmware may transmit** for this stage, on channel 26 included (exception to the channel-26 rule in `CLAUDE.md`, for P8.2 and the stock image only).

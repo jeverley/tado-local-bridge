@@ -1,4 +1,4 @@
-/* Host tests for GET d/<IB>/config (#59, owner decision 2026-12-09):
+/* Host tests for GET d/<IB>/config (#59, Achim's decision 2026-12-09):
  * src/server/config_get.c (request bytes, Block2 transfer, TLV text) and its
  * scheduling among the own uplinks in src/server/report.c (order in the burst,
  * ETag per answer code, the 3600 s timer, retries, cut-offs).

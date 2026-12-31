@@ -37,7 +37,7 @@ void button_init(struct button *b, bool need_release);
 /* One poll. raw: true = pressed. hold_polls: 0 for no hold. */
 unsigned button_poll(struct button *b, bool raw, uint32_t hold_polls);
 
-/* Warning flicker before the hold fires (factory reset, owner request
+/* Warning flicker before the hold fires (factory reset, Achim's request
  * 2026-11-18): during the last BUTTON_WARN_MS of the hold the LEDs go
  * together 500 ms off, 500 ms on, starting off. Pure function of the hold
  * time, so it can be tested on the host. */

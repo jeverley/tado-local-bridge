@@ -73,7 +73,7 @@ int main(void) {
         PSA_CCA_BUSY_DBM);
 #endif
     /* Frame Pending follow-ups (RADIO_FP_COALESCE, src/csl.h, #76; on by
-     * default since the owner's decision of 2026-12-19). */
+     * default since Achim's decision of 2026-12-19). */
 #if RADIO_FP_COALESCE
     LOG("tado-bridge: frame pending follow-ups: on (RADIO_FP_COALESCE 1): a device's next "
         "frame follows its Enhanced ACK without a train");

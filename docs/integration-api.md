@@ -11,7 +11,7 @@ Marks as in the other notes: **[D]** read in a source, **[V build]** read from a
 - **The key itself is never sent.** Every program shows that it has it with HTTP Digest, which common tools and libraries know.
 - It is RESTful: a path names a thing, the method says what to do with it, and the usual HTTP codes say how that went.
 - With the key a program reads the home, changes the set-up and schedules ("Step 3: changes"), and sets temperatures ("Step 4: targets and modes").
-- **One API for the page and for programs** (fork owner, 2026-12-30). They differ in how they show that they may: the page with the bridge's button, a program with the key.
+- **One API for the page and for programs** (jeverley, 2026-12-30). They differ in how they show that they may: the page with the bridge's button, a program with the key.
 - It does not copy tado's own server API ("Why not tado's own API").
 
 ```mermaid
@@ -39,7 +39,7 @@ curl --digest -u api:<key> -H "X-Bridge-Api: 1" http://192.168.1.20/api/v1/zones
 
 - **Made on the Bridge tab,** with the page unlocked, so the owner has pressed the button. It is shown once. If it is lost, the owner makes another.
 - **16 random bytes,** from the same source as the page's (`board_random_get()`), given as 32 hexadecimal digits.
-- **One for the whole home** (fork owner, 2026-12-30). Replacing it cuts off every program until each has the new one.
+- **One for the whole home** (jeverley, 2026-12-30). Replacing it cuts off every program until each has the new one.
 - **It ends at once** when it is replaced or removed. A factory reset removes it. Removing the apps with the reset button leaves it.
 - **The page shows when it was last used.** That time is kept in RAM alone, so reading never writes the flash.
 - **It can never** make or remove a key, add an app, unlock the page, reset the bridge or update the firmware.
@@ -66,7 +66,7 @@ curl --digest -u api:<key> -H "X-Bridge-Api: 1" http://192.168.1.20/api/v1/zones
 
 **Every 10 to 30 s is enough to ask,** as devices report about every half hour (`bridge.h`, `BRIDGE_QUIET_S`). So there is no push.
 
-**There is no request for all at once** (fork owner, 2026-12-30; until then `/home` was one, for less than a day). It would be a second way to read the same, to be kept as long as `/api/v1` is. Between two requests a device can come or go, so a zone may name one that is not in the list of devices. The next look puts that right. One answer for all would only make this rarer, as it too is made while it is sent. If it is missed, it can be added later and breaks nothing.
+**There is no request for all at once** (jeverley, 2026-12-30; until then `/home` was one, for less than a day). It would be a second way to read the same, to be kept as long as `/api/v1` is. Between two requests a device can come or go, so a zone may name one that is not in the list of devices. The next look puts that right. One answer for all would only make this rarer, as it too is made while it is sent. If it is missed, it can be added later and breaks nothing.
 
 | Answer | When |
 | :--- | :--- |
@@ -132,7 +132,7 @@ curl --digest -u api:<key> -H "X-Bridge-Api: 1" http://192.168.1.20/api/v1/zones
 | | `tank` | The boiler has one. Only with OpenTherm |
 | The apps | `name`, `list`, `open_s` | The protocol, its apps, and how long another one can still be added. The code for that shows on the unlocked page alone |
 
-- **Off is not cold without limit** (fork owner, 2026-12-29). tado does not let a room drop below 5 °C while its heating is off (tado help 3403597) **[D]**. So `target` always says what the zone is held at, and `on` tells off from a zone that is set to 5 °C. The model does not know this: it keeps the target from before, which is not passed on for a zone that is off. Hot water has no frost protection here, so its `target` is left out while it is off.
+- **Off is not cold without limit** (jeverley, 2026-12-29). tado does not let a room drop below 5 °C while its heating is off (tado help 3403597) **[D]**. So `target` always says what the zone is held at, and `on` tells off from a zone that is set to 5 °C. The model does not know this: it keeps the target from before, which is not passed on for a zone that is off. Hot water has no frost protection here, so its `target` is left out while it is off.
 - **The devices themselves appear to keep the 5 °C** **[I]**. The message that turns a zone off has no temperature. By freedo's reading of the firmware, the thermostat then sets the zone's target to 5.00 °C (`freedo/docs/PROTOCOL.md:1313-1325`), and an "off" in a stored week selects 5 °C (`:536-538`) **[D]**. No capture shows it, so it is to be tested on hardware before anyone relies on it.
 - **What is not known is left out.** The framework does not always say so by itself, and these three would be wrong if passed on as they are **[D]**: a zone's target is 20 °C before its first report (`bridge/model/zone.c`, `zone_slot_init()`), a battery level is 100 % before the first reading (`bridge.h`, `bridge_device_battery_get()`), and a zone's demand is 0. `config_state.c` takes the first only once `bridge_schedule_now_get()` answers, and the others from the devices' own fields.
 - **A device goes by its serial.** That comes with the first messages that name it. Until then, up to an hour after it was paired, its `id` is its place in the bridge's list, `slot5`, so that it can be seen and removed. That one ends once the serial is known, and another device can have it later. A program should not keep it.
@@ -217,7 +217,7 @@ Read from `python-tado` 0.19.5 alone (`PyTado/zone/my_zone.py`, `PyTado/interfac
 
 ## Home and away
 
-**Agreed for later, not built** (fork owner, 2026-12-30, "Decided", 12; asked for on 2026-12-29, as the schedule should have the same options as tado's). The bridge cannot know who is at home, but an integration can tell it. The schedule keeps tado's options, but away itself is a state of each zone.
+**Agreed for later, not built** (jeverley, 2026-12-30, "Decided", 12; asked for on 2026-12-29, as the schedule should have the same options as tado's). The bridge cannot know who is at home, but an integration can tell it. The schedule keeps tado's options, but away itself is a state of each zone.
 
 ### How tado has it
 
@@ -227,7 +227,7 @@ Read from `python-tado` 0.19.5 alone (`PyTado/zone/my_zone.py`, `PyTado/interfac
 | Zone | `awayConfiguration` | A heating zone: `minimumAwayTemperature`, 5 °C by default, which means off. Hot water: on or off, and a temperature |
 | Time block | `geolocationOverride` | True: the block applies also while the home is away. False by default |
 
-Sources: the types of `node-tado-client` 1.1.1, tado help 3387209, `tanoclo/ws-server/api/openapi.yaml:7591-7600` **[D]**. Hot water has the same choice for each block as a heating zone (fork owner, from the tado app).
+Sources: the types of `node-tado-client` 1.1.1, tado help 3387209, `tanoclo/ws-server/api/openapi.yaml:7591-7600` **[D]**. Hot water has the same choice for each block as a heating zone (jeverley, from the tado app).
 
 ### What the devices are sent
 
@@ -273,7 +273,7 @@ An app that knows no "away" can turn each thermostat off when everybody has left
 8. **Away has no duration and no timer,** so it takes none of the 60 writes in a row that changes with a duration have ("In the flash"). One request for the whole home is one write. A Matter app has no such request, and sets one thermostat after the other: zones set within about a quarter of a second share a write, and the others take one each. That must not use up a limit after which zones are no longer kept, as a state that is lost in a power cut would heat an empty home. A write is needed only when a zone's state changes, so an app that repeats itself costs nothing.
 9. **A zone with no schedule** cannot be set to away, as it has nothing to return to. The action for the whole home leaves it out. A new zone has none until the owner adds one ([`pairing-journey.md`](pairing-journey.md), "Schedules").
 10. **Matter** gets a second preset, "Away", of the type Unoccupied, beside "Schedule", for each zone that has a schedule. Choosing it sets that zone alone, and "Schedule" ends it. There is no preset of the type Vacation, as it would suggest the whole home. How hot water shows it is open, as it has modes in place of presets ([`matter.md`](matter.md)). **HomeKit** has nothing for it and shows the target alone.
-11. **In Home Assistant** an "away" preset then changes its own zone only. In its tado integration it switches the whole home (fork owner, 2026-12-29).
+11. **In Home Assistant** an "away" preset then changes its own zone only. In its tado integration it switches the whole home (jeverley, 2026-12-29).
 12. **"An app says that people are away" and "this zone follows away" are kept apart in the code.** Matter's suggestions, which came with 1.6, work that way: an app suggests a preset and the thermostat decides. They can then be added later with no new design ([`matter.md`](matter.md), "Matter 1.7").
 
 **Stored form.** A block has three bits to spare (`bridge/include/bridge.h`, "Configure: schedules"), and this takes one, so weeks do not grow. Each zone's state and setting need a small place of their own, not yet worked out.
@@ -293,7 +293,7 @@ An app that knows no "away" can turn each thermostat off when everybody has left
 
 ## Step 3: changes
 
-**Decided by the fork owner on 2026-12-30:** nothing is for the page alone. The page and a program make the same requests, and a program with the key can do what the page can. This replaced a proposal that kept most of the set-up on the page.
+**Decided by jeverley on 2026-12-30:** nothing is for the page alone. The page and a program make the same requests, and a program with the key can do what the page can. This replaced a proposal that kept most of the set-up on the page.
 
 ### What needs the button
 
@@ -394,7 +394,7 @@ All under `/api/v1`. A change that worked is answered with 204, and one that mad
 
 ### How a manual change ends
 
-**Three ends, as in the tado app** (fork owner, 2026-12-30):
+**Three ends, as in the tado app** (jeverley, 2026-12-30):
 
 | End | In the API | The page says |
 | :--- | :--- | :--- |
@@ -484,7 +484,7 @@ flowchart TD
   | No schedule | On or off, and the target, as it was |
 
   So heating or hot water that is off for the summer does not start its schedule again after one hour of use. With a schedule that was deleted meanwhile, a heating zone goes back to the target from before, and hot water goes off.
-- **A restart does not end it** (fork owner, 2026-12-30). The flash has the moment of its end. If that has passed when the bridge is back, the end is sent once the device has spoken. Until the bridge knows the time, the duration counts anew. Then it is over at the right moment. It goes on only if the device is still on it, or on one with a duration that it was to replace ("In the flash").
+- **A restart does not end it** (jeverley, 2026-12-30). The flash has the moment of its end. If that has passed when the bridge is back, the end is sent once the device has spoken. Until the bridge knows the time, the duration counts anew. Then it is over at the right moment. It goes on only if the device is still on it, or on one with a duration that it was to replace ("In the flash").
 - **A change that the bridge finds after a restart and knows nothing of** gets the zone's default if it is from a dial. If that is a duration, all of it from then on. One from an app that ends by itself ends at once, or at the schedule's next change if that is the default ("In the flash").
 - **A default build sends nothing,** so there no end reaches a device, neither a block's nor one after a duration. The reading then stays at `left_s` 0.
 - **The end arrives also if it is late.** With a schedule it is the message that a block sends to end a manual change, and the framework repeats that until the device has it (`bridge/coordinator/schedule.c`, `owed`) **[D]**. The other two ends, off and a target, get the same repeats, every 10 minutes at most. A device out of reach is asked every hour, so the end can be that late.
@@ -494,9 +494,9 @@ flowchart TD
 
 - **The default:** a duration takes two more bytes in the zone's schedule record, for its minutes, and a flag. Records with the other two stay as they are. An image from before takes a record with a duration for damaged, so going back to one loses that zone's schedule.
 - **Every change with a duration, and one with another end chosen for it:** what it set, how it ends, the moment of that end, and what was there before. 14 bytes each (`bridge/coordinator/manual.c`, `save()`).
-- **It is written first, and then sent** (fork owner, 2026-12-30), whether from the page, a program or a Matter app. So a device is never on a change whose end the bridge would not know after a power cut. The first message waits for the write: about a quarter of a second in which more changes can join it (`bridge/coordinator/manual.h`, `MANUAL_GATHER_MS`), and the write itself, of which the erase takes 58 to 240 ms. If the flash is slow or fails, the change is sent after one second all the same (`MANUAL_WAIT_MS`). Changes with neither a duration nor an end of their own are sent at once, as before.
+- **It is written first, and then sent** (jeverley, 2026-12-30), whether from the page, a program or a Matter app. So a device is never on a change whose end the bridge would not know after a power cut. The first message waits for the write: about a quarter of a second in which more changes can join it (`bridge/coordinator/manual.h`, `MANUAL_GATHER_MS`), and the write itself, of which the erase takes 58 to 240 ms. If the flash is slow or fails, the change is sent after one second all the same (`MANUAL_WAIT_MS`). Changes with neither a duration nor an end of their own are sent at once, as before.
 - **If the power fails between the two,** the device never got the change. The bridge finds it on what was there before. A change by hand that was there is kept with the end that it had, so "off for the summer" stays off.
-- **Its device is told whether a change ends by itself,** not when (fork owner, 2026-12-30: as tado does it). `freedo/docs/PROTOCOL.md:287-302` has this from captures of tado's cloud **[D]**, and the bridge does the same (`bridge/messaging/exchange.h`, `EXCHANGE_TIMED`):
+- **Its device is told whether a change ends by itself,** not when (jeverley, 2026-12-30: as tado does it). `freedo/docs/PROTOCOL.md:287-302` has this from captures of tado's cloud **[D]**, and the bridge does the same (`bridge/messaging/exchange.h`, `EXCHANGE_TIMED`):
 
   | Change | `6240` |
   | :--- | :--- |
@@ -534,7 +534,7 @@ flowchart TD
 - **That a duration is over is not written,** as the flash has the moment of its end. The old entry goes with the next change of its zone, or with any other write. It is written if one is stopped early, if its device does not hear the end within a minute, or if the bridge never knew the time. A dial's is written, as its device has it as a 2, and the same temperature chosen later looks the same.
 - **Wear:** changes that come together share one write, also those of different zones, and so do all that come during a write. Setting all zones at once is one write. After 60 such writes in a row there is one every 10 minutes (`MANUAL_IN_A_ROW`). The changes between work too and are sent at once, but the flash does not know them, so a restart ends those with a duration, or leaves them until the schedule's next change if that is the default.
 - **How long the flash lasts [I]:** it is good for 100,000 erases (`design.md:25`), and two sectors take turns, so for 200,000 writes. This is from its data sheet, not measured. 50 changes with a duration each day, each alone, reach that after about 11 years, and 50 with two writes each after 5.5. A program at the limit of one every 10 minutes that also stops each one early writes up to three times for each, and gets there after about 1.3 years. Other settings share these sectors.
-- **Not built: an append log** (fork owner, 2026-12-30: noted for later). Today each write erases a sector and writes the whole store. A log would add each change as a short entry behind the last one, and erase only when the sector is full. A sector of 4,096 bytes takes about 200 entries of 20 bytes, so it would last some 200 times longer for these changes **[I]**. It would also spare the erase before most changes go out, 58 to 240 ms. It needs a sector pair of its own, a check for an entry that was cut short, and a start that reads the log. Worth it if many changes each day turn out to be normal.
+- **Not built: an append log** (jeverley, 2026-12-30: noted for later). Today each write erases a sector and writes the whole store. A log would add each change as a short entry behind the last one, and erase only when the sector is full. A sector of 4,096 bytes takes about 200 entries of 20 bytes, so it would last some 200 times longer for these changes **[I]**. It would also spare the erase before most changes go out, 58 to 240 ms. It needs a sector pair of its own, a check for an entry that was cut short, and a start that reads the log. Worth it if many changes each day turn out to be normal.
 - **Room:** at most 243 bytes for 16 zones and the hot water, so the store grew by 208 bytes of memory, to 2,768 (`bridge/storage/kvs.h`, `KVS_ARENA_MAX`). An older image refuses a store that is larger than its own, which only a home with nearly everything in use would have.
 
 ### Matter and HomeKit
@@ -559,7 +559,7 @@ flowchart TD
 
 ### Decided
 
-All by the fork owner, 2026-12-30.
+All by jeverley, 2026-12-30.
 
 | # | Question | Answer |
 | :--- | :--- | :--- |
@@ -582,7 +582,7 @@ That draft has schedules entered from Home Assistant over its HomeKit connection
 | Set-up | Nothing to type in | A key to copy |
 | Readings, set-up, diagnostics | Would each need more messages | The same way in |
 
-**This one replaced the draft** (fork owner, 2026-12-30), as one way in is enough. Its ideas for the integration itself, such as the Schedule helper as an editor, stay of use.
+**This one replaced the draft** (jeverley, 2026-12-30), as one way in is enough. Its ideas for the integration itself, such as the Schedule helper as an editor, stay of use.
 
 ## Memory
 
@@ -621,7 +621,7 @@ Each step is for both boards. Step 3 lets a program change what devices are told
 
 ## Decided
 
-By the fork owner on 2026-12-30.
+By jeverley on 2026-12-30.
 
 | # | Question | Decision |
 | :--- | :--- | :--- |

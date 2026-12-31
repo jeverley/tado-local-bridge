@@ -18,7 +18,7 @@
         &(struct txgate_net){.pan = (pan_), .channel = NET_CH}, ch, own_, f, n, answered, flags)
 
 /* Whatever our network's channel, that one passes and no other; no channel is
- * special (fork owner, 2026-12-28). */
+ * special (jeverley, 2026-12-28). */
 static void test_channel(void) {
     for (unsigned net = 0; net < 256; net++) {
         struct txgate_net n   = {.pan = MAC_PAN_TADO, .channel = (uint8_t)net};

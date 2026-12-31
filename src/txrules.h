@@ -25,7 +25,7 @@
 #include "txgate.h"
 
 /* Master switch for the transmitter, set by the build, never here: the
- * CMake option RADIO_TX_ALLOWED (cmake/CMakeLists.txt, default ON; owner
+ * CMake option RADIO_TX_ALLOWED (cmake/CMakeLists.txt, default ON; Achim's
  * decision 2026-11-17, docs/decisions.md), passed as a
  * compile definition. Without it the build stops, so no file can pick up a
  * default of its own.
