@@ -1,5 +1,5 @@
 /* mbedTLS configuration for a HOMEKIT=1 image (docs/homekit.md "HomeKit
- * stack"): the firmware's own src/tado_mbedtls_config.h, unchanged, plus the
+ * stack"): the firmware's own boards/ib01/tado_mbedtls_config.h, unchanged, plus the
  * primitives the HomeKit Accessory Protocol needs and nothing else uses.
  * Ed25519 is not in mbedTLS 3.6, so the ADK brings its own
  * (vendor/HomeKitADK/PAL/Crypto/MbedTLS/Ed25519, built inside

@@ -1,11 +1,11 @@
 /* Host tests for flash work while frames arrive (#22): the real flash
- * driver, src/mx25r.c, and the store above it (radio/store.c through
- * src/store_port.c), against a simulated MX25R1635F on SPI1 and a simulated
+ * driver, boards/ib01/mx25r.c, and the store above it (radio/store.c through
+ * boards/ib01/store_port.c), against a simulated MX25R1635F on SPI1 and a simulated
  * receiver with random traffic, on one simulated clock.
  *
  * The question: does an erase or program keep the radio task from
  * preparing an Enhanced ACK in time, or put a flash transaction where the
- * ACK interrupt needs the bus? The radio side is modelled as src/radio_flash.c
+ * ACK interrupt needs the bus? The radio side is modelled as boards/ib01/radio_flash.c
  * behaves (mx25r_port_radio_busy() and mx25r_port_radio_serve()):
  *   - a frame: preamble and sync word (8 bytes at 160 us), then the GDO0
  *     sync edge; the Data frame's header is out of the FIFO 18 bytes after
@@ -23,7 +23,7 @@
  * (no CRC-OK edge) inside it. The flash model checks the datasheet's rules:
  * no array access, WREN, program or erase while a cycle runs (WIP = 1,
  * mx25r1635f.txt:556-557, 968-969), WEL needed for program and erase. */
-#include "../../src/mx25r.c"
+#include "../../boards/ib01/mx25r.c"
 
 #include "devlist.h"
 #include "fwupd.h"
@@ -104,7 +104,7 @@ static struct {
     struct frame f[MAX_FRAMES];
     unsigned     n;
     unsigned     first;       /* frames before this one are done */
-    bool         running;     /* radio_running in src/radio_flash.c */
+    bool         running;     /* radio_running in boards/ib01/radio_flash.c */
     bool         stuck_high;  /* GDO0 held high: busy for ever */
     uint64_t     edges_until; /* GDO edges up to this time have woken the task */
     unsigned     serves;
@@ -764,7 +764,7 @@ static void test_guard(void) {
     o = (struct fwupd_op){.kind = FWUPD_OP_PROGRAM, .addr = FLASH_NET_A, .len = 4, .src = data};
     CHECK(!fwupd_op_run(&o));
     CHECK_EQ(fl.transactions, transactions);
-    /* The config ETag write (#59) through the real port (src/store_port.c):
+    /* The config ETag write (#59) through the real port (boards/ib01/store_port.c):
      * in the ETag area, the default again after; a wrong area panics. */
     struct etag_boot_info info;
     etag_boot(true, &info);
@@ -805,8 +805,8 @@ static void test_guard(void) {
 }
 
 /* --- The update's flash work under traffic (#24) ----------------------------------
- * An update as src/fwupd.c performs it, one operation at a time through
- * fwupd_op_run() (the radio task's part, src/radio_flash.c), with the task loop
+ * An update as boards/ib01/fwupd.c performs it, one operation at a time through
+ * fwupd_op_run() (the radio task's part, boards/ib01/radio_flash.c), with the task loop
  * serving the receiver between operations and an operation starting only
  * on a quiet radio, as flash work does (#22): save a 152 KB image into the
  * previous slot (erase the header sector, then per sector one erase and 16

@@ -8,7 +8,7 @@ set -eu
 O=$(mkdir -p "$1" && cd "$1" && pwd)
 cd "$(dirname "$0")/.."
 flags=(-std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DMATTER=1
-    -DBRIDGE_COORDINATOR=1 -DBRIDGE_SEND=1 -I../../bridge/include -I../../bridge -I. -I../../src -I../../common -I../../radio -I../../protocols/matter
+    -DBRIDGE_COORDINATOR=1 -DBRIDGE_SEND=1 -I../../bridge/include -I../../bridge -I. -I../../boards/ib01 -I../../common -I../../radio -I../../protocols/matter
     -I../../protocols/matter/include -I../../vendor/mbedtls/include
     '-DMBEDTLS_CONFIG_FILE="tado_mbedtls_config.h"' -Wno-everything)
 for f in ../../protocols/matter/*.c; do

@@ -42,7 +42,7 @@ What an image has is chosen when it is built ([`docs/build.md`](docs/build.md)).
 
 | Board | Chips | State |
 | :--- | :--- | :--- |
-| tado Internet Bridge (IB01) | STM32F411, CC110L radio, ENC28J60 Ethernet, 2 MB of flash | Has everything below. Its own code is still in `src/`, and the radio code that both boards share is in `radio/`, and Matter, HomeKit and the server are in `protocols/` |
+| tado Internet Bridge (IB01) | STM32F411, CC110L radio, ENC28J60 Ethernet, 2 MB of flash | Has everything below. Its own code is in `boards/ib01/`, the radio code that both boards share in `radio/`, and Matter, HomeKit and the server in `protocols/` |
 | ESP32-S3 | With a CC1101 or an SX1262 radio, Wi-Fi | A first step, run in an emulator only, and the SX1262 on a simulated chip. The radio only listens, so no device can use it yet ([`boards/esp32s3/`](boards/esp32s3/README.md)) |
 
 ## Status

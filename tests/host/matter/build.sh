@@ -23,8 +23,8 @@ case $p in config_serve) with="../$p.c $FRAMEWORK";; *) with="$p.c $HOME_OF_ITS_
 gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=alignment -Wall -Wextra -Wno-address \
     -Wno-unused-parameter -DHOMEKIT=0 -DBRIDGE_MODEL=1 -DSTATUS_PAGE=0 -DSERVER_MODE_NONE=1 \
     -DSERVER_MODE_TADO=0 -DMATTER=1 -DBRIDGE_COORDINATOR=1 -DBRIDGE_SEND=1 -DMBEDTLS_CONFIG_FILE='"node_mbedtls_config.h"' \
-    -I. -I"$O" -I$R/bridge -I$R/bridge/include -I$R/src -I$R/common -I$R/radio -I$R/protocols -I$R/src/matter -I$R/protocols/matter/include -I$L/include -I$M/include \
-    $with $R/src/matter/matter_lwip.c $R/protocols/matter/*.c \
+    -I. -I"$O" -I$R/bridge -I$R/bridge/include -I$R/boards/ib01 -I$R/common -I$R/radio -I$R/protocols -I$R/boards/ib01/matter -I$R/protocols/matter/include -I$L/include -I$M/include \
+    $with $R/boards/ib01/matter/matter_lwip.c $R/protocols/matter/*.c \
     $L/core/{init,def,inet_chksum,ip,mem,memp,netif,pbuf,stats,sys,tcp,tcp_in,tcp_out,timeouts,udp,dns}.c \
     $L/core/ipv4/{acd,dhcp,etharp,icmp,ip4,ip4_addr}.c $L/core/ipv6/{ethip6,icmp6,inet6,ip6,ip6_addr,mld6,nd6}.c \
     $L/netif/ethernet.c \

@@ -411,7 +411,7 @@ static void rx_pump(void) {
 }
 
 /* --- The receiver's share of a task loop pass -------------------------------
- * Run by the task loop, and from inside flash work (#22, src/radio_flash.c). bits: the
+ * Run by the task loop, and from inside flash work (#22, boards/ib01/radio_flash.c). bits: the
  * notifications just taken. */
 void rx_service(uint32_t bits) {
     /* The ACK interrupt failed after it had made the chip IDLE: back to

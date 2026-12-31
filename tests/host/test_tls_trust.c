@@ -1,7 +1,7 @@
 /* Which server certificates the firmware's TLS accepts, with the trust
  * anchor of a server record: a TLS 1.2 handshake in memory between the
  * firmware's client settings and a test server, both on vendor/mbedtls
- * built with src/tado_mbedtls_config.h (tests/host/mbedtls_tls_config.h).
+ * built with boards/ib01/tado_mbedtls_config.h (tests/host/mbedtls_tls_config.h).
  *
  * The client makes the calls protocols/server/tls.c makes: tls_setup() (the trust
  * anchor parsed from DER as the server record holds it, VERIFY_REQUIRED,
@@ -26,7 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* src/tado_mbedtls_config.h routes mbedTLS's allocations here (protocols/server/tls.c
+/* boards/ib01/tado_mbedtls_config.h routes mbedTLS's allocations here (protocols/server/tls.c
  * has the firmware's). */
 void *tls_calloc(size_t n, size_t size) { return calloc(n, size); }
 void  tls_free(void *p) { free(p); }

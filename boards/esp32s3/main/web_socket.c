@@ -1,6 +1,6 @@
 /* The config page on port 80 (bridge/include/config_page.h). It is served by the bridge's task,
  * which alone may read the framework, so no call here waits. One client at a time, as on the IB01
- * (src/web/web_tcp.c); the next one waits in line. */
+ * (boards/ib01/web/web_tcp.c); the next one waits in line. */
 #include "config_page.h"
 #include "network.h"
 

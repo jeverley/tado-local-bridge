@@ -265,7 +265,7 @@ With the debug probe attached, for every image, as none has run on a bridge.
 
 - **Before** `session.c` did two jobs: it talked to the server, and it reached into about ten of the firmware's modules to do what the server asks of the bridge.
 - **Now** it talks to the server alone, and asks the bridge framework for the rest. The framework's core is in `bridge/core/`: `relay.c` passes messages on and knows the home's devices, `uplink_hold.c` holds a new device's messages, `manage.c` manages the bridge, and `coap.c` is the message format.
-- **The firmware** provides `board_interface.h` in `src/board/`: `core.c` for the core, `model.c` and `storage.c` for the model.
+- **The firmware** provides `board_interface.h` in `boards/ib01/board/`: `core.c` for the core, `model.c` and `storage.c` for the model.
 - **Nothing changes** for a server, a device or a user: the same messages in the same order, and no change to what is kept in flash.
 - **The order around a new device** is the risky part. A test of the whole session came first, and its checks pass unchanged after each step.
 - **This does not finish the ESP32 side.** The TLS connection and two flash records need their own work ("What this leaves").
@@ -332,14 +332,14 @@ The rules are as before.
 | :--- | :--- |
 | `radio/pair_found.[ch]` holds the radio's queue of new devices, and the report's message, answer, repeats and second copies | The queue stayed. The rest is in `protocols/server/joiner_report.[ch]` |
 | `radio/pair_remote.[ch]` holds the request to the radio, and the server's message, its checks and its copies | The request stayed. The rest is in `protocols/server/pair_request.[ch]` |
-| The table of the home's devices was in `session.c`, and again in `src/board/coord_port.c` for no server | Once, in `bridge/core/relay.c`, for every image |
+| The table of the home's devices was in `session.c`, and again in `boards/ib01/board/coord_port.c` for no server | Once, in `bridge/core/relay.c`, for every image |
 | Sending to a device, and reading the device list at boot were written twice, in the same two files | Once, beside that table. Since 2026-12-27 nothing is read at boot: `members_has()` asks the board's list each time. Only the core may send, so nothing goes to a device that is not the home's |
 | The default image relayed by itself, and an image with the framework through it | One relay, `bridge/core/relay.c` |
 | `protocols/server/uplink_hold.[ch]` held the messages of a new device | `bridge/core/uplink_hold.[ch]` |
 | Tado mode's rule against firmware requests was checked before the framework | In the function that takes every message for the server, so no way goes around it |
 | `bridge/core/members.c` also refused firmware for devices in tado mode | That rule is in the session, before the check for the home's devices. Only a server can send firmware |
 | The power light's code for a missing identity, the log line for a full queue of new devices, and the channel in the pairing log line | The firmware does these itself |
-| `report.c` read the update task's state | `src/board/image_report.c` does, for `core.c`, and says it in the framework's own terms |
+| `report.c` read the update task's state | `boards/ib01/board/image_report.c` does, for `core.c`, and says it in the framework's own terms |
 
 The table is the one place where the core and the session share memory. Both use it from the same task. Passing entries through functions instead would mean rewriting how neighbours are reported, for no gain today.
 

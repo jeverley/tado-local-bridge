@@ -1,2 +1,2 @@
-/* ESP-IDF's, and not the IB01's in src/, which is on the same path. */
+/* ESP-IDF's, by the name without its folder. */
 #include "freertos/FreeRTOSConfig.h"

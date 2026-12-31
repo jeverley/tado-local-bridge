@@ -47,7 +47,7 @@ flowchart TB
 - **Command:** what the owner wants now: a target, off, hot water, or back to the schedule (`bridge_command_send()`). Over OpenTherm the hot water takes a target too ([`boiler-connection.md`](boiler-connection.md)). Whether the device got it is in `bridge_command_state_get()`.
 - **Configure:** how the home is set up: schedules, the time zone, zones and offsets. `BRIDGE_CONFIGURABLE` says at build time whether this image may. Beside a server it answers "not here", and a read of it what was seen, or "not known". The config page, the API and Matter use it.
 
-A protocol includes `bridge.h` and nothing else of the framework. It also keeps its own keys there, in a store or records of its own (`local-apps.md`), and provides the calls that the core makes on it. The coordinator uses the model, messaging and storage, and none of those uses the coordinator. `tests/host/check_layers.sh` checks both. The core goes through `bridge_network.h` alone. Only the radio task may write the flash, so it runs the framework's flash jobs. In turn the framework uses nothing of the firmware's: it builds without `src/`. The firmware sees only `bridge/include/`; its include path in `cmake/CMakeLists.txt` has no other folder of the framework, and the script checks it too.
+A protocol includes `bridge.h` and nothing else of the framework. It also keeps its own keys there, in a store or records of its own (`local-apps.md`), and provides the calls that the core makes on it. The coordinator uses the model, messaging and storage, and none of those uses the coordinator. `tests/host/check_layers.sh` checks both. The core goes through `bridge_network.h` alone. Only the radio task may write the flash, so it runs the framework's flash jobs. In turn the framework uses nothing of the firmware's: it builds without `boards/ib01/`. The firmware sees only `bridge/include/`; its include path in `cmake/CMakeLists.txt` has no other folder of the framework, and the script checks it too.
 
 The model holds three things:
 
@@ -59,7 +59,7 @@ A protocol may use the zones, the devices, or both. They could also be sent on t
 
 Where the zones and schedules are decided is a separate choice, `SERVER_MODE` ("Build options"): tado's cloud, tanoclo, or the bridge itself with `none`. The framework is the same in each.
 
-Files, in `bridge/`, with its headers for others in `bridge/include/`. The files marked "bridge" are the firmware's own, in `src/` unless they say otherwise:
+Files, in `bridge/`, with its headers for others in `bridge/include/`. The files marked "bridge" are the firmware's own, in `boards/ib01/` unless they say otherwise:
 
 | File | What it is | Depends on |
 | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `core/` | In every image: the relay, the home's devices, a new device's held messages, managing the bridge (`bridge-interfaces.md`) | `board_interface.h` |
 | `core/coap.c` | The CoAP codec, which the firmware's own messages use too | The C library |
 | `command.c` | What becomes of a command and of the schedules' writes, by `BRIDGE_SEND` and the server mode | The model; with no server the coordinator |
-| Bridge: `board/core.c`, `radio/devices.c`, `board/model.c`, `board/storage.c` | This board's side of `board_interface.h`: what the core needs; the lock, serials and random bytes; the storage at `FLASH_LOCAL_BEGIN`, `FLASH_SCHEDULES_BEGIN` and `FLASH_PROTOCOL_BEGIN` | FreeRTOS, `radio/link.h`, `radio/devlist.h`, `src/mx25r.h`, `radio/store.h` |
+| Bridge: `board/core.c`, `radio/devices.c`, `board/model.c`, `board/storage.c` | This board's side of `board_interface.h`: what the core needs; the lock, serials and random bytes; the storage at `FLASH_LOCAL_BEGIN`, `FLASH_SCHEDULES_BEGIN` and `FLASH_PROTOCOL_BEGIN` | FreeRTOS, `radio/link.h`, `radio/devlist.h`, `boards/ib01/mx25r.h`, `radio/store.h` |
 | `model/device.h`, `.c` | The devices: readings, battery, serial and name, with a change bit per value ("Zones and devices") | The C library, `device_slot` |
 | `model/zone.h`, `.c` | The zones and the hot water: target, mode, what a zone shows of its devices, the layout and its hash | `device` |
 | `messaging/exchange.h`, `.c` | Reads the relayed messages into the model, and sends commands as `z/s?lid=N` pushes until they are answered ("Beside a server") | The model, `coap` |
@@ -89,11 +89,11 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `bridge_records.h`, `storage/records.h`, `.c` | A local protocol's own records, with `BRIDGE_RECORDS=1` (`local-apps.md`) | `flash_pair` |
 | Bridge: `board/coord_port.c`, `common/coord_sntp.c` | With no server: what stands in for the session, and the time server | FreeRTOS, lwIP |
 
-The status page is `bridge/status/status_page.c`, its text, and `src/web/web_tcp.c`, port 80 on this board (`coordinator.md`, "Logs and the status page"). It is a read-only diagnostic, not a way to control the home, and reads through the same interface. With no server the config page is on that port instead, `bridge/config/` ([`config-page.md`](config-page.md)).
+The status page is `bridge/status/status_page.c`, its text, and `boards/ib01/web/web_tcp.c`, port 80 on this board (`coordinator.md`, "Logs and the status page"). It is a read-only diagnostic, not a way to control the home, and reads through the same interface. With no server the config page is on that port instead, `bridge/config/` ([`config-page.md`](config-page.md)).
 
-The core (`src/net.c`, `protocols/server/session.c`, `radio/radio.c`, `src/radio_flash.c`, the reset button) calls the model under `BRIDGE_MODEL`, and the status page under `STATUS_PAGE`. The host tests check that the portable files build with the C library and `bridge/` alone, with no FreeRTOS or libopencm3 on the include path (`tests/host/Makefile`, `framework-neutral`), and run them as a whole on a board of plain RAM (`test_bridge.c`) **[V host]**.
+The core (`boards/ib01/net.c`, `protocols/server/session.c`, `radio/radio.c`, `boards/ib01/radio_flash.c`, the reset button) calls the model under `BRIDGE_MODEL`, and the status page under `STATUS_PAGE`. The host tests check that the portable files build with the C library and `bridge/` alone, with no FreeRTOS or libopencm3 on the include path (`tests/host/Makefile`, `framework-neutral`), and run them as a whole on a board of plain RAM (`test_bridge.c`) **[V host]**.
 
-A local protocol provides the calls in `src/local_protocol.h`, in place of `no_protocol.c`, and uses `bridge.h`. A new board implements `board_interface.h` and calls `bridge_network.h`.
+A local protocol provides the calls in `boards/ib01/local_protocol.h`, in place of `no_protocol.c`, and uses `bridge.h`. A new board implements `board_interface.h` and calls `bridge_network.h`.
 
 ## Zones and devices
 

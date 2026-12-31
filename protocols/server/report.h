@@ -76,7 +76,7 @@
  *     candidate slot and 0x0039/0x003c our previous slot (the same
  *     external addresses as stock's two slots), 0 and 0 when the slot holds
  *     no valid header; the status bits as image_report_from() sets them;
- *     0x0210 our build id (src/build_id.h); 0x0180 from RCC_CSR as stock.
+ *     0x0210 our build id (boards/ib01/build_id.h); 0x0180 from RCC_CSR as stock.
  *     Not sent before the update task has read the boot state and the
  *     slot headers (report_fw.known).
  *   - Order in a burst: neighbors, fw/state, GET config, sen, act, err, as

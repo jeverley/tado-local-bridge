@@ -138,7 +138,7 @@ stateDiagram-v2
 - **Then nobody can ask for 30 seconds, and a press does nothing.** The same goes after a wait that nobody answered, or that the browser ended itself. Without this rest, a stranger's browser that asks twice would wait alone, and get the press that the owner meant for their own.
 - **While one is unlocked,** others are told that the page is in use.
 - **A press with nobody waiting does nothing.**
-- **A short press alone unlocks.** Holding the same button for 1 s opens the pairing window (`src/app.c`) **[D]**, and that must not unlock anything, as somebody else may be waiting. In an image with a server a short press does nothing **[D]**.
+- **A short press alone unlocks.** Holding the same button for 1 s opens the pairing window (`boards/ib01/app.c`) **[D]**, and that must not unlock anything, as somebody else may be waiting. In an image with a server a short press does nothing **[D]**.
 - **The pairing LED shows that a browser waits,** with two short flashes every 2 seconds, so that the owner does not press for a stranger.
 
 ## What protects it
@@ -164,7 +164,7 @@ stateDiagram-v2
 | Part | Where |
 | :--- | :--- |
 | The page, its requests and the lock | The framework, `bridge/config/`. It knows no board. It needs `bridge.h`, and random numbers and SHA-256 from the board |
-| The connection on port 80 | Each board: `src/web/web_tcp.c` on the IB01, which images with a server use for the status page, and `web_socket.c` on the ESP32 |
+| The connection on port 80 | Each board: `boards/ib01/web/web_tcp.c` on the IB01, which images with a server use for the status page, and `web_socket.c` on the ESP32 |
 | The button and the light | Each board |
 
 - **It is no option.** An image with no server always has it, as nothing else there sets up zones. `STATUS_PAGE=1` is refused in one. The ESP32 image has no server, so it has it too.

@@ -28,7 +28,7 @@ enum identity_state {
 void identity_boot(bool flash_ok);
 
 /* Any task. Once it is not IDENTITY_PENDING it never changes again. The
- * net task waits for it before it sets the Ethernet MAC (src/net.c). */
+ * net task waits for it before it sets the Ethernet MAC (boards/ib01/net.c). */
 enum identity_state identity_state(void);
 
 /* The identity, or NULL unless identity_state() is IDENTITY_OK. */

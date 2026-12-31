@@ -27,7 +27,7 @@ set -euo pipefail
 
 BOOT_BASE=0x08000000 BOOT_MAX=$((64 * 1024))
 APP_BASE=0x08010000 APP_MAX=$((448 * 1024))
-DESC_OFF=512 DESC_MAGIC=0x31445442 # "BTD1" little-endian (src/fwimg.h)
+DESC_OFF=512 DESC_MAGIC=0x31445442 # "BTD1" little-endian (boards/ib01/fwimg.h)
 
 die() { echo "flash.sh: $*" >&2; exit 1; }
 

@@ -163,7 +163,7 @@ extern bool radio_running;
 /* The moment for flash work: no packet arriving, no transaction set up. */
 bool flash_quiet(void);
 
-/* --- Flash work of the board: src/radio_flash.c on the IB01 ---------------------
+/* --- Flash work of the board: boards/ib01/radio_flash.c on the IB01 ---------------------
  * Another board has a file of its own with these functions. */
 /* Make the flash ready; true if it may be used. */
 bool flash_boot(void);

@@ -1,4 +1,4 @@
-/* Host stand-in for libopencm3/cm3/scb.h: what src/fwupd_task.c needs. */
+/* Host stand-in for libopencm3/cm3/scb.h: what boards/ib01/fwupd_task.c needs. */
 #ifndef HOST_SHIM_SCB_H
 #define HOST_SHIM_SCB_H
 

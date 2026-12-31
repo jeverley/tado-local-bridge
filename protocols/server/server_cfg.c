@@ -53,7 +53,7 @@ void server_cfg_boot(bool flash_ok) {
     if (!flash_ok) {
         LOG("server: flash not usable: server record not read: no server session");
     } else {
-        rec = pvPortMalloc(sizeof *rec); /* never NULL: a shortage panics (src/hooks.c) */
+        rec = pvPortMalloc(sizeof *rec); /* never NULL: a shortage panics (boards/ib01/hooks.c) */
         switch (store_srv_load(rec, &seq)) {
             case STORE_SRV_OK:
                 s = SERVER_CFG_RECORD;

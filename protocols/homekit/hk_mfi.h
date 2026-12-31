@@ -12,7 +12,7 @@
  * write_allowed()). Nothing read from the chip is logged, beyond which
  * address answered and whether its version is one the ADK knows.
  * Only HOMEKIT=1 images build this; every other image never touches the
- * bus (src/board.c).
+ * bus (boards/ib01/board.c).
  *
  * Where it sits (docs/homekit.md "MFi coprocessor", question Q4): I2C1 on
  * PB6 (SCL) and PB7 (SDA), the pins with the external pull-ups
@@ -43,7 +43,7 @@
  * HAPPlatform.authentication.mfiHWAuth, or NULL if none answered. */
 HAPPlatformMFiHWAuthRef hk_mfi_probe(void);
 
-/* --- Port: the bus (src/homekit/hk_mfi_i2c.c) -------------------------------------- */
+/* --- Port: the bus (boards/ib01/homekit/hk_mfi_i2c.c) -------------------------------------- */
 enum hk_mfi_bus {
     HK_MFI_BUS_OK,
     HK_MFI_BUS_NACK, /* no acknowledge: the chip is asleep or busy, or absent */

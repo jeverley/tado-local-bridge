@@ -3,10 +3,10 @@
 # firmware's own parsers: test_fwupd writes a synthetic application image,
 # the tool turns it into the WebSocket frames it would send through
 # tanoclo's send-raw, and test_fwupd takes those frames apart as
-# protocols/server/session.c does and hands them to src/fwupd.c, which must end with the
+# protocols/server/session.c does and hands them to boards/ib01/fwupd.c, which must end with the
 # image verified in the candidate slot and PENDING written (then installed
 # by the real bootloader decisions). Also: the tool refuses images the
-# bridge would refuse, and its header agrees with src/fwimg.c byte for byte.
+# bridge would refuse, and its header agrees with boards/ib01/fwimg.c byte for byte.
 # Usage: test_upload_tool.sh <test_fwupd program> <scratch dir>
 set -euo pipefail
 PROG="$1"

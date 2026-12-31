@@ -28,7 +28,7 @@ void radio_request_flash_check(void);
 /* Wake the radio task after link_message_put() (radio/link.h). Any task. */
 void radio_notify_link(void);
 
-/* The pair button was held (src/app.c): open a pairing window (any tado
+/* The pair button was held (boards/ib01/app.c): open a pairing window (any tado
  * device, #62), or close the open one (#19, radio/pair.h). The
  * radio task does it at its next quiet moment and logs the outcome. Any
  * task. */
@@ -44,14 +44,14 @@ void radio_request_remote_pairing(void);
  * (at most about 100 ms old). For the act report (#59). Any task. */
 bool radio_pairing_open(void);
 
-/* The factory reset button was held (src/app.c, P6): at its next quiet
+/* The factory reset button was held (boards/ib01/app.c, P6): at its next quiet
  * moment the radio task erases the network record and the counter log
  * (network_factory_reset()), keeps the identity record, and restarts the
  * MCU, which then boots without a network. Any task. */
 void radio_request_factory_reset(void);
 
 #if HOMEKIT || MATTER
-/* The reset button was released after its shorter hold (src/app.c): at its
+/* The reset button was released after its shorter hold (boards/ib01/app.c): at its
  * next quiet moment the radio task clears the keys and pairings of HomeKit
  * or Matter, keeps HomeKit's setup code, the network, the zones and the device
  * list, and restarts the MCU, as stock's HomeKit reset (docs/homekit.md "Setup
@@ -59,18 +59,18 @@ void radio_request_factory_reset(void);
 void radio_request_local_reset(void);
 #endif
 
-/* The update task (#24, src/fwupd_task.c): run one flash operation of the
- * update (src/fwupd.h) in the radio task, which owns SPI1, at its next
+/* The update task (#24, boards/ib01/fwupd_task.c): run one flash operation of the
+ * update (boards/ib01/fwupd.h) in the radio task, which owns SPI1, at its next
  * moment for flash work (no frame arriving, the coordinator idle, and held
  * while the operation waits), and wait for it. Returns op->ok; op->identity
  * tells whether the bridge has an identity. If the radio task has not taken the
  * operation within RADIO_UPDATE_OP_WAIT_MS (its loop does not run: the
  * radio did not come up), it is withdrawn and never runs, and this returns
- * false with op->done false (src/handoff.h). FWUPD_OP_RESTART restarts the
+ * false with op->done false (boards/ib01/handoff.h). FWUPD_OP_RESTART restarts the
  * MCU and does not return when taken; when it returns, the restart is the
  * caller's. One caller at a time. */
 bool radio_update_op(struct fwupd_op *op);
-/* The limit, with why it is 10 s: src/radio_flash.c. */
+/* The limit, with why it is 10 s: boards/ib01/radio_flash.c. */
 #define RADIO_UPDATE_OP_WAIT_MS 10000u
 
 /* The radio is up: configured, its interrupts on, the PLL calibrated (for

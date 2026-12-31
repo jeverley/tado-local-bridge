@@ -23,7 +23,7 @@ cc() {
     local want="$1" pat="$2" file="$3"
     shift 3
     local rc=0
-    "$CC" -std=c11 -fsyntax-only -Wall -Wextra -Werror -Wundef -I"$ROOT/radio" -I"$ROOT/common" -I"$ROOT/src" \
+    "$CC" -std=c11 -fsyntax-only -Wall -Wextra -Werror -Wundef -I"$ROOT/radio" -I"$ROOT/common" -I"$ROOT/boards/ib01" \
         -I"$ROOT/tests/host" -I"$ROOT/vendor/mbedtls/include" \
         -DMBEDTLS_CONFIG_FILE='"mbedtls_host_config.h"' -DRADIO_TX_ALLOWED=1 \
         "$@" "$ROOT/radio/$file" >"$T/cc.txt" 2>&1 || rc=$?

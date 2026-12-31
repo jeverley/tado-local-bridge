@@ -1,5 +1,5 @@
 /* Host stand-in for FreeRTOS.h: what the kernel's heap_4.c and
- * src/heap_borrow.c need, with the sizes of src/FreeRTOSConfig.h. */
+ * boards/ib01/heap_borrow.c need, with the sizes of boards/ib01/FreeRTOSConfig.h. */
 #ifndef HOST_SHIM_HEAP_FREERTOS_H
 #define HOST_SHIM_HEAP_FREERTOS_H
 

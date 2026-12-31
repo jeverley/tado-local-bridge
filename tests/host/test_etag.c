@@ -32,7 +32,7 @@ static struct {
     unsigned programs, erases, ops;
     uint32_t rnd;
     /* The net task's turn while the radio task waits on a program cycle
-     * (src/mx25r.h: the driver gives the CPU away between status polls):
+     * (boards/ib01/mx25r.h: the driver gives the CPU away between status polls):
      * the next program first sets this value with etag_set(). */
     const struct store_etag *net_sets;
 } fm;

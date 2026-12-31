@@ -4,9 +4,9 @@
 # freedo's Go code (gen-vectors.sh).
 CC      ?= gcc
 ROOT    := ../..
-SRC     := $(ROOT)/src
+SRC     := $(ROOT)/boards/ib01
 # The firmware's folders. $(call code,mac.c board/core.c) gives each file with its
-# folder, so that a test names it alone; one that is in none counts as missing from src/.
+# folder, so that a test names it alone; one that is in none counts as missing from the IB01's.
 CODE     := $(ROOT)/radio $(ROOT)/common $(ROOT)/protocols $(SRC)
 CODE_INC := $(addprefix -I,$(CODE))
 code      = $(foreach f,$1,$(firstword $(wildcard $(addsuffix /$f,$(CODE))) $(SRC)/$f))
@@ -144,7 +144,7 @@ test_devlist_SRCS := devlist.c store.c
 # Flash work while frames arrive (#22): the flash driver (included by the
 # test program) and the store above it, against a simulated flash on SPI1
 # and a simulated receiver with random traffic.
-# Also the update's flash operations (#24, src/fwupd.c fwupd_op_run()) on the
+# Also the update's flash operations (#24, boards/ib01/fwupd.c fwupd_op_run()) on the
 # real driver under traffic, the driver's writable areas, the config ETag
 # write (#59) and the device list's write and erase (#61) through the real
 # port.
@@ -189,7 +189,7 @@ test_cc110l_off_DEPS := $(ROOT)/radio/cc110l.c $(ROOT)/radio/txrules.c cc110l_mo
 # the variant it tests has, 1 unless test_<name>_TX says otherwise.
 test_cc110l_off_TX := 0
 
-# The server mode (cmake option SERVER_MODE, src/server_mode.h): every
+# The server mode (cmake option SERVER_MODE, boards/ib01/server_mode.h): every
 # program is compiled as the tanoclo (default) build, SERVER_MODE_TADO=0,
 # unless test_<name>_MODE says 1 (tado).
 
@@ -291,7 +291,7 @@ endef
 $(foreach t,cc110l link relay,$(eval $(call DUTY,$(t))))
 # The framework's key-value store: the module is included
 # whole by the test, so it lists only what kvs.c links against: the
-# bridge's storage port (src/board/storage.c) over the store's fake flash.
+# bridge's storage port (boards/ib01/board/storage.c) over the store's fake flash.
 test_kvs_SRCS := store.c board/storage.c
 test_kvs_DEPS := $(FW)/storage/kvs.c $(FW)/storage/kvs.h
 test_kvs_MODEL := 1
@@ -355,7 +355,7 @@ SERVER_TOOL := $(ROOT)/build/host-tools/server-record
 # OpenOCD commands tools/flash.sh builds for ELFs and release .bin files.
 # The bridge framework (bridge/) stays free of any protocol, RTOS and board:
 # each of its files builds with the C library and bridge/ alone, without
-# src/, with a server and with none. The bridge's side of it is in src/board.
+# boards/ib01/, with a server and with none. The bridge's side of it is in boards/ib01/board.
 # check_layers.sh then checks who includes whom, and check_parts.sh that each
 # choice of parts needs only the board.
 FRAMEWORK_NEUTRAL := bridge_network.c command.c bridge.c bridge_configure.c \
@@ -444,7 +444,7 @@ $(OUT)/sha256.o: $(MBEDTLS)/library/sha256.c mbedtls_host_config.h | $(OUT)
 
 # The firmware's TLS against a self-signed server certificate as its only
 # trust anchor (docs/boards/ib01/install.md steps 3 and 7): a handshake in memory with
-# the client of protocols/server/tls.c on mbedTLS built with src/tado_mbedtls_config.h
+# the client of protocols/server/tls.c on mbedTLS built with boards/ib01/tado_mbedtls_config.h
 # (mbedtls_tls_config.h adds the test's server). The mbedTLS files are the
 # firmware's list, read from cmake/CMakeLists.txt, plus the TLS 1.2 server.
 # test_tls_trust.sh makes the certificates and runs it.
@@ -588,7 +588,7 @@ $(OUT)/test_configure_server: test_configure.c test_exchange.c test.h $(EXCHANGE
 	$(BUILD) $(FRAMEWORK_CFLAGS) -Wconversion \
 	    -Wno-sign-conversion -Wno-unused-function $< $(EXCHANGE_SRCS) $(FW)/bridge_configure.c -o $@
 
-# The status page's port (src/web/web_tcp.c), over the real lwIP
+# The status page's port (boards/ib01/web/web_tcp.c), over the real lwIP
 # with the options of a BRIDGE_MODEL=1 image, and room for the test's
 # clients beside the page's connection.
 LWIP          := $(ROOT)/vendor/lwip/src
@@ -609,7 +609,7 @@ $(OUT)/test_config_tcp: test_web_tcp.c page_stubs.h test.h $(SRC)/web/web_tcp.c 
 	    -I. $(CODE_INC) $(FW_INC) -I$(FW) -I$(OUT) -I$(LWIP)/include $< $(SRC)/web/web_tcp.c \
 	    $(FW)/config/config_html.S $(FW)/config/config_lock.c $(FW)/config/config_page.c $(WEB_LWIP) -o $@
 
-# Frames from the Ethernet chip to lwIP (src/net_rx.c), with 4 and with 6 receive
+# Frames from the Ethernet chip to lwIP (boards/ib01/net_rx.c), with 4 and with 6 receive
 # buffers. NET_RX=-DNET_RX_WAIT_PASSES=0 builds it as it was before frames waited,
 # for "test_net_rx_6 compare" (docs/boards/ib01/design.md "When no receive buffer is free"); its checks fail then.
 $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6: $(OUT)/test_net_rx_%: test_net_rx.c test.h net_rx/lwipopts.h $(SRC)/net_rx.c $(SRC)/net_rx.h $(SRC)/enc28j60.h $(SRC)/lwipopts.h | $(OUT)

@@ -26,7 +26,7 @@ void session_log_minute(void);
 /* The session is ready: authenticated, time set (for the update's
  * confirmation, #24). Any task; a snapshot. */
 bool session_ready(void);
-/* With no server (SERVER_MODE=none) src/board/coord_port.c stands
+/* With no server (SERVER_MODE=none) boards/ib01/board/coord_port.c stands
  * here: ready then means an identity and the network up, and the time below
  * comes from a time server. */
 

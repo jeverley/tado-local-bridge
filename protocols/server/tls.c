@@ -1,12 +1,12 @@
 /* TLS 1.2 client over lwIP raw TCP (#15). Design: docs/boards/ib01/design.md "TLS
  * settings" and "TLS and WebSocket (#15)"; mbedTLS options:
- * src/tado_mbedtls_config.h.
+ * boards/ib01/tado_mbedtls_config.h.
  *
  * Why not lwIP's altcp_tls_mbedtls: it builds its own entropy context and a
  * second CTR_DRBG (vendor/lwip/src/apps/altcp_tls/altcp_tls_mbedtls.c:88-96,
  * 740-750), allocates from lwIP's 6 KB heap (altcp_tls_mbedtls_mem.c:165-198)
  * and runs the whole handshake from inside TCP callbacks. Here the one DRBG
- * of src/rng.c is used, mbedTLS allocates from the FreeRTOS heap, and the
+ * of boards/ib01/rng.c is used, mbedTLS allocates from the FreeRTOS heap, and the
  * handshake advances one step per net-task pass. */
 #include "tls.h"
 
@@ -87,7 +87,7 @@ const char *tls_error(int *code) {
 /* tado's cloud ignores max_fragment_length (docs/history/direct-cloud-plan.md,
  * "Stage 0 result, rerun with the stock login"): its records may be up to
  * 16 KB, although all seen were under 1.5 KB. The receive buffer stays as
- * it is (MBEDTLS_SSL_IN_CONTENT_LEN, src/tado_mbedtls_config.h; decision of
+ * it is (MBEDTLS_SSL_IN_CONTENT_LEN, boards/ib01/tado_mbedtls_config.h; decision of
  * 2026-12-10, docs/decisions.md): mbedTLS refuses a larger
  * record, -0x7100 if it does not fit the buffer
  * (vendor/mbedtls/library/ssl_msg.c:2165-2167 from :5122), -0x7200 if its
@@ -107,7 +107,7 @@ static void log_record_refused(const char *where, int ret) {
 
 /* Certificate expiry in tado mode (#46; plan gap 4, docs/history/direct-cloud-plan.md).
  * mbedTLS checks no dates here (no MBEDTLS_HAVE_TIME_DATE,
- * src/tado_mbedtls_config.h): the bridge has no RTC, and its time comes from
+ * boards/ib01/tado_mbedtls_config.h): the bridge has no RTC, and its time comes from
  * the cloud's GET time after the handshake. So from the second connection of
  * a boot on, each certificate of the chain, the pinned root included, must
  * not have expired at the time the cloud gave in an earlier session
@@ -162,7 +162,7 @@ static err_t on_recv(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t err)
      * that an answer would otherwise have carried. */
     tcp_set_flags(tpcb, TF_ACK_NOW);
     /* Window updates (tcp_recved) only once mbedTLS has taken the bytes, so
-     * the queue never exceeds TCP_WND (src/lwipopts.h). */
+     * the queue never exceeds TCP_WND (boards/ib01/lwipopts.h). */
     if (rxq == NULL) {
         rxq = p;
     } else {
@@ -285,7 +285,7 @@ bool tls_setup(void) {
     mbedtls_ssl_conf_ca_chain(&conf, &ca, NULL);
     mbedtls_ssl_conf_rng(&conf, rng_random, NULL);
     /* RFC 6066 4: ask for records of at most 2048 bytes, the smaller buffer
-     * (src/tado_mbedtls_config.h); within the 4 KB receive buffer. tanoclo
+     * (boards/ib01/tado_mbedtls_config.h); within the 4 KB receive buffer. tanoclo
      * honours it; tado's cloud ignores it (log_record_refused() above), and
      * mbedTLS then still accepts records up to the 4 KB buffer. */
     ret = mbedtls_ssl_conf_max_frag_len(&conf, MBEDTLS_SSL_MAX_FRAG_LEN_2048);

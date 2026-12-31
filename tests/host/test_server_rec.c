@@ -9,8 +9,8 @@
  *
  * The flash model lets programs and erases reach the server record sectors
  * only, the tool's rule; the firmware's own driver refuses them altogether
- * (src/mx25r.c: they lie in none of the writable areas of
- * src/flash_layout.h). Checked after every cut: the record is the old one
+ * (boards/ib01/mx25r.c: they lie in none of the writable areas of
+ * boards/ib01/flash_layout.h). Checked after every cut: the record is the old one
  * or the new one, or, for a first write, none or a damaged one (never
  * another record); nothing outside the two sectors changes; no byte is
  * programmed twice without an erase. */

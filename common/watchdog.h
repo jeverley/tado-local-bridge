@@ -15,7 +15,7 @@ enum wdg_task { WDG_RADIO = 1u << 0, WDG_NET = 1u << 1, WDG_HOUSEKEEPING = 1u <<
 
 /* Logs the reset cause from RCC_CSR, keeps the word for
  * watchdog_reset_csr() and clears the flags (RMVF). Call after log_init(),
- * before the scheduler. The bootloader (src/boot/) never reads or clears
+ * before the scheduler. The bootloader (boards/ib01/boot/) never reads or clears
  * RCC_CSR, so the flags are still those of the reset that started it. */
 void watchdog_log_reset_cause(void);
 /* RCC_CSR as watchdog_log_reset_cause() read it, before RMVF. */

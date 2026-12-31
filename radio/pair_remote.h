@@ -29,7 +29,7 @@ const char *pair_remote_text(enum bridge_pairing_result rc);
  *   claimed -> done      pair_remote_finish(), runner
  *   done -> empty        pair_remote_result(), poster
  * The two changes out of "posted" are compare-and-swap, so exactly one
- * wins (as src/handoff.c). No lock and no critical section: the radio
+ * wins (as boards/ib01/handoff.c). No lock and no critical section: the radio
  * task's ACK interrupt is never masked. The poster never waits. */
 
 /* Poster. False if the slot is not empty. */

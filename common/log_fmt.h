@@ -1,7 +1,7 @@
 #ifndef LOG_FMT_H
 #define LOG_FMT_H
 
-/* Line formatting of log_printf (src/log.c), header only so the host test
+/* Line formatting of log_printf (boards/ib01/log.c), header only so the host test
  * (tests/host/test_log_fmt.c) runs the same code. */
 
 #include <stdarg.h>

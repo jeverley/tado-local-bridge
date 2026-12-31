@@ -27,7 +27,7 @@
  * among them (#59, protocols/server/report.h, protocols/server/config_get.h). The config's TLVs are
  * only logged: nothing here or below acts on them (never a channel from 0x016a).
  *
- * Tado mode (SERVER_MODE=tado, P8.1 stage 2, #46; src/server_mode.h): the
+ * Tado mode (SERVER_MODE=tado, P8.1 stage 2, #46; boards/ib01/server_mode.h): the
  * same session with tado's cloud, plus what tanoclo or its proxy did for
  * the bridge (protocols/server/cloud_guard.h): firmware messages get no action in either
  * direction and b/fw is not built in, so only OpenOCD or a tanoclo-mode
@@ -174,7 +174,7 @@ static TickType_t time_tick;
 /* The POST b/fw request whose block the update task has (#24): it is
  * answered once the block is in flash. Net task only. Not in tado mode
  * (#46): there b/fw is a firmware path the cloud guard refuses, and nothing
- * hands the update task a block (src/fwupd_task.h fwupd_task_submit()). */
+ * hands the update task a block (boards/ib01/fwupd_task.h fwupd_task_submit()). */
 static struct {
     bool     pending;
     uint32_t ticket; /* the server's turn to send an image */
@@ -189,7 +189,7 @@ static struct {
 /* The server's pair request (#40) the radio task has: answered when its
  * outcome is back (pair_poll()), or with 5.03 if the radio task has not
  * taken it after PAIR_WAIT_MS (its loop does not run; the same limit as
- * RADIO_UPDATE_OP_WAIT_MS, src/radio_flash.c says why it is enough). Kept across
+ * RADIO_UPDATE_OP_WAIT_MS, boards/ib01/radio_flash.c says why it is enough). Kept across
  * a session's end: the radio task acts on it anyway, and the answer goes
  * on the next session's copy (pr_seen). Net task only. */
 #define PAIR_WAIT_MS 10000u
@@ -617,7 +617,7 @@ static void fw_poll(void) {
 }
 
 /* CON POST b/fw: one Block1 block of an image, handed to the update task
- * (src/fwupd_task.h); answered when it is in flash (the flow control the
+ * (boards/ib01/fwupd_task.h); answered when it is in flash (the flow control the
  * uploader waits for). CON GET b/fw: the update status as text. */
 static void on_fw(const struct coap_msg *m) {
     if (m->code == COAP_GET) {
@@ -1093,9 +1093,9 @@ static void on_cmd(const struct coap_msg *m, enum bridge_cmd c) {
 }
 
 /* The restart REBOOT_DELAY_MS after the answer to POST d/reboot, by the
- * update's restart path (src/fwupd_task.h): at the radio task's next quiet
+ * update's restart path (boards/ib01/fwupd_task.h): at the radio task's next quiet
  * moment, after 200 ms for the debugger to read the last RTT lines
- * (src/radio_flash.c, update_op_run()). Nothing else is written: the
+ * (boards/ib01/radio_flash.c, update_op_run()). Nothing else is written: the
  * network record, counter log and identity stay as at any restart. Asked
  * for once; also if the session has ended meanwhile. */
 static void reboot_poll(void) {

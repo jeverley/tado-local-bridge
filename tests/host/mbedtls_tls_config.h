@@ -1,5 +1,5 @@
 /* mbedTLS configuration for test_tls_trust (tests/host/test_tls_trust.c):
- * the firmware's own src/tado_mbedtls_config.h, unchanged, plus what the
+ * the firmware's own boards/ib01/tado_mbedtls_config.h, unchanged, plus what the
  * test needs around it. The client side of the test is therefore the
  * firmware's TLS: TLS 1.2 only, ECDHE-ECDSA-AES128-GCM-SHA256 on P-256,
  * no MBEDTLS_HAVE_TIME (no date checks), no SNI, 4 KB / 2 KB records. */

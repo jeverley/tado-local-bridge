@@ -28,7 +28,7 @@
  *
  * Hardware independent (tests/host/test_etag.c): the flash through
  * radio/store.h, the ETag area through etag_port_area(), no logging (the
- * radio task logs the results, src/radio_flash.c). */
+ * radio task logs the results, boards/ib01/radio_flash.c). */
 
 #include "server/server_records.h"
 
@@ -42,7 +42,7 @@
 
 /* --- Port ------------------------------------------------------------------- */
 /* Select the flash driver's ETag area (true) or its default, the records
- * (false). src/store_port.c on the bridge, a model in the tests. */
+ * (false). boards/ib01/store_port.c on the bridge, a model in the tests. */
 void etag_port_area(bool etag);
 
 /* --- Radio task --------------------------------------------------------------- */

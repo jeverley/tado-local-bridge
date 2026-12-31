@@ -1,5 +1,5 @@
 /* Records in external flash: the slotted record format, which the boot
- * state also uses (#24, src/fwimg.c; this file is linked into the
+ * state also uses (#24, boards/ib01/fwimg.c; this file is linked into the
  * bootloader), the identity record (#21, #39), the network record and the
  * counter log (#37), the device list record (#61), and the factory reset.
  * See store.h and docs/boards/ib01/design.md "Persistent storage (#27)". */
@@ -283,7 +283,7 @@ bool store_id_unpack(uint16_t version, const uint8_t *p, struct store_id *out) {
         memcpy(out->mac, p + ID_MAC_OFF, 6u);
     } else if (version == STORE_ID_V3) {
         /* The MAC is optional here: all zero means none (placeholder MAC,
-         * src/net.c), as has_mac false packs it. */
+         * boards/ib01/net.c), as has_mac false packs it. */
         memcpy(out->mac, p + ID_MAC_OFF, 6u);
         out->has_mac  = !mac_zero(out->mac);
         out->has_cred = true;

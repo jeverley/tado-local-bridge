@@ -904,7 +904,7 @@ static bool rx_back_from_isr(void) {
  * The interrupt runs about 0.56 ms instead of 0.07 ms for such an ACK:
  * the radio task, the net task and the ENC28J60 interrupt (EXTI2, same
  * priority) wait that long; no interrupt above priority 5 is enabled
- * (radio/radio_cc110l_rx.c, src/enc28j60.c). The GDO0 end-of-frame interrupt
+ * (radio/radio_cc110l_rx.c, boards/ib01/enc28j60.c). The GDO0 end-of-frame interrupt
  * (EXTI0, same priority, position 6 against EXTI1's 7, rm0383.txt:
  * 10799-10800) runs first when both are pending, so the frame's end stamp
  * (gdo0_fall_us) is on time when GDO0 falls no later than GDO2 rises.
@@ -955,7 +955,8 @@ static bool rssi_from_isr(uint8_t *raw) {
 static enum cc110l_ack_fire ack_listen_from_isr(uint32_t t0) {
     uint32_t el = timebase_us() - t0;
     if (el < ACK_CCA_SETTLE_US) {
-        delay_us(ACK_CCA_SETTLE_US - el); /* a busy wait on TIM2, no RTOS (src/timebase.c) */
+        delay_us(ACK_CCA_SETTLE_US
+                 - el); /* a busy wait on TIM2, no RTOS (boards/ib01/timebase.c) */
     }
     struct cca c;
     uint32_t   now = timebase_us();
@@ -980,7 +981,7 @@ static enum cc110l_ack_fire ack_listen_from_isr(uint32_t t0) {
 #endif
 
 /* GDO2 interrupt, priority configMAX_SYSCALL_INTERRUPT_PRIORITY: task-level
- * accesses to SPI1 run with it masked (src/spi1.c), so the bus is between
+ * accesses to SPI1 run with it masked (boards/ib01/spi1.c), so the bus is between
  * two accesses here. No mutex, no logging, bounded waits only.
  *
  * Access 1: SIDLE (stop receiving; the Data frame is complete, and what is

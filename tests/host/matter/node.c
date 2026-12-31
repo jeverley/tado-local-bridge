@@ -154,7 +154,7 @@ static err_t out(struct netif *nif, struct pbuf *p) {
     return ERR_OK;
 }
 
-/* As eth_netif_init() of src/net.c. */
+/* As eth_netif_init() of boards/ib01/net.c. */
 static err_t up(struct netif *nif) {
     static const uint8_t mac[6] = {0x02, 0x00, 0x00, 0x00, 0x00, 0x01};
     nif->name[0]                = 'e';
