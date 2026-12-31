@@ -12,7 +12,7 @@
 #include "image_desc.h"
 #include "image_report.h"
 #include "log.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 #include "watchdog.h"
 
 #include "FreeRTOS.h"

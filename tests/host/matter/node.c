@@ -2,7 +2,7 @@
 #include "bridge_apps.h"
 #include "home.h"
 
-#include "matter_lwip.h"
+#include "matter_net.h"
 #include "matter_port.h"
 
 #include "lwip/etharp.h"
@@ -181,7 +181,7 @@ void node_init(uint32_t now, uint64_t seed) {
     netif_set_link_up(&eth);
     home_reset();
     matter_init(now);
-    if (!matter_lwip_init()) {
+    if (!matter_net_init()) {
         node_log("no room for the ports", 0);
     }
 }
@@ -198,7 +198,7 @@ void node_step(uint32_t now, const uint8_t *frame, size_t n) {
         }
     }
     sys_check_timeouts();
-    matter_lwip_poll();
+    matter_net_poll();
     home_run(now);
     more = matter_poll(now);
     /* The owner presses "Add an app" once, if there is none. */

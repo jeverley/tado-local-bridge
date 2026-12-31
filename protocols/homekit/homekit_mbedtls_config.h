@@ -1,5 +1,5 @@
 /* mbedTLS configuration for a HOMEKIT=1 image (docs/homekit.md "HomeKit
- * stack"): the firmware's own boards/ib01/tado_mbedtls_config.h, unchanged, plus the
+ * stack"): the board's own configuration, unchanged, plus the
  * primitives the HomeKit Accessory Protocol needs and nothing else uses.
  * Ed25519 is not in mbedTLS 3.6, so the ADK brings its own
  * (vendor/HomeKitADK/PAL/Crypto/MbedTLS/Ed25519, built inside
@@ -7,7 +7,11 @@
 #ifndef HOMEKIT_MBEDTLS_CONFIG_H
 #define HOMEKIT_MBEDTLS_CONFIG_H
 
-#include "tado_mbedtls_config.h"
+/* The name of the board's file, from the build. */
+#ifndef BOARD_MBEDTLS_CONFIG
+#error "BOARD_MBEDTLS_CONFIG comes from the build (cmake/CMakeLists.txt)"
+#endif
+#include BOARD_MBEDTLS_CONFIG
 
 /* Pair Setup: SRP-6a with SHA-512 over the 3072-bit group, and the
  * session keys derived from it with HKDF-SHA512. The 3072-bit numbers fit

@@ -1,7 +1,7 @@
 /* Matter on the bridge (docs/matter.md): its turns, which the board gives every local
- * protocol, and what the stack needs besides the network (matter_lwip.c). Its apps
+ * protocol, and what the stack needs besides the network (matter_net.c). Its apps
  * and the setup code are on the config page alone (mt_page.c). */
-#include "matter_lwip.h"
+#include "matter_net.h"
 #include "matter_port.h"
 
 #include "board_system.h"
@@ -28,11 +28,11 @@ bool protocol_poll(uint32_t now_ms, bool has_address) {
         }
         begun = true;
         matter_init(now_ms);
-        if (!matter_lwip_init()) {
+        if (!matter_net_init()) {
             board_log_write("matter: no room for its ports");
         }
     }
-    matter_lwip_poll();
+    matter_net_poll();
     more = matter_poll(now_ms);
     return false; /* not at once, see below */
 }

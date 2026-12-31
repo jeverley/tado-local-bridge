@@ -7,8 +7,8 @@
 #include "image_desc.h"
 #include "log.h"
 #include "radio.h"
+#include "server/server_mode.h"
 #include "server/session.h"
-#include "server_mode.h"
 
 #include "FreeRTOS.h"
 #include "task.h"

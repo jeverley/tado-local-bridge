@@ -1,4 +1,4 @@
-#include "matter_lwip.h"
+#include "matter_net.h"
 
 #include "matter_port.h"
 
@@ -90,7 +90,7 @@ void matter_port_groups_changed(void) {
     }
 }
 
-bool matter_lwip_init(void) {
+bool matter_net_init(void) {
     ip6_addr_t group;
     nif      = netif_default;
     messages = port_open(MATTER_PORT);
@@ -103,7 +103,7 @@ bool matter_lwip_init(void) {
     return messages != NULL && mdns != NULL && mld6_joingroup_netif(nif, &group) == ERR_OK;
 }
 
-void matter_lwip_poll(void) {
+void matter_net_poll(void) {
     bool changed = false;
     for (int i = 0; i < LWIP_IPV6_NUM_ADDRESSES; i++) {
         uint8_t is = ip6_addr_isvalid(netif_ip6_addr_state(nif, i)) ? 1u : 0u;

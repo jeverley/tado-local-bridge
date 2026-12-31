@@ -18,7 +18,7 @@
 #include "identity.h"
 #include "log.h"
 #include "rng.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 
 #include "lwip/dhcp.h"
 #include "lwip/dns.h"

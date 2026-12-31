@@ -35,7 +35,7 @@
 #include "server/session.h"
 #include "server/tls.h"
 #include "server/ws.h"
-#include "server_mode.h"
+#include "server/server_mode.h"
 #include "test.h"
 #include "watchdog.h"
 

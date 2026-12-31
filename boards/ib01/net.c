@@ -18,6 +18,7 @@
 #endif
 
 #include "board.h"
+#include "board_system.h"
 #include "enc28j60.h"
 #include "fault_led.h"
 #include "identity.h"
@@ -27,8 +28,8 @@
 #include "net_rx.h"
 #include "rng.h"
 #include "server/server_cfg.h"
+#include "server/server_mode.h"
 #include "server/session.h"
-#include "server_mode.h"
 #include "watchdog.h"
 
 #include "lwip/dhcp.h"
@@ -60,7 +61,7 @@
 
 #define NOTE_INT   (1u << 0)
 #define NOTE_STORM (1u << 1)
-#define NOTE_LOCAL (1u << 2) /* the local protocol's work queued from another task (net_wake) */
+#define NOTE_LOCAL (1u << 2) /* the local protocol's work queued from another task (board_wake) */
 
 #define POLL_MS         50u  /* service pass at least this often, also without INT */
 #define ROUTER_BLINK_MS 250u /* router LED with link but no address: 2 Hz blink */
@@ -452,15 +453,13 @@ static void minute_step(unsigned step) {
     }
 }
 
-#if HOMEKIT
 static TaskHandle_t net_handle;
 
-void net_wake(void) {
+void board_wake(void) {
     if (net_handle) {
         (void)xTaskNotify(net_handle, NOTE_LOCAL, eSetBits);
     }
 }
-#endif
 
 #if BRIDGE_MODEL
 /* The devices' zone pushes to the bridge, then all that the framework does
@@ -481,10 +480,8 @@ static void bridge_pass(void) {
 
 void net_task_run(void) {
     TaskHandle_t self = xTaskGetCurrentTaskHandle();
-#if HOMEKIT
-    net_handle = self;
-#endif
-    next_blink = xTaskGetTickCount();
+    net_handle        = self;
+    next_blink        = xTaskGetTickCount();
     enc28j60_setup(self, NOTE_INT, NOTE_STORM);
     LOG("eth: SPI2 SCK %lu Hz, mode 0", (unsigned long)enc28j60_sck_hz());
 
