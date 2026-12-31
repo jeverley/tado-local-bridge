@@ -30,7 +30,7 @@
  * a 4-byte random token and a new Message ID per send. The address text
  * is RFC 5952 (as Go's netip prints it).
  *
- * When (this project's choice [I], Achim's decision 2026-12-11; freedo reads
+ * When (this project's choice [I]; freedo reads
  * once per declared valve and thermostat after a start, 30 s apart, and
  * after each session request of the device):
  *   - a device that pairs (PAIRED, src/link.c): read EXTUI_PAIRED_DELAY_MS

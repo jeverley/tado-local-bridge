@@ -20,7 +20,7 @@
 #   firmware's mbedTLS verifies ECDSA on P-256 only,
 #   src/tado_mbedtls_config.h). Never a private key: refused.
 #   Without --ca (the default; --ca-from-server says the same), the trust
-#   anchor comes from the server itself (trust on first use; Achim's decision 2026-12-19,
+#   anchor comes from the server itself (trust on first use;
 #   docs/boards/ib01/install.md steps 3 and 7). The script connects to host:port as the
 #   bridge does (no SNI, src/tado_mbedtls_config.h), takes the last
 #   certificate the server sends (a self-signed server certificate: that

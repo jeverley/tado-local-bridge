@@ -183,7 +183,7 @@ There is no separate switch for the chip: every IB01 carries it (`hardware.md:15
 - At boot it reads the version register (0x00) at 7-bit address 0x10, then 0x11, which the chip's RST pin selects (`HomeKitADK/PAL/Raspi/HAPPlatformMFiHWAuth.c:28-38`), and takes the first that answers 2.0C (0x05) or 3.0 (0x07) (`HAPMFiHWAuth+Types.h:412-431`); the ADK handles either. The log names the address and the version, nothing else read from the chip. Question Q4 is answered by the first boot's log.
 - Each transfer is tried again for up to 500 ms while the chip sleeps or signs, as the ADK's reference driver does; the net task checks in with the watchdog while it waits. A hung bus resets the peripheral and is reported as a failure.
 - Writes: `HAPPlatformMFiHWAuthWrite` passes only the writes of a signature, each by register, length and value (challenge length 20, the challenge of 20 or 32 bytes, response length 0x80, control = 1), and refuses and logs every other. Reads are free, up to 128 bytes.
-- **The self-test command is refused (decision for jeverley).** Before it uses a 2.0C chip the ADK writes 1 to register 0x40, "run X.509 certificate and private key tests", then reads the result, and it does without the chip if that write fails (`HAPMFiHWAuth.c:282-301`). The write starts a check and stores nothing, but the read-and-sign rule does not list it. With `HK_MFI_SELF_TEST` set to 1 in `hk_mfi.c` it is let through. Until jeverley decides, a 2.0C chip is found and logged but not used in pairing; a 3.0 chip is not sent the command.
+- **The self-test command is refused (decision for the owner).** Before it uses a 2.0C chip the ADK writes 1 to register 0x40, "run X.509 certificate and private key tests", then reads the result, and it does without the chip if that write fails (`HAPMFiHWAuth.c:282-301`). The write starts a check and stores nothing, but the read-and-sign rule does not list it. With `HK_MFI_SELF_TEST` set to 1 in `hk_mfi.c` it is let through. Until jeverley decides, a 2.0C chip is found and logged but not used in pairing; a 3.0 chip is not sent the command.
 - The default image is unchanged (230144 B) and never touches PB6 or PB7 (`src/board.c`); `hk_mfi_i2c.c` does not build without `HOMEKIT=1`.
 
 ## Setup code and QR code
@@ -237,7 +237,7 @@ A local protocol can write schedules only with no server (`bridge.md`, "Schedule
 | H7 | Schedules, in steps H7a to H7c (`schedules.md`): the bridge runs the week, the devices' copy, another program over the API (`integration-api.md`, in place of `companion.md`) | Week set over the API, kept with the bridge off |
 | H8 | Hot water and the devices of step 1 with no server | jeverley's setup runs with no server |
 
-Every stage keeps the hard rules of `CLAUDE.md`: channel 16 for tests near a live network, no transmit on 26 there without jeverley's approval, a `fw-reviewer` verdict before anything that transmits is flashed. Stages H1 to H4 talk to tado's cloud, which needs jeverley's go-ahead as in `direct-cloud-plan.md:24` **[D]**.
+Every stage keeps the hard rules of `CLAUDE.md`: channel 16 for tests near a live network, no transmit on 26 there without the owner's approval, a `fw-reviewer` verdict before anything that transmits is flashed. Stages H1 to H4 talk to tado's cloud, which needs the owner's go-ahead as in `direct-cloud-plan.md:24` **[D]**.
 
 ## Open questions
 

@@ -25,7 +25,7 @@
  * it uses a 2.0C chip and does without the chip if the write fails
  * (HAPMFiHWAuth.c:282-301). It starts a check and stores nothing, but the
  * read-and-sign rule (CLAUDE.md) does not list it, so it stays refused
- * until jeverley decides (docs/homekit.md "MFi coprocessor"). A 3.0
+ * until that is decided (docs/homekit.md "MFi coprocessor"). A 3.0
  * chip is not sent it. */
 #ifndef HK_MFI_SELF_TEST
 #define HK_MFI_SELF_TEST 0

@@ -155,7 +155,7 @@ Passive, nothing is sent:
 
 **Asking the server, not built.** The bridge could send the devices' own request, `GET h/<home>/z/<N>/sched`, to whichever server it has, and take only an answer that covers all seven days (jeverley's idea, 2026-12-22). What would come back:
 
-- **tado's cloud:** not known. No capture shows the request, and a try needs jeverley's go-ahead.
+- **tado's cloud:** not known. No capture shows the request, and a try needs the owner's go-ahead.
 - **tanoclo 0.10.3:** the zone's state, not its week. It has no case for the path, and what it does not know under a zone is answered as `z/s` (`tanoclo/ws-server/lib/handlers/path-classifier.js`, `zone-handlers.js` `handleZoneState()`) **[D]**. In its proxy mode it also passes the request to the cloud **[D]**. A small handler there could serve the week, as it has the timetable.
 - **A possible fault for devices beside tanoclo:** with `02b3` = 1 a device sends this request itself, and an answer without all seven days makes it stop its stored week (`freedo/docs/PROTOCOL.md:582-585`) **[D]**. So tanoclo's answer may switch off the offline schedule it wrote before **[I]**.
 

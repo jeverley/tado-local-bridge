@@ -412,7 +412,7 @@ static void test_dpair(void) {
     pair_close();
 }
 
-/* The 120 s window (#62; 10 minutes before) and its exchanges (Achim's spec 2026-11-17): a
+/* The 120 s window (#62) and its exchanges: a
  * pairing ends its exchange, not the window; the joiner may pair again;
  * an exchange without progress ends; a d/pair in flight holds it. */
 static void test_exchange(void) {
@@ -545,7 +545,7 @@ static void test_exchange(void) {
     CHECK(!pair_engaged(10));
 }
 
-/* Several devices in one window (#62, Achim's decision 2026-12-10: as
+/* Several devices in one window (#62, as
  * stock, any number): one exchange at a time, each device with its own
  * d/pair, its own 2.04 and its own count; a late answer of the first
  * device during the second's exchange is still its pairing; a d/pair of

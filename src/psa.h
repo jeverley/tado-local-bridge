@@ -2,8 +2,8 @@
  * (EN 300 220, docs/radio-runtime.md, stage S4, #78-#87).
  *
  * RADIO_PSA comes from the build, never from here: the CMake option
- * RADIO_PSA (cmake/CMakeLists.txt, default ON; Achim's decision 2026-12-16,
- * #87, docs/decisions.md), passed to every application
+ * RADIO_PSA (cmake/CMakeLists.txt, default ON;
+ * docs/decisions.md "PSA on by default"), passed to every application
  * source as RADIO_PSA=0 or 1. From the top-level Makefile:
  * `make RADIO_PSA=0` builds the 1 % mode.
  *   0: the 1 % duty cycle of band L (EN 300 220-2 V3.3.1 Table 4, band 47 of
@@ -18,8 +18,8 @@
  *      transmissions (an Enhanced ACK included, unless it continues a
  *      dialogue, PSA_TON_DLG_US), at most PSA_TON_US per transmission, a
  *      listen before the Enhanced ACK, and the listen threshold
- *      PSA_CCA_BUSY_DBM. The default since Achim's decision of
- *      2026-12-16 (#87), although gates G2, G6 and G8 cannot be
+ *      PSA_CCA_BUSY_DBM. The default (docs/decisions.md
+ *      "PSA on by default"), although gates G2, G6 and G8 cannot be
  *      closed on this bench (docs/radio-runtime.md "The gates").
  * The same on every channel a network may have (src/txgate.h). */
 #ifndef PSA_H
@@ -59,14 +59,14 @@
  *     (V3.3.1 Table 18; EN 300 220-1 V3.1.1 Table 48; V2.4.1 9.2.5.1 b,
  *     "multiple transmissions and acknowledgements"), whose Toff comes
  *     "after a transmission or a communication dialogue" (V2.4.1 9.2.1.1).
- *     Achim's decision 2026-12-16 (dialogue reading, docs/decisions.md,
- *     "Polite access"): an Enhanced ACK of ours may go within Toff when it
+ *     The dialogue reading (docs/decisions.md, "Polite access: dialogue
+ *     reading for Enhanced ACKs"): an Enhanced ACK of ours may go within Toff when it
  *     continues a dialogue with the device it answers: our last
  *     transmission was to that same device (our Data frame or its train,
  *     or our ACK to it), it ended less than PSA_TOFF_US before, and the
  *     dialogue, from the start of its first frame (ours or the device's)
  *     to the end of this ACK, stays within PSA_TON_DLG_US
- *     (src/txrules.c txrules_ack()). Achim's decision 2026-12-17
+ *     (src/txrules.c txrules_ack()). And its extension
  *     (#76): in a RADIO_FP_COALESCE build the Frame Pending follow-up Data
  *     frame to the device that has just ACKed our Frame Pending frame is
  *     part of the same dialogue, under the same 4 s bound

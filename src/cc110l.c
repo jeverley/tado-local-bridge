@@ -894,7 +894,7 @@ static bool rx_back_from_isr(void) {
  *     the about 85 us from the frame's end to t0 that the 1 % mode's
  *     median of 226 us implies (docs/open-questions.md status item 2,
  *     minus 65 us of SPI and 75 us of ramp), the ACK starts about 0.72 ms
- *     after the frame, at most about 0.84 ms: inside Achim's 1 ms
+ *     after the frame, at most about 0.84 ms: inside our 1 ms
  *     target (docs/radio.md "ACK timing"), and inside what devices are
  *     seen to accept: our 1 % ACKs at 0.23 ms and the stock coordinator's
  *     at 1.50-1.99 ms (n=56, docs/history/open-questions-v0.1.0.md row 16 [V]). freedo

@@ -22,8 +22,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Frame Pending coalescing (#76, S3-5; on by default since Achim's
- * decision of 2026-12-19): from the build only, as RADIO_PSA. Details below, "Frame Pending
+/* Frame Pending coalescing (#76, S3-5; on by default):
+ * from the build only, as RADIO_PSA. Details below, "Frame Pending
  * coalescing". */
 #ifndef RADIO_FP_COALESCE
 #error \
@@ -46,7 +46,7 @@
 
 /* Listen before transmit, as the stock coordinator does it: a random
  * backoff of 0-6 x 640 us, then a 3.968 ms listen that ends where the train
- * starts (freedo docs/PROTOCOL.md:1594-1597; Achim's decision 2026-11-11,
+ * starts (freedo docs/PROTOCOL.md:1594-1597;
  * docs/radio-runtime.md "Listen before transmit"). */
 #define CSL_LBT_SLOT_US   640u
 #define CSL_LBT_SLOTS     7u /* 0..6 */
@@ -125,8 +125,8 @@
 #define CSL_AIRTIME_LIFETIME_US 93000000u
 
 /* Frame Pending coalescing (C4, S3-5, #76; docs/history/polite-access-plan.md),
- * behind the build option RADIO_FP_COALESCE (cmake option, default ON since
- * Achim's decision of 2026-12-19 after the S3-5 bench trial; `make RADIO_FP_COALESCE=0` builds
+ * behind the build option RADIO_FP_COALESCE (cmake option, default ON,
+ * as it saves a wake-up train per further frame; `make RADIO_FP_COALESCE=0` builds
  * without it). With 0 nothing below is compiled in and the coordinator is the same code as before.
  *
  * A Data frame carries Frame Pending while another frame for its device
@@ -137,7 +137,7 @@
  * CSL_FP_LISTEN_US, no backoff, then the Data frame, as soon as the radio
  * task gets to it and no earlier than our polite-access Toff allows (PSA
  * builds, src/psa.h: the follow-up is part of the dialogue with the
- * device, Achim's decision 2026-12-17, so it may go within PSA_TOFF_US of
+ * device, so it may go within PSA_TOFF_US of
  * our Data frame, as our Enhanced ACKs in a dialogue may, as long as the
  * dialogue stays within PSA_TON_DLG_US, csl_port_fp_free_at(); otherwise
  * it waits for Toff, about 95 ms after the device's ACK, as it did before
@@ -170,10 +170,9 @@
 /* A retry on the anchor: CSL_WIDE_GUARD_FACTOR (src/csl_guard.h). */
 _Static_assert(CSL_GUARD_MAX_US == CSL_PERIOD_US / 2u, "the guard is at most half a period");
 
-#define CSL_ANCHORS \
-    64u /* Achim's decision 2026-12-10: 64 devices (docs/history/any-device-plan.md) */
-/* Downlink frames that can wait at once, over all devices (Achim's decision
- * 2026-12-11: 64, was 24; docs/boards/ib01/design.md "Capacity 64"). Job and queue
+#define CSL_ANCHORS 64u /* one for each device of a full list (docs/history/any-device-plan.md) */
+/* Downlink frames that can wait at once, over all devices (64, so that
+ * each has room for one; docs/boards/ib01/design.md "Capacity 64"). Job and queue
  * indexes are bytes (src/csl.c: JOB_NONE 0xFF, and static asserts). */
 #define CSL_JOB_POOL 64u
 /* Queues: one per device with frames queued, and one for broadcasts. A
@@ -414,8 +413,8 @@ static inline uint64_t csl_tx_free_at(uint64_t now, uint32_t left_us) {
 }
 
 #if RADIO_PSA && RADIO_FP_COALESCE
-/* The Frame Pending follow-up in a dialogue (#76, Achim's decision
- * 2026-12-17; src/radio_chip.h radio_tx_followup()):
+/* The Frame Pending follow-up in a dialogue (#76;
+ * src/radio_chip.h radio_tx_followup()):
  *   CSL_SEND_FOLLOWUP: csl_port_send() flag, set only by the coordinator's
  *     follow-up Data frame (send_data() after fp_start()), always with
  *     CSL_SEND_CCA. The port sends that frame through

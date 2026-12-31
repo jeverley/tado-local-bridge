@@ -8,7 +8,7 @@
  * independent, no state.
  *
  * The login (docs/server-api.md "Stock bridge behaviour (P8.2 capture,
- * [V])"; Achim's decisions 1, 6 and 7 of 2026-12-08, #59):
+ * [V])", #59):
  *   - With a credential in the identity record (version 3, src/store.h):
  *     as the stock bridge, only POST auth/token, payload TLV 0x0260 (the
  *     serial) then TLV 0x0007 (the credential, 16 bytes); then GET time.

@@ -65,4 +65,4 @@ A2 to A5 follow the steps of [`sx1262.md`](boards/esp32s3/sx1262.md), which has 
 | 2 | Who runs B2? | Open. Nobody here has a bench |
 | 3 | Which stack for Matter on the ESP32-S3? | Open. Recommended: our own `matter/`, so that A5 tests what the IB01 will run (`matter.md`, "If it moves to the ESP32-S3") |
 
-Unchanged: nothing that sends on channel 26 near a live network without jeverley's approval and a verdict, a safety review before anything that sends, and no firmware, keys or captures in the repository.
+Unchanged: nothing that sends on channel 26 near a live network without the owner's approval and a verdict, a safety review before anything that sends, and no firmware, keys or captures in the repository.

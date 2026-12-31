@@ -29,8 +29,8 @@
 #define MAC_PAN_TADO 0xABCDu
 #define MAC_PAN_NONE 0xFFFFu /* the broadcast PAN: never a network's own */
 /* A PAN a network may have: not the broadcast PAN 0xffff, and not 0xfffe,
- * which 802.15.4 keeps for "no short address" and Achim's plan
- * (docs/history/open-questions-v0.1.0.md row 33) leaves out as well. */
+ * which 802.15.4 keeps for "no short address" (docs/history/
+ * open-questions-v0.1.0.md row 33). */
 static inline bool mac_pan_usable(uint16_t pan) {
     return pan != 0xFFFFu && pan != 0xFFFEu;
 }

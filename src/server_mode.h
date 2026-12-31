@@ -14,8 +14,8 @@
  *
  * Code that differs by mode tests `#if SERVER_MODE_TADO`, so that the
  * default (tanoclo) image is the same as before the option existed, except
- * for what Achim chose for both modes since (the downlink filter of
- * bridge/include/members.h, Achim's decision 2026-12-10). */
+ * for what both modes do since (the downlink filter of
+ * bridge/include/members.h). */
 
 #ifndef SERVER_MODE_TADO
 #error "SERVER_MODE_TADO comes from the build (cmake/CMakeLists.txt, SERVER_MODE)"

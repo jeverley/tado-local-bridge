@@ -135,8 +135,7 @@ bool txrules_on_air(void) {
 }
 
 /* followup: radio_tx_followup()'s frame (PSA, RADIO_FP_COALESCE): a Toff
- * refusal lifted while the dialogue lets it go (Achim's decision
- * 2026-12-17). */
+ * refusal lifted while the dialogue lets it go. */
 static enum radio_tx_result
 tx_begin(const uint8_t *frame, size_t len, unsigned flags, bool cca, bool followup) {
     if (txrules_on_air()) {
@@ -582,8 +581,8 @@ static void test_listen(void) {
 static struct ccm_key key;
 
 #if RADIO_PSA && RADIO_FP_COALESCE
-/* The Frame Pending follow-up through the port (Achim's decision 2026-12-17,
- * #76): csl_port_fp_free_at() hands the driver the lead to the frame's
+/* The Frame Pending follow-up through the port
+ * (#76): csl_port_fp_free_at() hands the driver the lead to the frame's
  * start; CSL_SEND_FOLLOWUP with CSL_SEND_CCA, and only then, goes through
  * radio_tx_followup(); the mark is not kept for the next frame. Within
  * Toff of our Data frame with Frame Pending only the marked frame to the

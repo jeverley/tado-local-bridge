@@ -229,8 +229,8 @@ void   link_push_pop(void);
 #endif
 
 /* A copy of the network key in use (link_set_key(); cleared by
- * link_clear_key()), for the answer to GET d/rfkey (#59, Achim's decision
- * 2). False, and out zeroed, if no key is set (or, never expected, a
+ * link_clear_key()), for the answer to GET d/rfkey (#59).
+ * False, and out zeroed, if no key is set (or, never expected, a
  * write kept cutting the read). The caller wipes out after use and never
  * logs it. */
 bool link_net_key(uint8_t out[CCM_KEY_LEN]);

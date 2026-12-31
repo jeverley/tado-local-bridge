@@ -482,7 +482,7 @@ In the live home a wireless receiver is the controller of a zone and switches th
 
 The cloud sends a document only when it changes, so each device's offset is changed in tado's app and back once. The bridge gives the receiver the thermostat's documents already. The record would show whether that is right.
 
-**Before it can run:** the live home is on channel 26, where this firmware sends only with jeverley's approval (C5), and a tado image goes on with the debug probe and takes no update over the network afterwards. Both need jeverley's decision, and the image a `fw-reviewer` verdict.
+**Before it can run:** the live home is on channel 26, where this firmware sends only with the owner's approval (C5), and a tado image goes on with the debug probe and takes no update over the network afterwards. Both need the owner's decision, and the image a `fw-reviewer` verdict.
 
 ## Updating the bridge
 
@@ -538,7 +538,7 @@ Decided by jeverley on 2026-12-30. Built, and run in the emulator, not on a real
 - **Fail towards the last state**, not towards off. Losing the clock, a controller or the record never writes "off" to a zone.
 - **An unreadable record** is as none: every device that holds a document hears "unchanged" and keeps it.
 - **Hot water.** The bridge runs no cycle against legionella, see the next section. The control itself is built and has met no real boiler.
-- **The live network's channel.** It is on 26, where our firmware sends near it only with jeverley's approval. H6 runs with the spare valve on 16. A network adopted there keeps its channel, as the record decides it. Moving the live home is a separate decision.
+- **The live network's channel.** It is on 26, where our firmware sends near it only with the owner's approval. H6 runs with the spare valve on 16. A network adopted there keeps its channel, as the record decides it. Moving the live home is a separate decision.
 
 ### Hot water and legionella
 

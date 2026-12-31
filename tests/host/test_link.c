@@ -504,8 +504,7 @@ static void test_pairing(uint32_t *now_ms) {
     CHECK_EQ(link_stats()->dpair_queued, 2);
 
     /* The target's 2.04 under the network key: paired, the exchange is
-     * over, the answer is not relayed, and the window stays open (Achim's
-     * spec 2026-11-17). */
+     * over, the answer is not relayed, and the window stays open. */
     uint8_t reply[4] = {0x60, 0x44, (uint8_t)(mid >> 8), (uint8_t)mid};
     n                = frame_from(f, joiner, &key, 0x31, reply, sizeof reply);
     struct pair_found_report found;
@@ -916,7 +915,7 @@ static uint16_t last_dpair(const uint8_t *want_dst) {
 }
 
 /* Several devices pair in one window opened with no device named (#62,
- * Achim's decision 2026-12-10, as stock): one exchange at a time; each gets
+ * as stock): one exchange at a time; each gets
  * its d/pair, each 2.04 is a PAIRED with its own joiner report (address and
  * network key) and its own device list entry, in the order they paired;
  * the second device's request during the first's exchange is not

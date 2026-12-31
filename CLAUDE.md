@@ -2,7 +2,7 @@
 
 A bridge framework for tado's devices (`bridge/`), with protocols (a server, `matter/`, HomeKit), for more than one board. The first board is the tado Internet Bridge (IB01): STM32F411 + CC110L radio + ENC28J60 Ethernet + MX25R1635F flash, with its code in `src/`. The second is an ESP32-S3 (`boards/esp32s3/`). It is a project of its own, which began as a fork of aavdiere/tado-bridge-firmware. That fork, jeverley/tado-bridge-firmware, stays for its open pull requests to the original project, and nothing new is developed there. The owner has no bench, so nothing since v0.1.0 has run on hardware (`docs/decisions.md`).
 
-"The owner" in these rules is who runs this project and works with Claude, today jeverley. A name with a date says who took a decision.
+"The owner" in these rules, and where the notes repeat them, is who runs this project and works with Claude, today jeverley. A name with a date says who took a decision.
 
 ## Start here
 
@@ -74,6 +74,7 @@ Three levels (jeverley, 2026-12-31). CI does the full round, so a branch may be 
 
 - One Markdown file per topic, listed in `docs/README.md`: in `docs/`, or in `docs/boards/<board>/` if it is about one board. A finished plan or record goes to `docs/history/`, with a **History** note at its top. Names are unique, so a note may name another without its folder.
 - Cite every claim about hardware, tado's protocol or another project with a path and line number. For our own code name the file and function, as line numbers go stale (jeverley, 2026-12-31). Tag claims **[V]** measured on hardware, **[D]** documented, **[I]** our inference.
+- **Comments in the code give the reason, not who decided it, when, or what it was before** (jeverley, 2026-12-31). Keep limits, sources, and where the code only looks wrong a pointer such as `docs/decisions.md` "PSA on by default".
 - Change the docs in the same commit as the code, including the target drawing in `docs/bridge-interfaces.md` when the design changes. Draw diagrams in Mermaid.
 - **A change that a user would notice** also goes into `CHANGELOG.md`, under `Unreleased`, on the same branch: what it does for them, what they have to do, and how far it is tested. Not refactoring, tests, CI or notes. Correct an entry that a later change makes wrong.
 - Record conflicts between sources instead of silently picking one.

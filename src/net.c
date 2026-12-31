@@ -71,7 +71,7 @@
 #define PHSTAT2_PLRITY  0x0020u /* :1303-1305 */
 
 /* The Ethernet MAC: the original bridge's, from a version 2 identity
- * record (#39, Achim's decision 2026-11-18), set once by mac_choose() before
+ * record (#39), set once by mac_choose() before
  * lwIP and the chip see it, then fixed. Without one (a version 1 record, or
  * no identity at all) the PLACEHOLDER of #12 below: locally administered
  * (bit 1 of the first octet set) and unicast (bit 0 clear); not 02:42:xx,
@@ -383,8 +383,8 @@ static void address_check(void) {
 }
 
 /* --- Counters -------------------------------------------------------------- */
-/* The minute report, spread over the minute (src/minute_slots.h; Achim's decision
- * 2026-12-15, the 1 KB RTT buffer drops a burst): three steps, 4 s apart.
+/* The minute report, spread over the minute (src/minute_slots.h;
+ * the 1 KB RTT buffer drops a burst): three steps, 4 s apart.
  * minute_begin() takes the minute's counters and clears them, so the 60 s
  * figures cover one minute however late a step is written; totals, the link
  * and the address are read when their step runs. The session's own counters

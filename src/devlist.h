@@ -1,8 +1,8 @@
 #ifndef DEVLIST_H
 #define DEVLIST_H
 
-/* The devices of our network kept over reboots (#61, Achim's decision
- * 2026-12-10, docs/history/any-device-plan.md stage 1; docs/boards/ib01/design.md
+/* The devices of our network kept over reboots (#61,
+ * docs/history/any-device-plan.md stage 1; docs/boards/ib01/design.md
  * "Implementation: device list record (#61)"). The record format and its
  * power-cut rules are the store's (src/store.h "Device list record"); this
  * module keeps the list in RAM, decides when it is written, and hands the
@@ -21,7 +21,7 @@
  * used. It never shrinks: the factory reset erases it with the network
  * record (devlist_erase()). With no server the owner removes a device
  * (bridge/include/bridge.h bridge_device_remove(), devlist_remove_ask()). With one,
- * the tado app does (jeverley, 2026-12-21), and what the bridge then sees is
+ * the tado app does, and what the bridge then sees is
  * not known yet (docs/open-questions.md row 39). A removed
  * device keeps its entry and slot, marked removed: if it pairs again it
  * gets the same slot back, and its uplinks alone do not bring it back.

@@ -208,8 +208,8 @@ bool store_counter_due(uint32_t next, uint32_t limit);
 
 /* --- Config ETag record (#59) --------------------------------------------- */
 /* The ETag of the last config the server sent in answer to
- * GET d/<IB>/config, sent back with the next GET as stock does (Achim's
- * decision 2026-12-09, #59; docs/boards/ib01/design.md "Implementation: config ETag
+ * GET d/<IB>/config, sent back with the next GET as stock does (#59;
+ * docs/boards/ib01/design.md "Implementation: config ETag
  * record (#59)"), at FLASH_ETAG_A / FLASH_ETAG_B in its own writable area
  * (src/flash_layout.h). The stock bridge keeps it as attribute 0x015a,
  * 8 bytes, in its external-flash configuration page, and clears it to
@@ -262,8 +262,8 @@ bool store_etag_load(struct store_etag *out, uint32_t *seq);
 bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
 
 /* --- Device list record (#61) ---------------------------------------------- */
-/* The devices of our network, kept over reboots (Achim's decision
- * 2026-12-10, docs/history/any-device-plan.md stage 1; docs/boards/ib01/design.md
+/* The devices of our network, kept over reboots
+ * (docs/history/any-device-plan.md stage 1; docs/boards/ib01/design.md
  * "Implementation: device list record (#61)"), at FLASH_DEVLIST_A /
  * FLASH_DEVLIST_B in its own writable area (src/flash_layout.h). A device
  * is its interface identifier of fe80::/64 (the address its
@@ -283,7 +283,7 @@ bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
  * payload byte for byte (all fields bytes). Not secret: net_id is a cut
  * SHA-256 of the key, and the addresses go over the air in every frame.
  *
- * Version 2 (jeverley, 2026-12-21: the tado app removes devices) adds
+ * Version 2 (the tado app removes devices) adds
  * a flags byte per entry. A device removed from the home keeps its entry
  * and its slot, marked removed, so that it gets the same slot back if it
  * pairs again; a slot is reused for another device only when the list is
@@ -296,7 +296,7 @@ bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
  * firmware that reads version 1 only refuses a later record and so starts
  * with no devices; they become ours again by their uplinks.
  *
- * Version 3 (jeverley, 2026-12-21) adds each device's tado serial, 8
+ * Version 3 adds each device's tado serial, 8
  * bytes packed as bridge/model/device.c packs it (0 while not known), so
  * that the bridge framework knows the devices' names after a restart,
  * before they report again. The serial is
@@ -316,7 +316,7 @@ bool store_etag_save(const struct store_etag *e, bool *wrote, uint32_t *seq);
  * sectors (its flash driver has no area there). */
 #define STORE_DEVLIST_MAGIC   0x314C5644u /* "DVL1" */
 #define STORE_DEVLIST_VERSION 3u
-#define STORE_DEVLIST_MAX     64u /* Achim's decision 2026-12-10: 64 devices */
+#define STORE_DEVLIST_MAX     64u
 #define STORE_DEVLIST_ID      8u
 #define STORE_DEVLIST_V1_LEN  (STORE_DEVLIST_ID + 4u + 8u * STORE_DEVLIST_MAX) /* 524 */
 #define STORE_DEVLIST_V2_LEN  (STORE_DEVLIST_V1_LEN + STORE_DEVLIST_MAX)       /* 588 */
@@ -379,7 +379,7 @@ bool store_devlist_erase(void);
 
 /* --- Server record (#93) ---------------------------------------------------- */
 /* The tanoclo server the bridge connects to: host, port and the trust
- * anchor of its certificate (Achim's decision 2026-12-19, #93: one generic
+ * anchor of its certificate (#93: one generic
  * release binary; docs/boards/ib01/design.md "Server record (#93)"), at FLASH_SRV_A /
  * FLASH_SRV_B. Written by the host provisioning tool only
  * (tools/server/), which links this file and calls store_srv_write()

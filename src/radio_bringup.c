@@ -26,7 +26,7 @@
  *   IOCFG0  0x01 -> 0x06  GDO0 = sync .. end of packet (src/radio.c, top)
  *   CHANNR  0x00/0x1A -> the channel radio_configure() was given (stock ends
  *           up on 26 = 0x1A)
- *   FSCTRL1 0x18 -> 0x06  IF 152 kHz, Achim's decision (docs/radio.md Conflicts)
+ *   FSCTRL1 0x18 -> 0x06  IF 152 kHz, as freedo (docs/radio.md Conflicts)
  * IOCFG1 stays 0x2E: GDO1 is the SO pin and must be 3-state while CSn is
  * high, because the flash shares MISO (cc110l.txt:2891-2893, 2901). */
 #define MCSM1_VAL    0x3Fu /* RXOFF_MODE 11 stay in RX, TXOFF_MODE 11 RX, CCA_MODE 11 */

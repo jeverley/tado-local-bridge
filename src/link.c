@@ -49,7 +49,7 @@ static uint32_t down_wait_ms;
 static struct link_stats stats;
 
 /* A copy of the key in use for the net task, which answers GET d/rfkey
- * with it (#59, Achim's decision 2, link_net_key()). Written only here, by
+ * with it (#59, link_net_key()). Written only here, by
  * the radio task, whenever the key is set or cleared; read under a
  * sequence count (odd while a write is under way), byte by byte with
  * atomic accesses. The radio task runs above the net task (src/app.c), so a

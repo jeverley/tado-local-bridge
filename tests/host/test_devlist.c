@@ -1088,7 +1088,7 @@ static void test_module_several_paired(void) {
     CHECK_MEM(got.iid[4], a + 8, 8);
 }
 
-/* 64 devices (Achim's decision 2026-12-10): the 65th is not listed and
+/* 64 devices: the 65th is not listed and
  * counted; the full list is written and loads. */
 static void test_module_full(void) {
     fm.rnd = 12;
@@ -1340,7 +1340,7 @@ static void radio_sees(const uint8_t a[16], int want) {
     }
 }
 
-/* Removal (the owner, or the tado app, jeverley 2026-12-21): a removed device keeps
+/* Removal (the owner, or the tado app): a removed device keeps
  * its slot and gets it back by pairing again; its slot goes to another
  * device only when the list is full, the one removed longest ago first,
  * under the slot's other generation. */

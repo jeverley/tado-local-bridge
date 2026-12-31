@@ -68,7 +68,7 @@ struct counters {
     uint32_t lbt_listens, lbt_sync_busy, lbt_gap_busy, lbt_short_busy, lbt_final_busy;
     uint32_t tx_toff, tx_ton, ack_toff;
 #if RADIO_PSA
-    /* Dialogues (src/psa.h PSA_TON_DLG_US, Achim's decision 2026-12-16):
+    /* Dialogues (src/psa.h PSA_TON_DLG_US):
      * Enhanced ACKs sent within Toff because they continue a dialogue; of
      * ack_toff, those refused because the dialogue would pass 4 s, and
      * those refused because our last transmission was not to their

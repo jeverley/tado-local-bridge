@@ -19,7 +19,7 @@
 #include <strings.h>
 
 /* Liveness: a PING 1 s after the upgrade, then every 30 s on a fixed
- * phase whatever the traffic, as stock (#59, Achim's decision 5); nothing
+ * phase whatever the traffic, as stock (#59); nothing
  * from the server within 10 s of a ping ends the connection
  * (src/server/ws_ping.h). */
 #define UPGRADE_WAIT_MS 10000u

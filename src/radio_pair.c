@@ -196,8 +196,7 @@ void beacon_answer(uint32_t fall_us, bool own_end) {
 
 /* Opening a pairing window (#19), for the pair button and for the
  * server's remote trigger (#40) alike, for window_ms (at most
- * PAIR_WINDOW_MS, src/pair.h): for any tado device (#62, Achim's decision
- * 2026-12-10). Runs at
+ * PAIR_WINDOW_MS, src/pair.h): for any tado device (#62). Runs at
  * flash_quiet() (no packet arriving, no transaction set up), never inside
  * a window: creating a network blocks this task for up to about 0.8 s
  * (fw-reviewer items 1-3 of #19). A window therefore needs, all of them:

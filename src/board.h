@@ -56,7 +56,7 @@ void board_power_led_force(void);
 /* Atomic (BSRR); safe from any task. */
 void board_led(enum led led, bool on);
 
-/* Factory reset warning (housekeeping task, Achim's request 2026-11-18): while
+/* Factory reset warning (housekeeping task): while
  * active, the router, power and cloud LEDs show `on` whatever board_led()
  * is asked, and board_led() keeps the requested states for when the override
  * ends. The pairing LED is never overridden; a panic ends the override

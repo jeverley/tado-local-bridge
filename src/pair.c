@@ -9,17 +9,16 @@
  *
  * Changes for this project:
  * - C, no allocation; the CCM* is src/ccm.c through src/mac.c.
- * - Any tado device may join, one exchange at a time (#62, Achim's decision
- *   2026-12-10). freedo records every
- *   joiner and lets the operator pick one.
+ * - Any tado device may join, one exchange at a time (#62). freedo
+ *   records every joiner and lets the operator pick one.
  * - The bridge is on its own: d/pair is sent by the window itself, a few
  *   seconds after the joiner has taken the beacon, not on an operator's
  *   request, and always under the pairing key.
  * - Each exchange counts what it sends (beacons, advertisement pairs,
  *   d/pair datagrams) and stops at fixed limits (pair.h).
- * - The window lasts 120 s (Achim's decision 2026-12-10, #62; 10 minutes
- *   before) and holds any number of exchanges; a 2.04 ends an exchange,
- *   not the window (Achim's spec 2026-11-17).
+ * - The window lasts 120 s (docs/decisions.md "Pairing
+ *   window 120 s") and holds any number of exchanges; a 2.04 ends an exchange,
+ *   not the window.
  * - d/pair's session values are derived from a random seed per window
  *   (SHA-256), not drawn one by one.
  * - The beacon carries the network record's PAN (#43), not freedo's
@@ -490,7 +489,7 @@ enum pair_reply pair_reply(const uint8_t src[MAC_EUI_LEN], const uint8_t *coap, 
         stats.paired++;
     }
     if (current) {
-        end_exchange(); /* the window stays open (Achim's spec 2026-11-17) */
+        end_exchange(); /* the window stays open */
     }
     return PAIR_REPLY_PAIRED;
 }

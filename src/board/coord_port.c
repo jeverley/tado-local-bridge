@@ -180,7 +180,7 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
     }
     bridge_uplink_poll(now_ms());
     /* For the update task: an image is good that has its home network, where
-     * the config page takes the next one (jeverley, 2026-12-30).
+     * the config page takes the next one.
      * Not the time: an outage of the internet never undoes an update. */
     ready = net_up;
     ntp_poll(net_up);

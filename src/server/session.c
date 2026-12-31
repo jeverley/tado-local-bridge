@@ -9,7 +9,8 @@
  *   does not depend on an auth/key before it (handlers.js:214-330), and it
  *   stores 0x0007 (handlers.js:320-321); the stock bridge logs in to tanoclo
  *   and to the cloud this way (docs/server-api.md "Stock bridge behaviour")
- *   [V]. Then GET time (Achim's decision 6, 2026-12-08; stock does not).
+ *   [V]. Then GET time (stock does not; docs/decisions.md
+ *   "Stock-parity decisions").
  * - POST auth/key and POST auth/token carry the full serial as TLV 0x0260
  *   (lib/handlers.js:118-128, 214-226). The serial must be a row in the
  *   `devices` table (getDeviceByFullSerial, lib/db-devices.js:58-70), or the
@@ -24,8 +25,7 @@
  * ready, it reports each device it paired with POST found (#41,
  * src/server/joiner_report.h), and sends its own uplinks as stock, GET d/<IB>/config
  * among them (#59, src/server/report.h, src/server/config_get.h). The config's TLVs are
- * only logged: nothing here or below acts on them (Achim's decision
- * 2026-12-09; never a channel from 0x016a).
+ * only logged: nothing here or below acts on them (never a channel from 0x016a).
  *
  * Tado mode (SERVER_MODE=tado, P8.1 stage 2, #46; src/server_mode.h): the
  * same session with tado's cloud, plus what tanoclo or its proxy did for
@@ -36,8 +36,7 @@
  * means instead.
  *
  * Both modes: downlinks go only to devices of our network (bridge/include/members.h;
- * Achim's decision 2, 2026-12-10, for tado mode, and Achim's decision
- * 2026-12-10 "relay filter" for tanoclo mode). */
+ * docs/decisions.md "Relay filter in both server modes"). */
 #include "session.h"
 
 #include "bridge_cmd.h"
@@ -222,7 +221,7 @@ static uint8_t  found_tok[JOINER_REPORT_TOKEN_LEN];
 /* The copy built (found_held) or in flight: 0 none, 1 the first copy of
  * the queue's oldest report, 2 the oldest second copy (joiner_report_next()).
  * The second goes JOINER_REPORT_AGAIN_MS after the first one's send, as stock
- * (#59, Achim's decision 3): found_again_ms, set at that send. */
+ * (#59): found_again_ms, set at that send. */
 static unsigned found_copy;
 static uint32_t found_again_ms;
 
@@ -1021,7 +1020,7 @@ static bool found_poll(void) {
  * stateless but the reboot, so a resent copy gets the same answer and
  * nothing more (RFC 7252 4.5). The method check of on_cmd() covers
  * d/rfkey too: a method other than GET gets 4.05 there. */
-/* GET d/rfkey (#59, Achim's decision 2, 2026-12-08): the network key in use,
+/* GET d/rfkey (#59): the network key in use,
  * as stock, to whichever server asks (tanoclo's nightly RF Key Broadcast,
  * the tado cloud); 4.04 without an active network (src/server/bridge_cmd.h). The
  * key is never logged, and every copy here is wiped. */

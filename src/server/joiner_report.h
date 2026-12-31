@@ -1,17 +1,18 @@
 #ifndef JOINER_REPORT_H
 #define JOINER_REPORT_H
 
-/* The joiner report (#41; Achim's decision 2026-11-20, docs/history/open-questions-v0.1.0.md
+/* The joiner report (#41; docs/history/open-questions-v0.1.0.md
  * row 28a): after a device has taken the network key (the target's 2.04
  * to d/pair, LINK_RX_PAIRED, src/pair.h), the bridge tells the server with
  * CON POST d/I/IB0000FT0100<digits>/pair/found, the stock bridge's URI
  * (P8.2 capture B, #55; #59), so that the device gets its `devices` row
- * without manual work. As stock since #59 (Achim's decision 3, 2026-12-08):
+ * without manual work. As stock since #59:
  * options Uri-Path, 12 = 42, 2048; payload 05 10 <the device's IPv6
  * address> 06 10 <the network key it was handed> (36 bytes; one-byte tags
  * and lengths); and a second copy of the report, with a new Message ID,
  * 10 s after the first (capture B, B1: both answered 2.03) [V]. Our 4-byte
- * CoAP token stays (stock: TKL 0; Achim's decision 7). The key is the one
+ * CoAP token stays (stock: TKL 0; docs/decisions.md
+ * "Stock-parity decisions"). The key is the one
  * the pairing window handed out (pair_net_key()); a 2.04 that comes after
  * its window closed is reported without it (05 10 only), never with
  * another key. Hardware independent:
