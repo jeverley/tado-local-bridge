@@ -20,7 +20,6 @@
  *     option 2048 with the session token (never on auth/token itself, as
  *     stock). Our 4-byte CoAP token stays; stock sends TKL 0 (decision 7). */
 
-#include "server/server_records.h"
 #include "store.h"
 
 #include <stdbool.h>

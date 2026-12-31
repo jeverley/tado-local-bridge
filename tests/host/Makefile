@@ -101,7 +101,7 @@ test_manage_CFLAGS := -DBRIDGE_COORDINATOR=1
 test_uplink_hold_SRCS := ../bridge/core/uplink_hold.c $(JOINER_SRCS)
 # The bridge's own requests (#15, #59): the stock login's auth/token with
 # the credential, the login without one, GET time, byte for byte.
-test_session_req_SRCS := server/session_req.c ../bridge/core/coap.c store.c server/server_records.c
+test_session_req_SRCS := server/session_req.c ../bridge/core/coap.c store.c
 # The WebSocket keepalive (#59): a ping every 30 s on a fixed phase.
 test_ws_ping_SRCS := server/ws_ping.c
 # The bridge's own reports (#59): neighbors, act, err, fw/state, sen; bytes against

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Write the bridge's server record over SWD: the tanoclo server's host, port
 # and CA, into the server record sectors of the external flash (0x10C000,
-# 0x10D000), by the firmware's own record rules (radio/store.c). One generic
+# 0x10D000), by the firmware's own record rules (src/server/server_records.c). One generic
 # firmware image then connects to any tanoclo server (docs/boards/ib01/design.md
 # "Server record (#93)").
 #
