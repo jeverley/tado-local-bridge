@@ -42,6 +42,9 @@ size_t config_week_next(
             if (week[from] >> d & 1u) {
                 k += (size_t)snprintf(
                     out + k, PAGE_PIECE_MAX - k, "%s\"%s\"", more ? "," : "", DAYS[d]);
+                if (k >= PAGE_PIECE_MAX) { /* cannot be: 7 days are 41 characters */
+                    return 0;
+                }
                 more = 1;
             }
         }

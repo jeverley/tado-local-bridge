@@ -9,8 +9,8 @@ async function app(limit,...c){ try{fs.unlinkSync('/dev/shm/ans')}catch{} fs.wri
 (async()=>{
   let ws; for(;;){ try{ ws=await new Promise((y,n)=>{const w=new WebSocket('ws://127.0.0.1:5580/ws'); w.onopen=()=>y(w); w.onerror=n;}); break;}catch(e){ if(Date.now()-t0>150000){say('NO SERVER FAILED');process.exit(1)} await sleep(300);} }
   while(!fs.existsSync('/dev/shm/ctl.up')) await sleep(200);
-  let id=0; const wait={}, ev=[]; ws.onmessage=m=>{const d=JSON.parse(m.data); if(d.message_id&&wait[d.message_id]) return wait[d.message_id](d); if(d.event){ ev.push(d); say('EVENT',d.event,JSON.stringify(d.data).slice(0,150)); }};
-  const cmd=(command,args)=>new Promise(r=>{const i=String(++id); wait[i]=r; ws.send(JSON.stringify({message_id:i,command,args}))});
+  let id=0; const wait=new Map(), ev=[]; ws.onmessage=m=>{const d=JSON.parse(m.data), answer=wait.get(d.message_id); if(typeof answer==='function') return answer(d); if(d.event){ ev.push(d); say('EVENT',d.event,JSON.stringify(d.data).slice(0,150)); }};
+  const cmd=(command,args)=>new Promise(r=>{const i=String(++id); wait.set(i,r); ws.send(JSON.stringify({message_id:i,command,args}))});
   await cmd('start_listening',{});
   const line=l=>{say('HOME',l); fs.writeFileSync('/dev/shm/button',l+'\n');};
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:420,height:760},deviceScaleFactor:2}); p.setDefaultTimeout(30000);

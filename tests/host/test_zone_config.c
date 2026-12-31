@@ -3540,7 +3540,8 @@ static void start_many(uint8_t n) {
     char    serial[16];
     uint8_t z;
     start();
-    for (uint8_t d = 20; d < 20u + n; d++) {
+    const uint8_t end = (uint8_t)(20u + n);
+    for (uint8_t d = 20; d < end; d++) {
         port_gone &= ~((uint64_t)1 << d);
         snprintf(serial, sizeof serial, "RU12345678%02u", d);
         is_new(d, serial);
