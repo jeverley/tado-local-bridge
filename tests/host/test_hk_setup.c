@@ -1,4 +1,4 @@
-/* Host tests for the accessory setup information in src/homekit/hk_pal.c:
+/* Host tests for the accessory setup information in protocols/homekit/hk_pal.c:
  * the salt and verifier are kept in the store alone, and what the ADK is
  * given always goes with the setup code. Over the real store
  * (bridge/storage/kvs.c) and the real SRP. */
@@ -12,7 +12,7 @@ TickType_t xTaskGetTickCount(void); /* not in the shim */
 
 #include "test.h"
 
-/* The board's pause before a long step (src/homekit/hap_crypto_port.h). */
+/* The board's pause before a long step (protocols/homekit/hap_crypto_port.h). */
 void hap_crypto_port_pause(void) {}
 void hap_crypto_port_breathe(void) {}
 

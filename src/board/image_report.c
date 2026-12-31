@@ -21,7 +21,7 @@ void image_report_from(struct bridge_info      *f,
     bool run_ok       = !in->testing;
     f->run_ver        = in->run_fw;
     f->run_st         = (uint8_t)(BRIDGE_IMAGE_PRESENT | BRIDGE_IMAGE_ACTIVE
-                                  | (run_ok ? BRIDGE_IMAGE_CONFIRMED : 0u));
+                          | (run_ok ? BRIDGE_IMAGE_CONFIRMED : 0u));
     uint8_t  st[2]    = {0, 0};
     uint32_t ver[2]   = {0, 0};
     bool     has_boot = in->boot.state != FWIMG_BOOT_NONE; /* else no ids */

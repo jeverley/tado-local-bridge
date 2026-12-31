@@ -1,5 +1,5 @@
 /* The HomeKit ADK's crypto backend, ported to mbedTLS 3.6
- * (src/homekit/hap_crypto_mbedtls3.c, docs/homekit.md "HomeKit stack").
+ * (protocols/homekit/hap_crypto_mbedtls3.c, docs/homekit.md "HomeKit stack").
  *
  * Apple's own test, vendor/HomeKitADK/Tests/HAPCryptoTest.c, runs first and
  * unchanged: Ed25519, X25519, SRP-6a (verifier, public key, session key, M1,
@@ -47,7 +47,7 @@ void tls_free(void *ptr) {
     }
 }
 
-/* Every long step of SRP must be preceded by a pause (src/homekit/hap_crypto_port.h). */
+/* Every long step of SRP must be preceded by a pause (protocols/homekit/hap_crypto_port.h). */
 static unsigned pauses;
 void hap_crypto_port_pause(void) {
     pauses++;

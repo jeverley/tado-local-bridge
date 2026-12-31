@@ -2,7 +2,7 @@
 #define PAIR_FOUND_H
 
 /* The devices that have just paired, from the radio task (radio/link.c) to the
- * net task: with a server, src/server/joiner_report.h reports them; with
+ * net task: with a server, protocols/server/joiner_report.h reports them; with
  * none, src/board/coord_port.c takes them in. Hardware independent
  * (tests/host/test_pair_found.c).
  *

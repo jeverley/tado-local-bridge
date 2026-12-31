@@ -1,8 +1,8 @@
-/* Host test for the time limits of src/server/tls.c: a server that accepts the
+/* Host test for the time limits of protocols/server/tls.c: a server that accepts the
  * connection and then says nothing must not hold it open for good. The
  * module is included whole, over a fake TCP; the handshake itself is
  * tested in test_tls_trust.c. */
-#include "../../src/server/tls.c"
+#include "../../protocols/server/tls.c"
 
 #include "test.h"
 

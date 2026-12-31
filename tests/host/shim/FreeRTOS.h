@@ -1,5 +1,5 @@
 /* Host stand-in for FreeRTOS.h (#90): just what radio/radio_internal.h,
- * radio/radio_csl.c, radio/radio_rx.c, src/server/server_cfg.c and src/server/tls.c need, so that their tests
+ * radio/radio_csl.c, radio/radio_rx.c, protocols/server/server_cfg.c and protocols/server/tls.c need, so that their tests
  * compile them as they are. Not the kernel's API beyond that. */
 #ifndef HOST_SHIM_FREERTOS_H
 #define HOST_SHIM_FREERTOS_H

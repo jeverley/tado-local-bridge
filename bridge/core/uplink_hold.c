@@ -55,9 +55,9 @@ static bool release(struct uplink_hold *h, const struct uplink_hold_io *io, uint
         }
         struct uplink_hold_rel rel = {.held_ms = age, .capped = cap};
         struct board_uplink    u   = {
-            .udp_port = (uint16_t)(e[AT_PORT] | e[AT_PORT + 1] << 8),
-            .coap     = e + UPLINK_HOLD_ENTRY,
-            .len      = len,
+                 .udp_port = (uint16_t)(e[AT_PORT] | e[AT_PORT + 1] << 8),
+                 .coap     = e + UPLINK_HOLD_ENTRY,
+                 .len      = len,
         };
         memcpy(u.ipv6, e + AT_IPV6, sizeof u.ipv6);
         if (!io->deliver(io->ctx, &u, &rel)) {

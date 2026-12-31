@@ -1,7 +1,7 @@
 /* Host tests for patches/HomeKitADK, 0002 at the end and first 0001: a session's
  * subscriptions kept as bits. The patched HAPIPAccessoryServer.c is built
  * into this file, so its static functions can be called on the bridge's
- * real attribute database (src/homekit/hk_device_db.h), all 16 zone and
+ * real attribute database (protocols/homekit/hk_device_db.h), all 16 zone and
  * 64 device accessories and the hot water: each characteristic that notifies gets
  * one index, subscribing and unsubscribing set and clear its bit, a raised
  * event reaches only the sessions subscribed, and a characteristic past the
@@ -94,7 +94,7 @@ HAPError        HAPPlatformTimerRegister(HAPPlatformTimerRef     *timer,
 }
 void HAPPlatformTimerDeregister(HAPPlatformTimerRef timer) {}
 
-/* The bridge's own services (src/homekit/hk_db.c) name the ADK's pairing
+/* The bridge's own services (protocols/homekit/hk_db.c) name the ADK's pairing
  * and protocol handlers; these tests never call them. */
 #define UNUSED_TLV_READ(fn)                                \
     HAPError fn(HAPAccessoryServerRef                  *s, \
@@ -147,7 +147,7 @@ HAPError HAPHandleServiceSignatureRead(HAPAccessoryServerRef                  *s
 #define NOTIFYING                                                                \
     (BRIDGE_ZONES_MAX * HK_ZONE_NOTIFYING + BRIDGE_DEVICES_MAX * HK_DEVICE_NOTIFYING \
      + HK_HOT_WATER_NOTIFYING)
-#define REFS ((NOTIFYING + 31u) / 32u) /* as src/homekit/hk_app.c */
+#define REFS ((NOTIFYING + 31u) / 32u) /* as protocols/homekit/hk_app.c */
 
 static HAPAccessory bridge = {
     .aid             = 1,
@@ -179,7 +179,7 @@ static HAPIPEventNotificationRef   events[2][REFS];
 static HAPIPAccessoryServerStorage storage = {.sessions = sessions, .numSessions = 2};
 
 /* The hot water, the zones and the devices in the lists, as
- * build_bridged() in src/homekit/hk_app.c lists them. */
+ * build_bridged() in protocols/homekit/hk_app.c lists them. */
 static void setup(const uint8_t *zones, size_t nz, const uint8_t *devs, size_t n, size_t refs) {
     memset(&srv, 0, sizeof srv);
     memset(sessions, 0, sizeof sessions);

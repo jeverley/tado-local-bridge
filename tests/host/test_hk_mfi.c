@@ -1,4 +1,4 @@
-/* Host test for src/homekit/hk_mfi.c: the MFi coprocessor's probe and the
+/* Host test for protocols/homekit/hk_mfi.c: the MFi coprocessor's probe and the
  * read-and-sign rule (CLAUDE.md hard rules). The bus is a fake chip that
  * keeps a register pointer, as the coprocessor does
  * (HomeKitADK/HAP/HAPMFiHWAuth+Types.h). */

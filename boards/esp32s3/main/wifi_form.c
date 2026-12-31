@@ -94,7 +94,7 @@ size_t wifi_form_option(const char *name, char *out, size_t cap) {
                          : *name == '"' ? "&quot;"
                                         : NULL;
         ok             = (unsigned char)*name >= 0x20u
-                         && add(out, cap, &n, as != NULL ? as : name, as != NULL ? strlen(as) : 1u);
+             && add(out, cap, &n, as != NULL ? as : name, as != NULL ? strlen(as) : 1u);
     }
     return ok && add(out, cap, &n, "\">", 2) ? n : 0;
 }

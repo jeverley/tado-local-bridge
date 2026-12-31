@@ -1,5 +1,5 @@
 /* Host tests for the ADK's run loop, timers and clock on the net task
- * (src/homekit/hk_runloop.h): timers fire in deadline order and, on equal
+ * (protocols/homekit/hk_runloop.h): timers fire in deadline order and, on equal
  * deadlines, in registration order; never from Register, never twice, not
  * after Deregister; one registered by a callback waits for the next poll;
  * the pool's limit; the clock across the 32-bit wrap; callbacks with their

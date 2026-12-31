@@ -207,7 +207,7 @@ void beacon_answer(uint32_t fall_us, bool own_end) {
  * why not (radio/pair_remote.h); logs only the creation of a network. */
 
 /* The window's state as the radio task last saw it (link_pair_active()),
- * for the net task's PUT act report (#59, src/server/report.h): one byte, written
+ * for the net task's PUT act report (#59, protocols/server/report.h): one byte, written
  * by the radio task only, once per loop pass (at most 100 ms late). */
 static bool window_open_pub;
 
@@ -277,7 +277,7 @@ void pairing_trigger(uint32_t now_ms) {
 }
 
 /* The server's remote trigger (#40, radio/pair_remote.h), posted by the net
- * task (src/server/session.c): duration 0 closes the open window, whoever opened
+ * task (protocols/server/session.c): duration 0 closes the open window, whoever opened
  * it; a duration above 0 opens one through pairing_open() above, with
  * every guard of the button, or leaves an open window as it is (its
  * length, its counters and an exchange in progress unchanged). At

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Write the bridge's server record over SWD: the tanoclo server's host, port
 # and CA, into the server record sectors of the external flash (0x10C000,
-# 0x10D000), by the firmware's own record rules (src/server/server_records.c). One generic
+# 0x10D000), by the firmware's own record rules (protocols/server/server_records.c). One generic
 # firmware image then connects to any tanoclo server (docs/boards/ib01/design.md
 # "Server record (#93)").
 #
@@ -12,7 +12,7 @@
 #
 #   --host: the name or address the bridge resolves and connects to; the
 #   server certificate must carry it in its subjectAltName (DNS or IP), as
-#   the firmware checks (src/server/tls.c). At most 63 characters.
+#   the firmware checks (protocols/server/tls.c). At most 63 characters.
 #   --port: tanoclo's WebSocket TLS port, default 988
 #   (tanoclo/ws-server/lib/config.js:47).
 #   --ca: the certificate that signed tanoclo's server certificate (or a
@@ -248,7 +248,7 @@ if [[ $MODE == write && $FETCH == 1 ]]; then
     say "  SHA-256:  $(openssl x509 -inform DER -in "$DER" -noout -fingerprint -sha256 | sed 's/^.*=//')"
     say "  valid to: $(openssl x509 -inform DER -in "$DER" -noout -enddate | sed 's/^notAfter=//')"
     say "  key:      $(keyinfo "$DER"), $(stat -c %s "$DER") bytes DER"
-    # The checks the bridge makes in its handshake (src/server/tls.c, mbedTLS).
+    # The checks the bridge makes in its handshake (protocols/server/tls.c, mbedTLS).
     [[ "$(keyinfo "$LEAF")" == "EC P-256" ]] \
         || die "the server's key is $(keyinfo "$LEAF"), not EC P-256: the bridge cannot use it" \
             "Make the server certificate as docs/boards/ib01/install.md step 3 does."

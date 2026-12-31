@@ -376,14 +376,14 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  APP["Apps"] <-->|IPv6| MA["Matter<br>matter/"]
+  APP["Apps"] <-->|IPv6| MA["Matter<br>protocols/matter/"]
   MA -->|read, command, schedules| BR["bridge.h"]
   MA -->|version, serial| BM["bridge_manage.h"]
   MA -->|network, time, random, storage| PO["A small port<br>for each board"]
 ```
 
 - **An own small stack in C.** The official one is too big. For comparison, rs-matter, a small one in Rust, gives 600 to 650 KB of flash and about 80 KB of memory for its smallest build (S8) **[D]**.
-- **A folder of its own,** `matter/`, that knows no board and no operating system. `MATTER=1` chooses it, and the default stays off. It is refused together with `HOMEKIT=1` or a server (one with a server is wanted later, with no schedules or timed changes: `decisions.md`, 2026-12-30), and it needs `BRIDGE_SEND=1` to change anything.
+- **A folder of its own,** `protocols/matter/`, that knows no board and no operating system. `MATTER=1` chooses it, and the default stays off. It is refused together with `HOMEKIT=1` or a server (one with a server is wanted later, with no schedules or timed changes: `decisions.md`, 2026-12-30), and it needs `BRIDGE_SEND=1` to change anything.
 - **No new task.** It runs in the network task, through the same hooks as HomeKit (`src/local_protocol.h`). That is the framework's own task, so nothing has to be handed over.
 - **Known code for the cryptography,** mbedTLS, which is already in the image. Only the protocols around it are new.
 
@@ -409,7 +409,7 @@ jeverley agreed to A, B and C in principle (24 December 2026). **All three are b
 | How often | Only when an app is paired, removed or changes its rules, and when a zone or device comes or goes. No counter is written regularly |
 | Secret | The records hold private keys. They must not show in a log, a backup of the settings or on the page |
 
-The shape Matter calls today is `matter_port_read()` and `matter_port_write()` (`matter/include/matter_port.h`). The storage at that time held 3,680 bytes in all. The new area is one that the firmware writes, so it needs the safety review.
+The shape Matter calls today is `matter_port_read()` and `matter_port_write()` (`protocols/matter/include/matter_port.h`). The storage at that time held 3,680 bytes in all. The new area is one that the firmware writes, so it needs the safety review.
 
 ### B. A place on the config page
 
@@ -705,7 +705,7 @@ Each step ends with its tests passing and new sizes in this file.
 
 ## If it moves to the ESP32-S3
 
-The same `matter/` folder would run there, with another port, so M1 is not wasted. The official stack is the other choice:
+The same `protocols/matter/` folder would run there, with another port, so M1 is not wasted. The official stack is the other choice:
 
 - esp-matter `release/v1.6` is the newest that recommends ESP-IDF 5.5. `release/v1.6.1` recommends 6.0 (S9) **[D]**. The board uses 5.5.7.
 - **It cannot do schedules yet.** Issue 923, from 2024, was about the older weekly commands and is closed. Issue 1929 is the one that matters and is still open: reading gives an empty list, and writing gives "not implemented". A fix is under review (S9) **[D]**. The official project has had schedules since October 2026 (S10) **[D]**.
@@ -745,12 +745,12 @@ Zones and devices are separate here ("How the home shows in Matter"), and that i
 
 ### With an older app
 
-**All that the bridge does today should go on working.** This is from the data model and was not tried with an app **[I]**. The new parts are optional, and an app that does not know them does not show them. What 1.7 removed since 1.4 is setback, the first kind of weekly schedule and a few others, and the bridge has none of them (`matter/mt_zone.c:35-53`).
+**All that the bridge does today should go on working.** This is from the data model and was not tried with an app **[I]**. The new parts are optional, and an app that does not know them does not show them. What 1.7 removed since 1.4 is setback, the first kind of weekly schedule and a few others, and the bridge has none of them (`protocols/matter/mt_zone.c:35-53`).
 
 1. **Nothing that is needed goes only into a new part.** "Measured by" stays on the config page, and away is a preset.
 2. **What the bridge does by itself shows in the old parts too.** If it follows a suggestion, the target and the active preset change with it.
 
-**The bridge says that it is a device of 1.4** (`matter/mt_root.c:194`). It stays so until a part of a newer version is wanted.
+**The bridge says that it is a device of 1.4** (`protocols/matter/mt_root.c:194`). It stays so until a part of a newer version is wanted.
 
 - **Single newer parts on 1.4** would be less work, but not by the standard, and an app may ignore them **[I]**.
 - **To say 1.7,** the bridge must meet all of its rules. Among them are three commands for its certificates that 1.4 does not have (`OperationalCredentialCluster.xml:537-575`) **[D]**. Test first that Home Assistant and the official controller accept the higher number.

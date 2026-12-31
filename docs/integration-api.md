@@ -539,7 +539,7 @@ flowchart TD
 
 ### Matter and HomeKit
 
-- **Matter's boost is the hot water on with a duration of its own.** Its own clock, its mark in the flash and its repeats are gone (`matter/mt_water.c`). Its duration is Matter's, without the API's limits, and the zone's default does not count.
+- **Matter's boost is the hot water on with a duration of its own.** Its own clock, its mark in the flash and its repeats are gone (`protocols/matter/mt_water.c`). Its duration is Matter's, without the API's limits, and the zone's default does not count.
 - **Hot water that the API or the page turns on with a duration of its own shows as a boost** in Matter, and "stop boost" ends it. One that is on by hand with the default's duration does not: an app that picks "Manual" has to see "Manual".
 - **What an app sees stays as it is:** the mode and the target from before, the events, and "Off" and "Schedule" as an end.
 - **Two things changed:** a block of the schedule no longer ends a boost, and neither does a restart.

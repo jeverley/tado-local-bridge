@@ -1,4 +1,4 @@
-/* The session as a whole (src/server/session.c): its real code for signing in,
+/* The session as a whole (protocols/server/session.c): its real code for signing in,
  * pairing, reports, held uplinks and the home's devices, against a scripted
  * server and a pretend radio. What it checks is what a server and a device
  * see: every message, and their order.

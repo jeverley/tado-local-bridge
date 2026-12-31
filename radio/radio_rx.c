@@ -251,7 +251,7 @@ void radio_frame(const struct radio_frame *f) {
 
     COUNT(frames);
     if (f->crc_ok) {
-        /* The cloud LED shows the server connection since P4 (src/server/session.c). */
+        /* The cloud LED shows the server connection since P4 (protocols/server/session.c). */
         COUNT(crc_ok);
     } else {
         COUNT(crc_bad);

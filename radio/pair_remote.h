@@ -3,7 +3,7 @@
 
 /* A request to open or close the pairing window, from the net task to the
  * radio task: the hand-over, and what can become of it. With a server it is
- * the server's (src/server/pair_request.h, #40). radio/radio_pair.c opens or
+ * the server's (protocols/server/pair_request.h, #40). radio/radio_pair.c opens or
  * closes the window, with every guard of the button (airtime budget, identity), and its log uses
  * the same texts. Hardware independent (tests/host/test_pair_remote.c). */
 

@@ -156,7 +156,7 @@ Agreed by jeverley on 2026-12-29. **All six steps are built,** and none has run 
 | Interface, `bridge/include/bridge.h` | Has a zone's name, controller and devices | Built with steps 1 and 4. Adds: why a device waits, whether a zone is new, "done" with a new one, and the question about the controller with its answer |
 | Model, `bridge/model/zone.c:118,514` | Makes up "Zone 3" | Built with step 2 |
 | Config page, `bridge/config/` | Tabs for zones, devices, schedules, heating | Most of the work: the cards of the mock-up. Words and requests are built with step 2 |
-| Matter, `matter/mt_home.c:63-92` | Names a device "Lounge TRV" | None. New zones show by the way that is there already, and their devices as "Zone 3 TRV" |
+| Matter, `protocols/matter/mt_home.c:63-92` | Names a device "Lounge TRV" | None. New zones show by the way that is there already, and their devices as "Zone 3 TRV" |
 
 ```mermaid
 flowchart LR
