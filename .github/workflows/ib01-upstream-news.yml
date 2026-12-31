@@ -2,8 +2,8 @@ name: ib01-upstream-news
 
 # Once a week, and by hand from the Actions tab: an issue here, or a comment on the
 # open one, if the original project has new commits or releases. That project is the
-# firmware of the IB01 alone: no other board's code comes from it. This reads that public
-# repository, runs nothing from it, and writes only issues here.
+# firmware of the IB01 alone, though radio code that the boards share here began there.
+# This reads that public repository, runs nothing from it, and writes only issues here.
 
 on:
   schedule:

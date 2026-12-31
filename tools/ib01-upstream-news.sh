@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tell the owner what is new in the original project, the firmware of the IB01 alone, in
-# an issue of this repository:
-# its new commits on main, where the files they touch are here, and its new releases.
+# an issue of this repository: its new commits on main, where the files they touch are
+# here, and its new releases.
 # An open issue gets a comment. A closed one has been dealt with, so later news opens
 # another. The last commit and release told are in a hidden mark in the issue.
 #   tools/ib01-upstream-news.sh [--dry-run]    --dry-run prints the text and changes nothing
