@@ -1,6 +1,6 @@
 # Sending with the SX1262
 
-Design, 2026-12-31. **Nothing here is built, and the choices at the end are jeverley's.** Today the SX1262 only listens ([`sx1262.md`](sx1262.md), which has the chip, the boards and the listening image). This is what it takes to answer tado devices and send to them, first on Heltec's V4.
+Design, 2026-12-31. **Nothing here is built.** The choices at the end are made (jeverley, 2026-12-31). Today the SX1262 only listens ([`sx1262.md`](sx1262.md), which has the chip, the boards and the listening image). This is what it takes to answer tado devices and send to them, first on Heltec's V4.
 
 **[D]** is from a datasheet or other code, **[I]** is our own reasoning. "DS" is Semtech's SX1261/2 datasheet, revision 1.2, with its page. Nothing is measured yet.
 
@@ -97,7 +97,7 @@ After the frame the guard closes, the amplifier's pin goes back, and the chip is
 
 **What it cannot see:** a wrong bit on the wires. "Receive" (`82`) and one setting (`8B`) are one bit from "send". As today, the chip is asked for its state after such commands, and reset if it sends. On version 4.3 the amplifier's pin is low then, which keeps such a signal from being amplified.
 
-**The frequency** may not be readable from the chip. The listening image tells, with its log line `frequency set to ..., reads back ...`. If it reads back, it is also compared before each frame, as on the CC110L. If not, see choice 2.
+**The frequency** may not be readable from the chip. The listening image tells, with its log line `frequency set to ..., reads back ...`. If it reads back, it is also compared before each frame, as on the CC110L. If not, it is set again before each frame all the same ("Choices", 2).
 
 ## The V4's amplifier
 
@@ -153,7 +153,9 @@ So a small helper on core 0 does the writing, and the radio task goes on taking 
 
 ## Choices
 
-| # | Question | Recommended | What speaks against it |
+All four as recommended (jeverley, 2026-12-31).
+
+| # | Question | Chosen | What speaks against it |
 | :--- | :--- | :--- | :--- |
 | 1 | **How strong?** | The lowest for S5 and S6. Then up to about 10 dBm at the antenna, set at build time, if a device is not reached | More power reaches further into the home, and also disturbs others further away. On version 4.3 even the lowest is stronger than the IB01 |
 | 2 | **What if the frequency cannot be read back?** | Go on, and set it again before every frame. An error then lasts for one frame, 22 ms at most | The guard then knows what it told the chip, not what the chip holds. The other way is not to send with this chip at all |
