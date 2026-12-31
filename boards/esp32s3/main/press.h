@@ -11,7 +11,7 @@
 
 #define PRESS_POLL_MS  10u
 #define PRESS_SHORT_MS 1000u  /* a longer one is none, as on the IB01 */
-#define PRESS_SETUP_MS 10000u /* from here it opens the Wi-Fi setup; 1 to 10 s: pairing */
+#define PRESS_SETUP_MS 10000u /* from here it opens the Wi-Fi setup; 1 to 10 s: nothing yet */
 #define PRESS_RESET_MS 20000u /* and from here it is the factory reset, as on the IB01 */
 
 enum press { PRESS_NONE, PRESS_SHORT, PRESS_SETUP, PRESS_RESET };

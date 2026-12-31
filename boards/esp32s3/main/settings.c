@@ -161,8 +161,7 @@ bool settings_clear_but_wifi(void) {
 }
 
 bool settings_erase(void) {
-    return nvs_flash_deinit() == ESP_OK && nvs_flash_erase() == ESP_OK
-           && nvs_flash_init() == ESP_OK;
+    return nvs_flash_erase() == ESP_OK && nvs_flash_init() == ESP_OK; /* it closes it first */
 }
 
 /* Any other value is what the memory had when the power came on. */

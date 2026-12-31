@@ -36,7 +36,7 @@ Work in `boards/esp32s3`. There are two images, one for each radio, and both hav
 2. Join it with a phone and open `http://192.168.4.1/`. Choose your Wi-Fi, which has to be a 2.4 GHz one, and give its password.
 3. The board restarts and joins it. Your router lists it as `bridge`, with its address.
 
-- **To change it:** hold the board's button for 10 s, until the light flashes or the screen says so, and let go. It opens its own network again, for 10 minutes. Not for 20 s, which is the factory reset. It never does so by itself once it has details, also when the Wi-Fi is lost.
+- **To change it:** hold the board's button for 10 to 20 s and let go. The light flashes from 10 s on, and the Heltec's screen says so. It opens its own network again, for 10 minutes. From 20 s on it is the factory reset. It never does so by itself once it has details, also when the Wi-Fi is lost.
 - **The details are not encrypted** in the board's flash. Before you give the board away do a factory reset, which also removes the bridge's rooms, its identity and the listener's key: on the config page under Bridge, without "Keep the Wi-Fi details", or by holding the button for 20 s ([`docs/config-page.md`](../../docs/config-page.md), "The factory reset"). If the details were built in, erase the flash instead (`idf.py erase-flash`), as they are in the firmware.
 - **The BOOT button's pin can be pulled by a USB program.** On a board with a serial chip, a terminal that holds DTR on and RTS off may look like a held button **[I]**. After 20 s, once it lets go, that would be a factory reset.
 - **They can be built in** with `idf.py menuconfig`, "Bridge". The password is then in `sdkconfig`, which git ignores, and in the image in `build/`. Share neither. What a phone gave goes first.
