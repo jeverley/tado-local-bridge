@@ -261,7 +261,7 @@ _Static_assert(SX1262_SENT == (int)SX126X_IRQ_TX_DONE && SX1262_TIMEOUT == (int)
                "and these");
 
 bool sx1262_start(uint32_t hz, bool sends) {
-    uint32_t set, back;
+    uint32_t set = 0, back = 0;
     if (sends && !RADIO_TX_ALLOWED) {
         return false;
     }
@@ -269,7 +269,12 @@ bool sx1262_start(uint32_t hz, bool sends) {
     bool ok  = sx126x_hal_reset(NULL) == SX126X_HAL_STATUS_OK && set_up(hz) && sx1262_is_well();
     /* Once it has read back it always does: from then on a difference is a wrong frequency. */
     const bool same = ok && sx1262_frequency_get(&set, &back) && set == back;
-    ok              = ok && (same || !freq_reads_back);
+    if (ok && !same && freq_reads_back) {
+        ok = false;
+        LOG("sx1262: frequency set to %08lx, reads back %08lx, and it did read back before",
+            (unsigned long)set,
+            (unsigned long)back);
+    }
     freq_reads_back = freq_reads_back || same;
     ok              = sx1262_is_receiving() && ok;
     if (!ok) {

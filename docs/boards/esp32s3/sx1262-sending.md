@@ -110,7 +110,7 @@ After the frame the guard closes, the amplifier's pin goes back, and the chip is
 
 **What it cannot see:** a wrong bit on the wires. "Receive" (`82`) and one setting (`8B`) are one bit from "send". As today, the chip is asked for its state after such commands, and reset if it sends. On version 4.3 the amplifier's pin is low then, which keeps such a signal from being amplified.
 
-**The frequency** may not be readable from the chip. The listening image tells, with its log line `frequency set to ..., reads back ...`. If it reads back, it is also compared before each frame, as on the CC110L. Once it has read back, a set-up after which it does not is a failed one. If not, it is set again before each frame all the same ("Choices", 2).
+**The frequency** may not be readable from the chip. The listening image tells, with its log line `frequency set to ..., reads back ...`. If it reads back, it is also compared before each frame, as on the CC110L. If not, it is set again before each frame all the same ("Choices", 2). Once it has read back since the start, a set-up after which it does not counts as failed, and the log gives both values.
 
 ## The V4's amplifier
 
@@ -140,7 +140,7 @@ From Meshtastic's `variant.h` and `LoRaFEMInterface.cpp` **[D]**. The chip raise
 
 The program runs from PSRAM, so a flash write no longer stops the cores (`esp32-radio.md`, "Flash"). **But the radio task writes its own records,** the message counter and the device list, and it waits until that is done, tens of milliseconds for an erase. A frame that comes meanwhile gets no answer.
 
-So a small helper on core 0 does the writing (`storage_helper.c`), and the radio task goes on taking frames and answering while it waits. It starts no transmission of its own meanwhile. The IB01 does the same in another way (`boards/ib01/radio_flash.c`, `mx25r_port_radio_serve()`). The order stays: a counter is used only once it is in the flash. If a write does not end within 5 s, the watchdog restarts the board.
+So a small helper on core 0 does the writing (`storage_helper.c`), and the radio task goes on taking frames and answering while it waits. It starts no transmission of its own meanwhile. The IB01 does the same in another way (`boards/ib01/radio_flash.c`, `mx25r_port_radio_serve()`). The order stays: a counter is used only once it is in the flash. If a write does not end, the watchdog restarts the board after about 10 s.
 
 **Reading is not covered.** The radio task reads a record back itself after the write, and waits if the bridge's own task is erasing just then. A frame that comes in that moment gets no answer.
 
