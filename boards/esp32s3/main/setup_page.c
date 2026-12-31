@@ -114,7 +114,7 @@ static esp_err_t form_post(httpd_req_t *r) {
         "200 OK",
         "<p>Saved. The bridge will restart and connect to your Wi-Fi. Your router will list "
         "it as \"bridge\", with its IP address.<p>If it does not appear, hold the button on the "
-        "bridge for 5 seconds, reconnect to its Wi-Fi and check the password.");
+        "bridge for 10 seconds, reconnect to its Wi-Fi and check the password.");
     ESP_LOGI(TAG, "Wi-Fi details saved");
     atomic_store(&saved, true);
     return e;

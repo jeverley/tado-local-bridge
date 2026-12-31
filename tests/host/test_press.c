@@ -29,8 +29,8 @@ static void test_times(void) {
              {100, PRESS_SHORT},
              {900, PRESS_SHORT},
              {1100, PRESS_NONE},
-             {4900, PRESS_NONE},
-             {5100, PRESS_SETUP},
+             {9900, PRESS_NONE},
+             {10100, PRESS_SETUP},
              {19900, PRESS_SETUP},
              {20100, PRESS_RESET},
              {60000, PRESS_RESET}};
@@ -61,7 +61,7 @@ static void test_light(void) {
         on += led == BUTTON_LED_ON;
         was = led;
     }
-    CHECK(changes > 24u + 25u && on > 500u);
+    CHECK(changes > 12u + 25u && on > 500u);
 }
 
 int main(void) {

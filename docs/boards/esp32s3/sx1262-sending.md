@@ -145,7 +145,7 @@ So a small helper on core 0 does the writing, and the radio task goes on taking 
 | S3 | **The flash helper** | Frames are answered in the emulator while a record is written |
 | S4 | **`fw-reviewer`,** for S1 to S3 together | "Safe to flash" for that commit |
 | S5 | **Test frames on channel 16,** at lowest power, seen with the receiver | On the right frequency and no other, stops by itself, power and spread as expected |
-| S6 | **Pair one spare device** on channel 16, then send it a target | `hardware-plan.md`, A4 |
+| S6 | **Start a pairing** with the button (1 to 10 s) and "Add device" on the page, then **pair one spare device** on channel 16, then send it a target | `hardware-plan.md`, A4 |
 
 **Tests on the simulated chip:** every one of the 256 commands with the guard closed and open, each bit of each command turned over, a chip that does not answer at any step, an answer that comes too late, a second frame during the first one's answer, a busy channel, the clock never switched off, and always back to receiving. The code is also broken on purpose, as `CLAUDE.md` asks for radio code.
 

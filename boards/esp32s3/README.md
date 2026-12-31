@@ -36,7 +36,7 @@ Work in `boards/esp32s3`. There are two images, one for each radio, and both hav
 2. Join it with a phone and open `http://192.168.4.1/`. Choose your Wi-Fi, which has to be a 2.4 GHz one, and give its password.
 3. The board restarts and joins it. Your router lists it as `bridge`, with its address.
 
-- **To change it:** hold the board's button for 5 s and let go. It opens its own network again, for 10 minutes. Not for 20 s, which is the factory reset. It never does so by itself once it has details, also when the Wi-Fi is lost.
+- **To change it:** hold the board's button for 10 s, until the light flashes or the screen says so, and let go. It opens its own network again, for 10 minutes. Not for 20 s, which is the factory reset. It never does so by itself once it has details, also when the Wi-Fi is lost.
 - **The details are not encrypted** in the board's flash. Before you give the board away do a factory reset, which also removes the bridge's rooms, its identity and the listener's key: on the config page under Bridge, without "Keep the Wi-Fi details", or by holding the button for 20 s ([`docs/config-page.md`](../../docs/config-page.md), "The factory reset"). `idf.py erase-flash` erases everything too, the firmware with it.
 - **They can be built in** with `idf.py menuconfig`, "Bridge". The password is then in `sdkconfig`, which git ignores, and in the image in `build/`. Share neither. What a phone gave goes first.
 

@@ -24,7 +24,7 @@ Nothing in this section has run on a real bridge or board.
 - The ESP32-S3 takes its Wi-Fi details from a phone, and updates from its config page. Tested in an emulator only, except for the Wi-Fi, which is only built.
 - The ESP32-S3 works with a second radio, the SX1262, beside the CC1101, on two boards: Heltec's WiFi LoRa 32 V4, whose screen says how to reach the bridge, and Seeed's XIAO kit. Both only listen. Tested with a simulated radio only.
 - The ESP32-S3's config page can generate an identity for the bridge, a serial number and a radio address, which it needs before it can control devices or connect to a server of your own. It never works with tado's own server, and only a factory reset removes it. The page also shows the bridge's serial number. Tested in an emulator only.
-- The ESP32-S3 has a factory reset, on the config page under Bridge or by holding the board's button for 20 s. It erases everything but the firmware, and on the page you can choose to keep the Wi-Fi details. A press of 5 to 20 s still opens the Wi-Fi setup, and the light now flashes from 5 s on. Tested in an emulator only, and the button's part on a computer.
+- The ESP32-S3 has a factory reset, on the config page under Bridge or by holding the board's button for 20 s. It erases everything but the firmware, and on the page you can choose to keep the Wi-Fi details. The Wi-Fi setup now takes a hold of 10 s in place of 5 s, and the light flashes from then on. Tested in an emulator only, and the button's part on a computer.
 
 ### Changed
 

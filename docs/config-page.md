@@ -159,7 +159,7 @@ On an ESP32-S3 (jeverley, 2026-12-31), as "Factory reset" under Bridge, also whi
 - **The Wi-Fi details** go too, unless **Keep the Wi-Fi details** is ticked. It is not ticked at first: forgetting it costs a new set-up, and the other way round a password would stay on a board that is given away. Then the settings storage itself is erased, so no traces stay. With the details kept, old contents of that storage can.
 - **How:** the bridge notes the reset and restarts, and erases all of it before anything has read it. The note goes last, so a reset that a power cut stopped goes on at the next start.
 - **Who may:** as with the identity, the unlocked page alone. Not while new firmware is on trial or about to start, as the other image may not know the note. The same goes for the button, and then only the log says so.
-- **The button** (`main/press.h`): held for 5 s and let go, it opens the Wi-Fi setup as before. Held for 20 s and let go, it is the factory reset, and nothing is kept, as it cannot ask. The light flashes slowly from 5 s, fast from 17 s and stays on from 20 s, and the Heltec's screen says what letting go would do. Cutting the power cancels it.
+- **The button** (`main/press.h`): held for 10 s and let go, it opens the Wi-Fi setup (jeverley, 2026-12-31; was: 5 s, too near to a hold that is to open the pairing window). Held for 20 s and let go, it is the factory reset, and nothing is kept, as it cannot ask. The light flashes slowly from 10 s, fast from 17 s and stays on from 20 s, and the Heltec's screen says what letting go would do. Cutting the power cancels it.
 - **The IB01's reset** is its own button alone, and keeps the identity, which is tado's (`boards/ib01/design.md`, "Implementation: factory reset (P6)"). Its page has no such section (`can_reset`).
 
 ## What protects it
@@ -220,7 +220,7 @@ Heltec's V4 has a small one, 128 by 64 dots, on which four lines of 16 signs fit
 
 | When | It says |
 | :--- | :--- |
-| The button is held for 5 s | "Let go to set up the Wi-Fi. Hold on for a factory reset." |
+| The button is held for 10 s | "Let go to set up the Wi-Fi. Hold on for a factory reset." |
 | It is held for 20 s | "Let go to erase everything. To cancel, cut the power." |
 | The board's own Wi-Fi is on, for the set-up | That network's name and password, and the address to open then |
 | A browser waits for the button | To press PRG |

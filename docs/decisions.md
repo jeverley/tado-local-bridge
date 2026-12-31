@@ -65,6 +65,7 @@ A decision names who took it: jeverley, whose project this is, or Achim, who is 
 
 ## Pairing and devices
 
+- Starting a pairing on the ESP32-S3 (jeverley, 2026-12-31): with the board's one button, held for 1 to 10 s and let go, which opens the pairing window or closes it, and with "Add device" on the unlocked config page, on the IB01 too. It acts when the button is let go, as the longer holds are the Wi-Fi setup (10 s) and the factory reset (20 s). The window is the IB01's, 120 s at most. Not built: it comes with sending, as nothing can be paired before.
 - The list of devices that have paired and wait for a zone is kept over a restart (jeverley, 2026-12-29), in a small record of its own. Built 2026-12-29 with the zone that such a device gets by itself, and host-tested, not on hardware. The config page shows it since step 5. Design: `pairing-journey.md`, "What stays over a restart".
 - Device tables (jeverley, 2026-12-27): the device list is the one table of the home's devices, and both tasks ask it. A device that a full list has no place for no longer counts as one of the home's: its messages still go to the server, but no message from the server is sent to it, not even the answers. The seven savings of part 0 are built: [`memory-savings.md`](boards/ib01/memory-savings.md).
 - tado's serials are kept with the device list, record v3, in every image (jeverley, 2026-12-21). It is a storage format change: an older firmware starts with an empty list. Design: `design.md`, "Record v3".
