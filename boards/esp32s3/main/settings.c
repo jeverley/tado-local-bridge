@@ -1,5 +1,6 @@
 /* The settings storage (settings.h). */
 #include "settings.h"
+#include "bridge_manage.h"
 
 #include "bridge.h"
 
@@ -95,28 +96,30 @@ bool settings_setup_password_get(char out[SETUP_PASSWORD_MAX]) {
 }
 
 /* --- The factory reset --------------------------------------------------------------- */
-enum { RESET_ALL = 1, RESET_KEEP_WIFI };
+#define RESET_IS_ASKED 1u /* and what it keeps is added to that */
+#define RESET_KEEPS    (BRIDGE_KEEP_WIFI | BRIDGE_KEEP_IDENTITY)
 
-bool settings_reset_ask(bool keep_wifi) {
+bool settings_reset_ask(uint8_t keep) {
     nvs_handle_t h;
     bool         ok = false;
     if (nvs_open(RESET, NVS_READWRITE, &h) == ESP_OK) {
-        ok = nvs_set_u8(h, RESET, keep_wifi ? RESET_KEEP_WIFI : RESET_ALL) == ESP_OK
+        ok = nvs_set_u8(h, RESET, (uint8_t)(RESET_IS_ASKED + (keep & RESET_KEEPS))) == ESP_OK
              && nvs_commit(h) == ESP_OK;
         nvs_close(h);
     }
     return ok;
 }
 
-bool settings_reset_is_asked(bool *keep_wifi) {
+bool settings_reset_is_asked(uint8_t *keep) {
     nvs_handle_t h;
     uint8_t      v = 0;
     if (nvs_open(RESET, NVS_READONLY, &h) == ESP_OK) {
         (void)nvs_get_u8(h, RESET, &v); /* 0 if there is none */
         nvs_close(h);
     }
-    *keep_wifi = v == RESET_KEEP_WIFI;
-    return v == RESET_ALL || v == RESET_KEEP_WIFI;
+    const bool is = v >= RESET_IS_ASKED && v <= RESET_IS_ASKED + RESET_KEEPS;
+    *keep         = is ? (uint8_t)(v - RESET_IS_ASKED) : 0u;
+    return is;
 }
 
 static bool space_clear(const char *name) {

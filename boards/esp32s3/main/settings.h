@@ -23,8 +23,8 @@ bool settings_setup_password_get(char out[SETUP_PASSWORD_MAX]);
 /* The factory reset's note, and its last step (factory_reset.h). The first keeps the Wi-Fi details
  * and the setup's password, and the note goes last. Old contents can still be read in the flash
  * after it. The other erases the flash itself. */
-bool settings_reset_ask(bool keep_wifi);
-bool settings_reset_is_asked(bool *keep_wifi);
+bool settings_reset_ask(uint8_t keep); /* BRIDGE_KEEP_, bridge_manage.h */
+bool settings_reset_is_asked(uint8_t *keep);
 bool settings_clear_but_wifi(void);
 bool settings_erase(void);
 

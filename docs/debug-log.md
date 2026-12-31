@@ -126,7 +126,7 @@ The board learns it by listening, and nobody sees it:
 | What the valve loses: its room, offset or schedule | **Not known.** Never do it with the thermostat or receiver that switches the boiler |
 
 - **It is kept in the board's settings storage** (NVS), so a restart does not lose it. It is not put with this firmware's own network (`radio/store.h`), so that no other image on this board can take the home's network for its own.
-- **It is learned only while there is none,** so a neighbour's pairing cannot replace it. "Delete network key" on the Log tab removes it from use, but old flash contents can stay. **Before the board is given away, do a factory reset** that does not keep the Wi-Fi details ([`config-page.md`](config-page.md), "The factory reset").
+- **It is learned only while there is none,** so a neighbour's pairing cannot replace it. "Delete network key" on the Log tab removes it from use, but old flash contents can stay. **Before the board is given away, do a factory reset** that keeps neither the Wi-Fi details nor the identity ([`config-page.md`](config-page.md), "The factory reset").
 - **Only messages that open with it are logged,** so a neighbour's are not.
 - **If this does not work,** the key has to come from the bridge itself, with a debug probe. That is not part of this design.
 

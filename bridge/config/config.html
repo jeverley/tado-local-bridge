@@ -636,7 +636,7 @@ function drawLog() {
   })))];
 }
 async function makeIdentity() {
-  if (!await ask("Generate an identity?", "The bridge creates a serial number and a radio address, stores them and restarts. They are not issued by tado. Use them only with this bridge on its own or with your own server, never with tado's server. A factory reset removes them.", [["yes", "Generate"]])) return;
+  if (!await ask("Generate an identity?", "The bridge creates a serial number and a radio address, stores them and restarts. They are not issued by tado. Use them only with this bridge on its own or with your own server, never with tado's server. Only a factory reset can remove them.", [["yes", "Generate"]])) return;
   statusAt = 0;
   change("POST", "identity");
 }
@@ -646,16 +646,16 @@ function drawIdentity() {
     soft("A generated identity does not work with tado's own server.", "needs"), keysOf(button("Generate identity", makeIdentity)))];
 }
 async function factoryReset() {
-  const keep = el("input", {type: "checkbox"});
-  if (!await ask("Reset the bridge?", "The bridge erases its settings, schedules, identity and paired devices, and restarts. Your devices must then be paired again. Without the Wi-Fi details the bridge opens its own Wi-Fi for the setup, with a new password on its screen or in its log over USB. This cannot be undone.", [["yes", "Erase everything"]], undefined,
-    el("label", {}, keep, "Keep the Wi-Fi details"))) return;
+  const wifi = el("input", {type: "checkbox"}), identity = el("input", {type: "checkbox", checked: home.identity !== "none"});
+  if (!await ask("Reset the bridge?", "The bridge erases its settings, schedules and paired devices, and restarts. Your devices must then be paired again. Without its Wi-Fi details the bridge opens its own Wi-Fi for the setup, with a new password on its screen or in its log over USB. If you are giving the bridge away, keep nothing. This cannot be undone.", [["yes", "Reset the bridge"]], undefined,
+    el("label", {}, wifi, "Keep the Wi-Fi details"), ...(identity.checked ? [el("label", {}, identity, "Keep the bridge's identity")] : []))) return;
   statusAt = 0;
-  const r = await change("POST", "reset", {keep_wifi: keep.checked});
-  if (r && !r.error) say(keep.checked ? "The bridge is being reset. Reload this page in a minute." : "The bridge is being reset. It then opens its own Wi-Fi for the setup.");
+  const r = await change("POST", "reset", {keep_wifi: wifi.checked, keep_identity: identity.checked});
+  if (r && !r.error) say(wifi.checked ? "The bridge is being reset. Reload this page in a minute." : "The bridge is being reset. It then opens its own Wi-Fi for the setup.");
 }
 function drawReset() {
   if (!home.can_reset) return [];
-  return [el("section", {}, el("h2", {textContent: "Factory reset"}), soft("Erases everything the bridge has stored. The firmware is kept."), keysOf(button("Factory reset", factoryReset)))];
+  return [el("section", {}, el("h2", {textContent: "Factory reset"}), soft("Erases the bridge's settings, schedules and paired devices. The firmware is kept."), keysOf(button("Factory reset", factoryReset)))];
 }
 function drawBridge() {
   if (listening()) return [el("section", {}, ...rows(brief())), ...drawUpdate(), ...drawReset()];

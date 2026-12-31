@@ -13,8 +13,8 @@ void factory_reset_run(void);
 
 /* Notes it, for a restart a moment later. False while a restart starts another image, which may not
  * know the note, or if it could not be noted. In the bridge's task. */
-bool factory_reset_ask(bool keep_wifi);
-bool factory_reset_is_asked(void); /* the restart for it is near: no update may end now */
+bool factory_reset_ask(uint8_t keep); /* BRIDGE_KEEP_, bridge_manage.h */
+bool factory_reset_is_asked(void);    /* the restart for it is near: no update may end now */
 void factory_reset_poll(uint32_t now_ms);
 
 #endif

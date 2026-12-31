@@ -41,6 +41,7 @@ struct config_edit {
     uint8_t            dev;     /* what they say */
     bool               is_gone; /* there is no such device */
     bool               yes;
+    uint8_t            keep; /* BRIDGE_KEEP_ */
     uint32_t           ends; /* a manual change, BRIDGE_ENDS_ */
     int32_t            v;
     char               name[EDIT_NAME_MAX];

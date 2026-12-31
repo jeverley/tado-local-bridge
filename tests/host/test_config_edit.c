@@ -286,8 +286,8 @@ static void test_edit_each(void) {
     (void)sent_body("DELETE", "zones/3/manual", NULL, true, 9);
     CHECK(strcmp(made, "follow 3") == 0 && has(BRIDGE_SEND ? "503" : "not_here"));
     made[0] = '\0';
-    says = BRIDGE_OK;
-    told = false; /* a device without a serial yet */
+    says    = BRIDGE_OK;
+    told    = false; /* a device without a serial yet */
     CHECK(makes("DELETE", "devices/slot5", NULL, "remove 5"));
     told = true;
 
@@ -512,8 +512,9 @@ static void test_edit_refused(void) {
     CHECK(refuses("DELETE", "key", NULL, "409", "listening"));
     CHECK(refuses("POST", "identity", NULL, "409", "listening"));
     can_reset = true;
-    CHECK(*sent_body("POST", "reset", "{\"keep_wifi\":true}", true, 3) == '\0' && has("204")
-          && strcmp(made, "reset 1") == 0);
+    CHECK(*sent_body("POST", "reset", "{\"keep_wifi\":true,\"keep_identity\":false}", true, 3)
+              == '\0'
+          && has("204") && strcmp(made, "reset 1") == 0);
     made[0]   = '\0';
     can_reset = false;
     CHECK(makes("PATCH", "bridge", "{\"listening\":false}", "listen 0"));
@@ -525,8 +526,8 @@ bool bridge_identity_generate(void) {
     return !store_full && made_is("identity") == BRIDGE_OK;
 }
 
-bool bridge_factory_reset(bool keep_wifi) {
-    return !store_full && made_is("reset %d", keep_wifi) == BRIDGE_OK;
+bool bridge_factory_reset(uint8_t keep) {
+    return !store_full && made_is("reset %u", keep) == BRIDGE_OK;
 }
 
 /* The key, another app, an identity and the reset are for the one who can press the button. */
@@ -541,23 +542,38 @@ static void test_edit_button(void) {
     CHECK(refuses("POST", "apps/window", "{}", "403", "needs_button"));
     /* A new identity: only for a bridge without one, and not while a restart costs something. */
     can_reset = true;
-    CHECK(refuses("POST", "reset", "{\"keep_wifi\":true}", "403", "needs_button"));
+    CHECK(refuses(
+        "POST", "reset", "{\"keep_wifi\":true,\"keep_identity\":false}", "403", "needs_button"));
 #define RESET_SAYS(body, word) \
     (strcmp(sent_body("POST", "reset", body, true, 3), "{\"error\":\"" word "\"}\n") == 0)
     CHECK(RESET_SAYS(NULL, "not_json") && has("400")); /* it has to say */
     CHECK(RESET_SAYS("{}", "invalid") && has("400"));
-    CHECK(RESET_SAYS("{\"keep_wifi\":1}", "invalid") && has("400"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":false}", "invalid") && has("400")); /* and all of it */
+    CHECK(RESET_SAYS("{\"keep_identity\":false}", "invalid") && has("400"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":1,\"keep_identity\":false}", "invalid") && has("400"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":true,\"keep_identity\":null}", "invalid") && has("400"));
     on_trial = true;
-    CHECK(RESET_SAYS("{\"keep_wifi\":true}", "busy") && has("503"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":true,\"keep_identity\":false}", "busy") && has("503"));
     on_trial   = false;
     store_full = true;
-    CHECK(RESET_SAYS("{\"keep_wifi\":true}", "not_kept") && has("409"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":true,\"keep_identity\":false}", "not_kept") && has("409"));
     store_full = can_reset = false;
-    CHECK(RESET_SAYS("{\"keep_wifi\":true}", "not_here") && has("409"));
+    CHECK(RESET_SAYS("{\"keep_wifi\":true,\"keep_identity\":false}", "not_here") && has("409"));
     can_reset = true;
     CHECK_EQ(writes, was);
-    CHECK(*sent_body("POST", "reset", "{\"keep_wifi\":false}", true, 3) == '\0' && has("204")
-          && strcmp(made, "reset 0") == 0);
+    static const char *const KEEPS[] = {
+        "{\"keep_wifi\":false,\"keep_identity\":false}",
+        "{\"keep_wifi\":true,\"keep_identity\":false}",
+        "{\"keep_wifi\":false,\"keep_identity\":true}",
+        "{\"keep_identity\":true,\"keep_wifi\":true}",
+    };
+    for (unsigned keep = 0; keep < 4u; keep++) {
+        char want[16];
+        (void)snprintf(want, sizeof want, "reset %u", keep);
+        CHECK(*sent_body("POST", "reset", KEEPS[keep], true, 3) == '\0' && has("204")
+              && strcmp(made, want) == 0);
+        made[0] = '\0';
+    }
     can_reset = false;
     made[0]   = '\0';
     writes    = was;

@@ -1,6 +1,7 @@
 #include "config/config_edit.h"
 
 #include "bridge.h"
+#include "bridge_manage.h"
 #include "config/config_change.h"
 #include "config/config_json.h"
 
@@ -22,6 +23,8 @@ enum with_what {
     WITH_DEVICE_OR_NULL,
     WITH_YES_OR_NO,
     WITH_NO, /* false alone */
+    WITH_KEEP_WIFI,
+    WITH_KEEP_IDENTITY,
     WITH_ZONE,
     WITH_OFFSET,
     WITH_NUMBER, /* of 16 bits */
@@ -69,7 +72,8 @@ static const struct {
     {STATE_KEY, POST, WITH_NOTHING, ACCESS_NEW, NULL},
     {STATE_KEY, DELETE, WITH_NOTHING, ACCESS_REMOVE, NULL},
     {STATE_IDENTITY, POST, WITH_NOTHING, IDENTITY_NEW, NULL},
-    {STATE_RESET, POST, WITH_YES_OR_NO, FACTORY_RESET, "keep_wifi"},
+    {STATE_RESET, POST, WITH_KEEP_WIFI, FACTORY_RESET, "keep_wifi"},
+    {STATE_RESET, POST, WITH_KEEP_IDENTITY, FACTORY_RESET, "keep_identity"},
 };
 #define FIELDS_N (sizeof FIELDS / sizeof FIELDS[0])
 _Static_assert(FIELDS_N <= 64u, "a bit for each in seen");
@@ -161,6 +165,11 @@ static bool field_ends(struct config_edit *e, enum json_is is, const char *text,
     return is == JSON_NUMBER && v >= 60 && v <= (int32_t)BRIDGE_ENDS_MAX_S && v % 60 == 0;
 }
 
+static bool field_keep(struct config_edit *e, enum json_is is, uint8_t what) {
+    e->keep |= is == JSON_TRUE ? what : 0u;
+    return is == JSON_TRUE || is == JSON_FALSE;
+}
+
 static bool field_value(struct config_edit *e, enum json_is is, const char *text, int32_t v) {
     switch (FIELDS[e->field].with) {
         case WITH_NAME:
@@ -176,6 +185,10 @@ static bool field_value(struct config_edit *e, enum json_is is, const char *text
         case WITH_YES_OR_NO:
             e->yes = is == JSON_TRUE;
             return is == JSON_TRUE || is == JSON_FALSE;
+        case WITH_KEEP_WIFI:
+            return field_keep(e, is, BRIDGE_KEEP_WIFI);
+        case WITH_KEEP_IDENTITY:
+            return field_keep(e, is, BRIDGE_KEEP_IDENTITY);
         case WITH_NO:
             return is == JSON_FALSE;
         case WITH_ZONE:
@@ -450,6 +463,7 @@ void config_edit_make(
                 .dev        = is_device ? (uint8_t)e->one : e->dev,
                 .v          = is_device ? e->v : (int32_t)e->one,
                 .yes        = what == APP_WINDOW ? e->method == POST : e->yes,
+                .keep       = e->keep,
                 .name       = e->name,
                 .has_target = says(e, WITH_TARGET),
                 .target     = e->v,

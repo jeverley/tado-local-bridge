@@ -161,7 +161,7 @@ Normally the ESP32-S3 stops **both** cores from running code out of flash while 
 
 To send without PSRAM, flash work would have to wait for quiet moments and pause for frames, as on the IB01. That is known to work, but it is the most delicate part of the radio code.
 
-**The radio's own records** have a partition beside the framework's: the bridge's identity, the network's key, the message counter and the device list, 8 units of 4 KB. The counter matters most: a number used twice with the same key breaks the encryption. So the records keep their format and their tested code (`store.c`), with three new functions underneath. The firmware writes the identity only when the owner has one generated, and only a factory reset erases it ([`config-page.md`](../../config-page.md), "A generated identity"). As on the IB01, the network key is readable by whoever holds the board.
+**The radio's own records** have a partition beside the framework's: the bridge's identity, the network's key, the message counter and the device list, 8 units of 4 KB. The counter matters most: a number used twice with the same key breaks the encryption. So the records keep their format and their tested code (`store.c`), with three new functions underneath. The firmware writes the identity only when the owner has one generated, and only a factory reset that does not keep it erases it ([`config-page.md`](../../config-page.md), "A generated identity"). As on the IB01, the network key is readable by whoever holds the board.
 
 ## Two cores
 
