@@ -7,7 +7,7 @@ What it takes to run Matter beside a server on the original bridge. Findings of 
 **Read it with this in mind:**
 
 - **Measure again before building.** The figures are of the code of that day, which has grown since. File and function names may have changed too. "Room" is what the notes now call a zone.
-- **Decided since** (jeverley, 2026-12-30): Matter writes no schedules beside a server and makes no changes with a duration, so the hot water has no boost. Where "Hot water", "What an app can do" and "Steps" leave the boost open, that counts.
+- **Decided since** (jeverley, 2026-12-30), for an image with a server and Matter alone: Matter writes no schedules there and makes no changes with a duration, so the hot water has no boost there. **With no server Matter has the boost,** and that is built ([`matter.md`](../../matter.md), "Boost and modes of the hot water"). Where "Hot water", "What an app can do" and "Steps" leave the boost open, that counts.
 - **In `main` already:** a frame waits in the Ethernet chip when no receive buffer is free (`src/net_rx.c`). The other savings below are not taken from the trial.
 
 **[V]** measured on a bridge, by the original project before Matter. **[V build]** read from an image. **[D]** documented. **[I]** inferred.
@@ -195,5 +195,5 @@ It should hold everything with no cuts, as it has several times the memory **[I]
 ## Decisions
 
 1. **Decided** (jeverley, 26 and 27 December 2026): five apps, and a heap by the worst case, 32 KB with a server and 24 KB without. The work waits until something has run on real hardware.
-2. **Open:** if a manual change cannot be ended, is Matter still wanted, with no way back to the schedule? Hot water is on and off in any case.
+2. **Open:** if a manual change cannot be ended, is Matter still wanted, with no way back to the schedule? Hot water is on and off in any case, in this image.
 3. **Open:** may the status page show the setup code to anyone on the home network while the window is open?
