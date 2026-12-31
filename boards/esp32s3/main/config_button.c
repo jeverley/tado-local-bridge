@@ -66,8 +66,8 @@ void config_button_poll(uint32_t now_ms) {
                 restarts        = true;
                 restart_from_ms = now_ms;
                 break;
-            case PRESS_RESET: /* it cannot ask whether the Wi-Fi details are to stay */
-                (void)factory_reset_ask(false);
+            case PRESS_RESET: /* it cannot ask what is to stay */
+                (void)factory_reset_ask(0);
                 break;
             default:
                 break;

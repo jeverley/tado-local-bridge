@@ -208,7 +208,8 @@ done
 } &
 {
     # A board with no identity: the page has one made, and it is there after the restart. A factory
-    # reset takes it away again, first with the Wi-Fi details kept and then with nothing kept.
+    # reset keeps it if that is asked for, and then one takes it away with the Wi-Fi details kept, and
+    # one with nothing kept.
     identity_net=(-nic "user,model=open_eth,hostfwd=tcp:127.0.0.1:$identity_page_port-:80")
     start identity identity_0.log "${identity_net[@]}" # its Wi-Fi details first
     until_line identity_0.log 'network: address'
@@ -217,7 +218,7 @@ done
     until_line identity_0.log 'setup: ends with a restart'
     stop
     flash=$out/identity.flash.bin
-    board() { # <number of the start> <the last line that is waited for> [keep or all]
+    board() { # <number of the start> <the last line that is waited for> [both, wifi or none]
         start identity identity_$1.log "${identity_net[@]}"
         until_line identity_$1.log 'network: address'
         timeout 100 python3 "$here/emulator_identity.py" $identity_page_port ${3:-} > "$out/identity_$1.txt" 2>&1
@@ -228,16 +229,19 @@ done
         printf SECRETrecord | dd of="$flash" bs=4096 seek=$((0x653)) conv=notrunc status=none
     }
     board 1 'restarts, as it has a new identity'
-    board 2 'factory reset: restarts for it' keep
+    record
+    board 2 'factory reset: restarts for it' both
+    board 3 'factory reset: restarts for it' wifi
+    grep -qa SECRETrecord "$flash" && echo "a record is left" > "$out/reset_left.txt"
     # The power went once the radio's records were gone: the rest goes at the next start.
     erased 8 | dd of="$flash" bs=4096 seek=$((0x654)) conv=notrunc status=none
     record
-    board 3 'restarts, as it has a new identity'
-    grep -qa SECRETrecord "$flash" && echo "a record is left" > "$out/reset_left.txt"
+    board 4 'restarts, as it has a new identity'
+    grep -qa SECRETrecord "$flash" && echo "a record is left" >> "$out/reset_left.txt"
     record
-    board 4 'factory reset: restarts for it' all
-    start identity identity_5.log "${identity_net[@]}"
-    until_line identity_5.log 'network: address'
+    board 5 'factory reset: restarts for it' none
+    start identity identity_6.log "${identity_net[@]}"
+    until_line identity_6.log 'network: address'
     get / reset_page.txt $identity_page_port
     stop
     grep -qa SECRET "$flash" && echo "a password or a record is left" >> "$out/reset_left.txt"
@@ -309,14 +313,20 @@ want identity_2.log "link: identity set"
 want identity_2.txt 'asked: 409 {"error":"not_here"}'
 grep -qE '^bridge: IB[0-9]{10} generated$' "$out/identity_2.txt" || { echo "test_emulator: no generated identity"; fail=1; }
 want identity_2.txt "reset: 204"
-want identity_3.log "erases everything but the Wi-Fi details"
+want identity_3.log "erases everything, keeps the Wi-Fi details, keeps the identity"
 want identity_3.log "factory reset: done"
-want identity_3.txt "bridge: None none"
-want identity_3.txt "asked: 204"
-want identity_4.txt " generated"
-want identity_4.txt "reset: 204"
-want identity_5.log "factory reset: done"
-want identity_5.log "identity: no identity record"
+want identity_3.log "link: identity set"
+[ "$(grep ^bridge: "$out/identity_2.txt")" = "$(grep ^bridge: "$out/identity_3.txt")" ] \
+    || { echo "test_emulator: the reset changed the identity"; fail=1; }
+want identity_3.txt "reset: 204"
+want identity_4.log "erases everything, keeps the Wi-Fi details"
+want identity_4.log "factory reset: done"
+want identity_4.txt "bridge: None none"
+want identity_4.txt "asked: 204"
+want identity_5.txt " generated"
+want identity_5.txt "reset: 204"
+want identity_6.log "factory reset: done"
+want identity_6.log "identity: no identity record"
 want reset_page.txt '<option value="A home">' # it asks for the Wi-Fi details again
 [ -s "$out/reset_left.txt" ] && { echo "test_emulator: the reset left something:"; cat "$out/reset_left.txt"; fail=1; }
 want setup_form.txt '<option value="A home"><option value="&quot;&gt;&lt;script&gt;">'
@@ -384,7 +394,7 @@ grep -q "on trial" "$out/update_7.log" && { echo "test_emulator: the kept image 
 want second.log "kept from the last run: value yes, schedule yes, zone yes"
 want first.log "all is set"
 want second.log "all is set"
-for log in first.log second.log setup.log radio.log identity_1.log identity_2.log identity_3.log identity_4.log identity_5.log listen_1.log listen_2.log listen_3.log update_1.log update_2.log update_3.log update_4.log update_5.log update_6.log update_7.log heard_1.log heard_2.log; do
+for log in first.log second.log setup.log radio.log identity_1.log identity_2.log identity_3.log identity_4.log identity_5.log identity_6.log listen_1.log listen_2.log listen_3.log update_1.log update_2.log update_3.log update_4.log update_5.log update_6.log update_7.log heard_1.log heard_2.log; do
     if grep -E 'Guru Meditation|abort\(\)|task_wdt|no usable partition' "$out/$log"; then
         fail=1
     fi

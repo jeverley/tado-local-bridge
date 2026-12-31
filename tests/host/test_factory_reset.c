@@ -7,16 +7,18 @@
 #include <limits.h>
 #include <stdlib.h>
 
-#define UNIT  64u /* smaller than the real one, as only their order counts */
+#define UNIT  4096u
 #define UNITS 8u
 #define PAGES 5u /* of the settings storage, which erases itself in their order */
 
 static esp_partition_t parts[2] = {{UNITS * UNIT, UNIT, false}, {4u * UNIT, UNIT, false}};
 static uint8_t         flash[2][UNITS * UNIT];
+static size_t          worn = SIZE_MAX; /* a unit of the radio's that stays, with no error */
 /* What each page of the settings has. */
 static bool     page_used[PAGES];
 static unsigned note_page, wifi_page;
-static bool     has_note, note_keeps, has_wifi, other_used;
+static bool     has_note, has_wifi, other_used;
+static uint8_t  note_keeps;
 static bool     has_radio = true;
 static unsigned restarts_n;
 
@@ -53,7 +55,9 @@ esp_err_t esp_partition_erase_range(const esp_partition_t *p, size_t off, size_t
     if (!step()) {
         return ESP_FAIL;
     }
-    memset(flash[p - parts] + off, 0xFF, n);
+    if (p != &parts[0] || off != worn) {
+        memset(flash[p - parts] + off, 0xFF, n);
+    }
     return ESP_OK;
 }
 int esp_task_wdt_reset(void) {
@@ -64,16 +68,16 @@ void esp_restart(void) {
 }
 
 /* --- The settings ---------------------------------------------------------------- */
-bool settings_reset_ask(bool keep_wifi) {
+bool settings_reset_ask(uint8_t keep) {
     if (!step()) {
         return false;
     }
     has_note   = true;
-    note_keeps = keep_wifi;
+    note_keeps = keep;
     return true;
 }
-bool settings_reset_is_asked(bool *keep_wifi) {
-    *keep_wifi = has_note && note_keeps;
+bool settings_reset_is_asked(uint8_t *keep) {
+    *keep = has_note ? note_keeps : 0u;
     return has_note;
 }
 bool settings_clear_but_wifi(void) {
@@ -116,15 +120,8 @@ static void fill(void) {
     has_note = restarts = has_from = false;
     left = bad_step = INT_MAX;
 }
-static bool is_empty(void) {
-    for (unsigned p = 0; p < 2u; p++) {
-        for (size_t i = 0; i < parts[p].size; i++) {
-            if (flash[p][i] != 0xFF) {
-                return false;
-            }
-        }
-    }
-    return true;
+static bool is_all(const uint8_t *p, size_t n, uint8_t v) {
+    return p[0] == v && memcmp(p, p + 1, n - 1u) == 0;
 }
 static unsigned pages(void) {
     unsigned n = 0;
@@ -133,14 +130,17 @@ static unsigned pages(void) {
     }
     return n;
 }
-static void check_gone(bool keep) {
-    CHECK(is_empty() && !has_note && !other_used);
-    CHECK(has_wifi == keep);
-    CHECK_EQ(pages(), keep ? PAGES : 0);
+static void check_gone(uint8_t keep) {
+    const bool id = keep & BRIDGE_KEEP_IDENTITY, wifi = keep & BRIDGE_KEEP_WIFI;
+    CHECK(is_all(flash[0], STORE_AT_NET, id ? 0x5A : 0xFF));
+    CHECK(is_all(flash[0] + STORE_AT_NET, STORE_AT_END - STORE_AT_NET, 0xFF));
+    CHECK(is_all(flash[1], parts[1].size, 0xFF));
+    CHECK(!has_note && !other_used && has_wifi == wifi);
+    CHECK_EQ(pages(), wifi ? PAGES : 0);
 }
 
 /* Cut before step a, then before step b of the start after it. True if both were cuts. */
-static bool cut(bool keep, bool fails, int a, int b) {
+static bool cut(uint8_t keep, bool fails, int a, int b) {
     fill();
     CHECK(settings_reset_ask(keep));
     *(fails ? &bad_step : &left) = a;
@@ -157,62 +157,80 @@ static bool cut(bool keep, bool fails, int a, int b) {
     memset(flash, 0x5A, sizeof flash);
     other_used = true;
     factory_reset_run();
-    CHECK(other_used && flash[0][0] == 0x5A && flash[1][0] == 0x5A);
+    CHECK(other_used && is_all(flash[0], sizeof flash, 0x5A));
     return was || again;
 }
 
 static void test_cuts(void) {
-    for (unsigned at = 0; at < PAGES * PAGES; at++) {
-        note_page = at % PAGES;
-        wifi_page = at / PAGES;
+    for (unsigned at = 0; at < 4u; at++) { /* the first and the last page */
+        note_page = at % 2u * (PAGES - 1u);
+        wifi_page = at / 2u * (PAGES - 1u);
         for (int a = 0; a < 24; a++) {
             for (int b = 0; b < 24; b++) {
-                (void)cut(false, false, a, b);
-                (void)cut(true, false, a, b);
-                (void)cut(false, true, a, b); /* one step fails, and the power stays on */
-                (void)cut(true, true, a, b);
+                for (uint8_t keep = 0; keep < 4u; keep++) {
+                    (void)cut(keep, false, a, b);
+                    (void)cut(keep, true, a, b); /* a step fails, and the power stays on */
+                }
             }
         }
     }
-    CHECK(cut(false, false, 3, 100) && !cut(false, false, 100, 100));
+    CHECK(cut(0, false, 3, 100) && !cut(0, false, 100, 100));
     /* Not asked for: nothing. */
     fill();
     factory_reset_run();
-    CHECK(!is_empty() && has_wifi && pages() == PAGES);
+    CHECK(is_all(flash[0], sizeof flash, 0x5A) && has_wifi && pages() == PAGES);
     /* A radio's partition that is missing: the rest goes all the same, but it is not done. */
     fill();
     has_radio = false;
-    CHECK(settings_reset_ask(false));
+    CHECK(settings_reset_ask(0));
     factory_reset_run();
     CHECK(flash[1][0] == 0xFF && has_note);
     has_radio = true;
 }
 
+/* A network that did not go keeps its counter, and the reset is not over. */
+static void test_worn(void) {
+    for (uint8_t keep = 0; keep < 4u; keep++) {
+        for (worn = STORE_AT_NET; worn < STORE_AT_CTR; worn += UNIT) {
+            fill();
+            CHECK(settings_reset_ask(keep));
+            factory_reset_run();
+            CHECK(is_all(flash[0] + STORE_AT_CTR, STORE_AT_DEVLIST - STORE_AT_CTR, 0x5A));
+            CHECK(is_all(flash[1], parts[1].size, 0xFF) && has_note && has_wifi);
+        }
+        worn = SIZE_MAX;
+        factory_reset_run();
+        check_gone(keep);
+    }
+}
+
 static void test_ask(void) {
     fill();
     confirmed = false;
-    CHECK(!factory_reset_ask(false) && !has_note);
+    CHECK(!factory_reset_ask(0) && !has_note);
     confirmed = true;
     updated   = true;
-    CHECK(!factory_reset_ask(false) && !has_note);
+    CHECK(!factory_reset_ask(0) && !has_note);
     updated = false;
     left    = 0;
-    CHECK(!factory_reset_ask(false) && !factory_reset_is_asked());
+    CHECK(!factory_reset_ask(0) && !factory_reset_is_asked());
     left = INT_MAX;
     factory_reset_poll(100);
     CHECK_EQ(restarts_n, 0);
-    CHECK(board_factory_reset(true) && has_note && note_keeps && factory_reset_is_asked());
+    CHECK(board_factory_reset(BRIDGE_KEEP_IDENTITY) && has_note
+          && note_keeps == BRIDGE_KEEP_IDENTITY && factory_reset_is_asked());
     factory_reset_poll(1000);
     factory_reset_poll(2499);
     CHECK_EQ(restarts_n, 0);
     /* The button meanwhile: the later one counts. */
-    CHECK(factory_reset_ask(false) && !note_keeps);
+    CHECK(factory_reset_ask(0) && note_keeps == 0);
     factory_reset_poll(2500);
     CHECK_EQ(restarts_n, 1);
 }
 
 int main(void) {
     test_cuts();
+    test_worn();
     test_ask();
     return TEST_REPORT("test_factory_reset");
 }

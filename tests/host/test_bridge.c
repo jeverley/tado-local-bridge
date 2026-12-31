@@ -271,8 +271,8 @@ bool bridge_update_result_take(uint32_t ticket, enum bridge_update_result *rc, c
     (void)ticket, (void)rc, (void)why, (void)cap;
     return false;
 }
-bool bridge_factory_reset(bool keep_wifi) {
-    return keep_wifi;
+bool bridge_factory_reset(uint8_t keep) {
+    return keep != 0;
 }
 bool bridge_identity_generate(void) {
     return false;

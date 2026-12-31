@@ -44,6 +44,7 @@ enum change_what {
 struct change_with {
     uint8_t        dev;
     bool           yes;
+    uint8_t        keep; /* BRIDGE_KEEP_ */
     bool           has_target;
     uint32_t       ends; /* a manual change, BRIDGE_ENDS_ */
     int32_t        v;    /* the zone, the app or the number */

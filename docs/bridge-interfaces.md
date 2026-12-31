@@ -177,8 +177,9 @@ size_t bridge_update_status_get(char *out, size_t cap);
 void bridge_info_get(struct bridge_info *out);
 /* A made-up one, if the bridge has none and can. */
 bool bridge_identity_generate(void);
-/* Erases all that the bridge keeps, at a restart. */
-bool bridge_factory_reset(bool keep_wifi);
+/* Erases all that the bridge keeps, at a restart, but what is named: the Wi-Fi details, its
+ * identity. */
+bool bridge_factory_reset(uint8_t keep);
 /* At the radio's next quiet moment. */
 void bridge_restart(void);
 ```

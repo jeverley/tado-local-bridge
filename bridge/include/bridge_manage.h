@@ -121,10 +121,12 @@ void bridge_info_get(struct bridge_info *out);
  * keeps them until a factory reset and restarts a moment later. They work with a server of
  * the owner's own and never with tado's. False if they could not be kept. */
 bool bridge_identity_generate(void);
-/* With can_reset alone, and not on_trial: the bridge restarts a moment later and
- * erases all that it keeps, its identity too, but the Wi-Fi details if they are to
- * stay. False if it cannot now. */
-bool bridge_factory_reset(bool keep_wifi);
+/* What a factory reset can leave, as bits. */
+#define BRIDGE_KEEP_WIFI     1u /* the details of the home's Wi-Fi */
+#define BRIDGE_KEEP_IDENTITY 2u
+/* With can_reset alone: the bridge restarts a moment later and erases all it keeps but that and
+ * the firmware. False if it cannot now. */
+bool bridge_factory_reset(uint8_t keep);
 /* At the radio's next quiet moment, so that no flash write is cut short. */
 void bridge_restart(void);
 
