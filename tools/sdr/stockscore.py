@@ -22,11 +22,11 @@ and prints, per block of --block-s seconds (default 600):
   lbt   share of listen windows that hold a frame on the air: a train start T
         uniform over the block, a window [T - W, T] with W = 3.968 ms + k x
         640 us, k uniform over 0..6 (random backoff plus the 3.968 ms listen,
-        src/csl.h), counted busy when any frame overlaps it; exact, not
+        radio/csl.h), counted busy when any frame overlaps it; exact, not
         sampled. "listen" is the 3.968 ms listen alone (k = 0), the only part
-        src/csl.c listens to
+        radio/csl.c listens to
   sim   Monte Carlo of the LBT loop (busy: retry 20 ms later with a new
-        backoff; 10 busy listens in a row end the attempt, src/csl.h): the
+        backoff; 10 busy listens in a row end the attempt, radio/csl.h): the
         share of attempts that end BUSY
 
 Ours: --ours-ref CSV:CH names a demod.py CSV of our own test channel; the
@@ -44,7 +44,7 @@ Short-address check (D7, docs/history/bench-radio.md "P7.1 channel 26, plan" ste
 with --spare-cmake, the 2-byte short address of every stock wake-up frame and
 the first two wire bytes (swapped) of every stock address seen (Data
 destination and source, ACK source and destination) are compared by SHA-256
-with the spare's short address (src/csl.c:577-579: short = wire bytes 1, 0 of
+with the spare's short address (radio/csl.c:577-579: short = wire bytes 1, 0 of
 the EUI-64 in wire order, the stored EUI-64 reversed). Only PASS or FAIL and
 counts are printed.
 
@@ -94,10 +94,10 @@ sys.dont_write_bytecode = True
 COUNTS = ("down", "down_acked", "down_dmg", "up", "up_acked", "up_dmg", "retx", "retx_base", "crc_bad", "crc_bad_ovl",
           "crc_bad_ours", "sync_hits", "stock_frames", "ours_frames", "ours_trains", "ours_ffff_trains",
           "bridge_frames", "spare_frames")
-RETRY_S = 20e-3         # src/csl.h CSL_LBT_RETRY_US
-BUSY_MAX = 10           # src/csl.h CSL_LBT_BUSY_MAX
-LISTEN_S = 3.968e-3      # src/csl.h listen
-BACKOFF_STEP_S = 640e-6  # src/csl.h backoff unit, 0..6 of them
+RETRY_S = 20e-3         # radio/csl.h CSL_LBT_RETRY_US
+BUSY_MAX = 10           # radio/csl.h CSL_LBT_BUSY_MAX
+LISTEN_S = 3.968e-3      # radio/csl.h listen
+BACKOFF_STEP_S = 640e-6  # radio/csl.h backoff unit, 0..6 of them
 BACKOFF_MAX = 6
 
 
@@ -178,7 +178,7 @@ def merged(iv):
 
 
 def lbt_sim(iv, b0, b1, n, rng):
-    """Monte Carlo of the LBT loop of src/csl.c:428-434,504-516,627-631: a
+    """Monte Carlo of the LBT loop of radio/csl.c:428-434,504-516,627-631: a
     listen of 3.968 ms ends at each train start; busy -> next start 20 ms
     plus a new random backoff plus the listen later; 10 busy listens in a row
     end the attempt. Returns (share of first listens busy, mean listens per

@@ -138,7 +138,7 @@ The left column is the code before step 1.
 
 **Updates stay out [I].** `coord_update.c` (removed 2026-12-30) built without the board, but it was written around this firmware's image header and slots (`src/fwimg.h`, `src/fwupd.h`). An ESP32 has its own image format, slots and rollback. Leaving updates out takes nine functions off the port, and every need for mbedTLS out of the framework.
 
-**CRC-32 [I].** `src/crc32.h` is one function of ten lines, which the firmware's own records and relay use too. The framework has a copy under its own name (`bridge_crc32.h`), so that neither side needs the other for it.
+**CRC-32 [I].** `common/crc32.h` is one function of ten lines, which the firmware's own records and relay use too. The framework has a copy under its own name (`bridge_crc32.h`), so that neither side needs the other for it.
 
 ## What a board provides
 
@@ -244,9 +244,9 @@ A first board is in [`boards/esp32s3/`](../boards/esp32s3/README.md), with stora
 
 - **Storage.** A raw data partition of 272 KB (68 units), not NVS: the records already survive a power cut, and the partition calls match the five functions one for one. What was kept is there after a restart in the emulator. The partition must not be encrypted, as an erased byte would then not read 0xFF **[I]**. The schedules hold no secret, but a local protocol's records do (`local-apps.md`).
 - **Radio.** freedo runs an ESP32 with a CC1101, near relative of our CC110L, against tado devices **[D]** (`freedo/firmware/cc1101_bridge/cc1101_bridge.ino`; `radio-runtime.md`). There the ESP32 is only the radio and a computer runs the logic, on two cores with the radio on one. All of it on one ESP32, beside Wi-Fi, is not shown by any repository we have. The plan is in [`esp32-radio.md`](boards/esp32s3/esp32-radio.md).
-- **Protocol files.** `src/mac.c`, `ccm.c`, `lowpan.c`, `csl.c`, `relay.c` and others are derived from freedo (Apache-2.0, `THIRD_PARTY_NOTICES.md`). A second library could hold them later, once the ESP32's radio shows what really is common.
+- **Protocol files.** `radio/mac.c`, `ccm.c`, `lowpan.c`, `csl.c`, `relay.c` and others are derived from freedo (Apache-2.0, `THIRD_PARTY_NOTICES.md`). A second library could hold them later, once the ESP32's radio shows what really is common.
 - **Network, updates.** ESP-IDF's own. Wi-Fi is the default, with no part to add, and Ethernet stays possible.
-- **Time.** The IB01's packets and checks (`src/board/coord_sntp.c`) over ESP-IDF's sockets. ESP-IDF's own client does not check that an answer belongs to a request.
+- **Time.** The IB01's packets and checks (`common/coord_sntp.c`) over ESP-IDF's sockets. ESP-IDF's own client does not check that an answer belongs to a request.
 
 ## A server
 
@@ -279,12 +279,12 @@ bool bridge_server_receive(const uint8_t ipv6[16], uint16_t udp_port, const uint
 
 - **The bytes stay as they are.** The framework understands only part of the messages, so ones built from the model would lose the rest. The UDP port goes along, as a request goes to the port the server names. A server of the owner's own can use `bridge.h`, as HomeKit does.
 - **What stays outside.** On this bridge `src/server/session.c`, `src/server/tls.c` and `src/server/ws.c` sign in, encrypt, and answer what the server asks of the bridge itself. The session also says which new device must wait until it is reported, and in tado mode refuses firmware.
-- **The connection has a folder of its own**, `src/server/`, since 2026-12-23: signing in, TLS, WebSocket, the bridge's own requests and reports, and what the server asks of the bridge. It uses the framework alone, `bridge_server.h` and `bridge_manage.h`, which `tests/host/check_layers.sh` checks and [`bridge-interfaces.md`](bridge-interfaces.md) describes, so the folder can become `servers/` below once its other ties are gone.
+- **The connection has a folder of its own**, `src/server/`, since 2026-12-23: signing in, TLS, WebSocket, the bridge's own requests and reports, and what the server asks of the bridge. It uses the framework alone, `bridge_server.h` and `bridge_manage.h`, which `tests/host/check_layers.sh` checks and [`bridge-interfaces.md`](bridge-interfaces.md) describes, so the folder can become `protocols/server/` below.
 - **The default image** has the core and nothing else of the framework, since 2026-12-23. `main` has the relay from before, as a known version to go back to.
 - **What is checked.** `test_bridge` passes 4,000 messages each way, of any bytes and every length up to the longest. `test_link` compares the datagrams on air with those of the server's whole frame, and `test_ws_send` the bytes to the server. `test_session` runs the session itself against a scripted server.
 - **Only without the coordinator, so far.** An image has a server or the coordinator. Choosing while running needs both in one image, so it suits an ESP32 better than the 448 KB here.
 
-Later, a repository of its own would have the framework in `bridge/`, and beside it `protocols/` (HomeKit, Matter), `servers/` (tado, tanoclo: sign-in, TLS, WebSocket) and `boards/` (STM32, and the ESP32-S3 that is there now).
+**The folders** (jeverley, 2026-12-31): the framework in `bridge/`, and beside it `radio/` (the radio code that the boards share), `common/` (small helpers of more than one part), `protocols/` (`matter/`, `homekit/`, `server/`) and `boards/` (`ib01/`, `esp32s3/`). `radio/` and `common/` are there. Until the others are, HomeKit, the server's connection and the IB01's own code are in `src/`, and Matter in `matter/`. The server is a protocol like the others, but it has an interface of its own, `bridge_server.h`: it takes the devices' own messages, signs in, and may get the network key.
 
 ## Licences
 

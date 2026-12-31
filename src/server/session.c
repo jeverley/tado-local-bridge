@@ -301,7 +301,7 @@ static bool send_coap(const uint8_t *coap, size_t n) {
         return false;
     }
     /* The same header as the devices' relayed messages: field_a/b/c
-     * 3 / 2 / 5 as stock (src/relay.h). */
+     * 3 / 2 / 5 as stock (radio/relay.h). */
     relay_frame_header(f, bridge_ipv6, COAP_UDP_PORT, n);
     memcpy(f + FRAME_HDR, coap, n);
     bool ok = ws_send(f, FRAME_HDR + n);
@@ -1314,7 +1314,7 @@ static void on_report_answer(const struct report_out *o) {
 }
 
 /* Every binary message from the server (ws.c handler). field_a/b/c are not
- * read: tanoclo sends 4 / 2 / 5 (src/relay.h), and its send-raw tools send
+ * read: tanoclo sends 4 / 2 / 5 (radio/relay.h), and its send-raw tools send
  * zeros (tools/update/upload.py). The stock bridge drops a downlink with
  * zeros (P8.2 capture A, #54, section 7) [V]; we take both, so that those
  * tools keep working. */
@@ -1336,7 +1336,7 @@ static void on_message(const uint8_t *d, size_t n) {
     if (!to_us && (d[0] << 8 | d[1]) == DIR_DOWNLINK && relay_wire_from_ipv6(d + 3, wire)) {
         /* For a device (a link-local tado address that is not ours): to the
          * radio task, which sends it at the device's next sample (#17,
-         * src/link.h). The CoAP bytes go unchanged. Before everything the
+         * radio/link.h). The CoAP bytes go unchanged. Before everything the
          * bridge reads for itself below, so that no message for a device is
          * taken as the bridge's own reply or time. */
 #if SERVER_MODE_TADO
@@ -1463,7 +1463,7 @@ static void leds(void) {
 
 /* The devices' messages, from the framework (bridge/include/bridge_server.h):
  * to the server while the session is ready, in the frame that it reads
- * (src/relay.h). Without a session they are dropped: the device's Enhanced ACK
+ * (radio/relay.h). Without a session they are dropped: the device's Enhanced ACK
  * has gone out, and it is CoAP that repeats a confirmable message [I] (what
  * stock does without its cloud is not known). */
 static bool
@@ -1575,7 +1575,8 @@ void session_poll(bool net_up, const ip_addr_t *server, bool *busy) {
 #endif
         server_cfg_ca_done(); /* tls_setup() copied it, or it is not wanted */
         if (!have_identity) {
-            LOG("session: no bridge identity (no valid identity record in flash, src/identity.h): "
+            LOG("session: no bridge identity (no valid identity record in flash, "
+                "radio/identity.h): "
                 "not connecting, no server auth");
 #if SERVER_MODE_TADO
         } else if (!stock_login) {

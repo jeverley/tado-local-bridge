@@ -1,4 +1,4 @@
-/* Host tests for the short train's guard, src/csl_guard.h (S3-1, #72). */
+/* Host tests for the short train's guard, radio/csl_guard.h (S3-1, #72). */
 #include "csl_guard.h"
 
 #include "test.h"
@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /* The formula of the plan (docs/history/polite-access-plan.md S3-1) with the floor
- * back at 40 ms after the 10 ms bench run (src/csl_guard.h): max(40 ms,
+ * back at 40 ms after the 10 ms bench run (radio/csl_guard.h): max(40 ms,
  * 1.5 x the 99.9th-percentile error), rounded up. */
 static void test_base(void) {
     CHECK_EQ(CSL_GUARD_BASE_US(0u), 40000u);

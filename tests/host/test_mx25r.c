@@ -1,5 +1,5 @@
 /* Host tests for flash work while frames arrive (#22): the real flash
- * driver, src/mx25r.c, and the store above it (src/store.c through
+ * driver, src/mx25r.c, and the store above it (radio/store.c through
  * src/store_port.c), against a simulated MX25R1635F on SPI1 and a simulated
  * receiver with random traffic, on one simulated clock.
  *
@@ -11,7 +11,7 @@
  *     sync edge; the Data frame's header is out of the FIFO 18 bytes after
  *     the sync edge (length byte, 16 header bytes, and the one byte the pump
  *     leaves in the FIFO); its end, the CRC-OK edge that fires the ACK, is
- *     (1 + len + 2) bytes after the sync edge (src/cc110l.c airtime);
+ *     (1 + len + 2) bytes after the sync edge (radio/cc110l.c airtime);
  *   - busy from the sync edge until a serve pass has taken the complete
  *     frame, and during our ACK's airtime and margin (2 ms) after it;
  *   - a serve pass waits for a GDO edge or the next 1 ms tick, then pumps:
@@ -91,7 +91,7 @@ void fw_panic(const char *what, const char *file, int line) {
 /* --- Radio model ------------------------------------------------------------------ */
 #define BYTE_NS    160000u /* 50 kBaud */
 #define TICK_NS    1000000u
-#define ACK_AIR_NS ((uint64_t)((11u + 29u) * 160u + 75u + 2000u) * 1000u) /* src/cc110l.c */
+#define ACK_AIR_NS ((uint64_t)((11u + 29u) * 160u + 75u + 2000u) * 1000u) /* radio/cc110l.c */
 #define MAX_FRAMES 20000u
 
 struct frame {

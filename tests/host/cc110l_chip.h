@@ -1,6 +1,6 @@
 /* A small CC110L as its SPI bus sees it: one half of cc110l_model.h, and the
  * pretend chip of boards/esp32s3/devices/pretend_chip.c. Whoever includes it,
- * once, provides the bus functions of src/spi1.h over it.
+ * once, provides the bus functions of radio/spi1.h over it.
  *
  * The model keeps what matters for "can this firmware key the transmitter,
  * and with what": the configuration registers, the two FIFOs, the states

@@ -59,7 +59,7 @@ void device_reset(void);
  * readings stay; its valve moves with it. False if dev >= BRIDGE_DEVICES_MAX. */
 bool device_zone_set(uint8_t dev, uint8_t zone, enum bridge_device_kind kind);
 /* Forget the device's kind, zone and readings: its slot now holds another
- * device (src/devlist.h, a slot reused). False if dev >= BRIDGE_DEVICES_MAX. */
+ * device (radio/devlist.h, a slot reused). False if dev >= BRIDGE_DEVICES_MAX. */
 bool device_clear(uint8_t dev);
 
 /* A message of the device came, whatever it says. now_s: the framework's task's uptime. */
@@ -90,11 +90,10 @@ bool device_demand_set(uint8_t dev, uint8_t pct);
  * or BP, the wireless receiver's, as the tado app lists it;
  * whether it names itself so on the air is not known.
  * Packed into 8 bytes and handed to the board's device list
- * (model/device_slot.h), which keeps it over a restart (src/store.h, device list version 3). False
- * for one of another form, which is not kept, or one already
- * kept. The serial is part of the configuration
- * (bridge_layout_hash_get()), as a protocol shows it in the device's name, so it changes the
- * configuration once per device: when it is first heard, not after every restart. */
+ * (model/device_slot.h), which keeps it over a restart (radio/store.h, device list version 3).
+ * False for one of another form, which is not kept, or one already kept. The serial is part of the
+ * configuration (bridge_layout_hash_get()), as a protocol shows it in the device's name, so it
+ * changes the configuration once per device: when it is first heard, not after every restart. */
 bool device_serial_set(uint8_t dev, const char *serial);
 
 #endif

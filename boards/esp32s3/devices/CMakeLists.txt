@@ -1,20 +1,22 @@
 # The devices' side of the board interface (include/devices.h), one of four by
-# the project's configuration. The radio's code itself is shared with the IB01
-# and is used where it is, in src/.
-set(src ${CMAKE_CURRENT_LIST_DIR}/../../../src)
+# the project's configuration. The radio's code itself is shared with the IB01,
+# in radio/ and common/.
+set(root ${CMAKE_CURRENT_LIST_DIR}/../../..)
+# src/, the IB01's, is last: for board.h and flash_layout.h, which the radio's code reads.
+set(code ${root}/radio ${root}/common ${root}/src)
 set(listener ${CMAKE_CURRENT_LIST_DIR}/../listener)
 set(listener_srcs ${listener}/listener.c ${listener}/listen_queue.c ${listener}/core/listen.c
     ${listener}/core/log_ring.c)
 set(variants ${CMAKE_CURRENT_LIST_DIR}/../variants)
-set(sx126x ${src}/../vendor/sx126x_driver/src)
+set(sx126x ${root}/vendor/sx126x_driver/src)
 if(CONFIG_BRIDGE_DEVICES_CC1101 OR CONFIG_BRIDGE_DEVICES_PRETEND_CHIP)
     set(radio 1)
     set(shared
         airtime anchor_err ccm cca cc110l csl devlist extui freqoff icmp6 identity link
         lowpan mac msgq network pair pair_found pair_led pair_remote radio radio_bringup
         radio_cc110l_rx radio_cc110l_tx radio_csl radio_devlist radio_pair radio_rx relay store txgate
-        txkind txrules zone board/devices)
-    list(TRANSFORM shared PREPEND ${src}/)
+        txkind txrules zone devices)
+    list(TRANSFORM shared PREPEND ${root}/radio/)
     list(TRANSFORM shared APPEND .c)
     set(srcs ${shared} radio/start.c radio/storage.c radio/support.c ${listener_srcs}
         ${listener}/listen_radio.c)
@@ -23,11 +25,11 @@ if(CONFIG_BRIDGE_DEVICES_CC1101 OR CONFIG_BRIDGE_DEVICES_PRETEND_CHIP)
     else()
         list(APPEND srcs radio/pretend_chip.c radio/pretend_network.c)
     endif()
-    # This board's radio_pins.h, so its folder before src/. Of the framework's own
+    # This board's radio_pins.h, so its folder before the shared ones. Of the framework's own
     # headers the shared code uses two.
-    set(dirs radio shim ${listener} ${listener}/core ${src} ${src}/../bridge ${src}/../bridge/core)
+    set(dirs radio shim ${listener} ${listener}/core ${code} ${root}/bridge ${root}/bridge/core)
     if(CONFIG_BRIDGE_DEVICES_PRETEND_CHIP)
-        list(APPEND dirs ${src}/../tests/host)
+        list(APPEND dirs ${root}/tests/host)
     endif()
     set(fragment LDFRAGMENTS radio/linker.lf)
 elseif(CONFIG_BRIDGE_DEVICES_SX1262)
@@ -35,7 +37,7 @@ elseif(CONFIG_BRIDGE_DEVICES_SX1262)
     # shared code"). What listens needs of the protocol is shared.
     set(radio 1)
     set(shared mac ccm lowpan pair sx1262)
-    list(TRANSFORM shared PREPEND ${src}/)
+    list(TRANSFORM shared PREPEND ${root}/radio/)
     list(TRANSFORM shared APPEND .c)
     set(srcs no_radio.c no_pairing.c ${shared} ${sx126x}/sx126x.c radio/start_listener.c
         radio/support.c radio/bus.c radio/sx1262_pins.c ${listener_srcs} ${listener}/listen_sx1262.c)
@@ -44,8 +46,8 @@ elseif(CONFIG_BRIDGE_DEVICES_SX1262)
     elseif(CONFIG_BRIDGE_BOARD_XIAO_SX1262)
         list(APPEND srcs ${variants}/xiao_sx1262.c)
     endif()
-    set(dirs radio shim ${variants} ${listener} ${listener}/core ${src} ${src}/../bridge
-        ${src}/../bridge/core ${sx126x})
+    set(dirs radio shim ${variants} ${listener} ${listener}/core ${code} ${root}/bridge
+        ${root}/bridge/core ${sx126x})
     set(fragment LDFRAGMENTS radio/linker.lf)
 else()
     set(srcs pretend_devices.c no_pairing.c)

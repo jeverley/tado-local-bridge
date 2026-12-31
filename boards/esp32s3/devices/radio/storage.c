@@ -1,4 +1,4 @@
-/* The radio's records on this board (src/store.h): the partition "radio", with
+/* The radio's records on this board (radio/store.h): the partition "radio", with
  * the IB01's flash addresses mapped onto it, so that the shared code and its
  * records stay as they are. */
 #include "devlist.h"
@@ -57,7 +57,7 @@ void devlist_port_area(bool devlist) {
     (void)devlist; /* offset_of() keeps every record in its place */
 }
 
-/* --- The flash work of the board (src/radio_internal.h) -------------------------------- */
+/* --- The flash work of the board (radio/radio_internal.h) -------------------------------- */
 bool flash_boot(void) {
     const esp_partition_t *p =
         esp_partition_find_first(ESP_PARTITION_TYPE_DATA, (esp_partition_subtype_t)0x41, "radio");

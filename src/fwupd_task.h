@@ -3,7 +3,7 @@
 
 /* The update task (#24): runs the update logic of src/fwupd.h at low
  * priority, hands each flash operation to the radio task
- * (radio_update_op(), src/radio.h) and waits for it, and takes the blocks
+ * (radio_update_op(), radio/radio.h) and waits for it, and takes the blocks
  * of POST b/fw from the net task (src/server/session.c), one at a time.
  *
  * Hand-over with the net task, one block at a time:

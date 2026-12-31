@@ -11,17 +11,17 @@ RADIO_TX_ALLOWED	?= 1
 ifeq ($(filter 0 1,$(RADIO_TX_ALLOWED)),)
 $(error RADIO_TX_ALLOWED must be 0 or 1, not '$(RADIO_TX_ALLOWED)')
 endif
-# The channel of a new network (cmake/CMakeLists.txt, src/txgate.h): 10 to 27,
+# The channel of a new network (cmake/CMakeLists.txt, radio/txgate.h): 10 to 27,
 # default 26, as tado's own bridge. A network that the bridge already has keeps
 # its channel, whatever the image was built with.
 RADIO_NET_CHANNEL	?= 26
-# Radio access mode (stage S4, #80; src/psa.h, cmake/CMakeLists.txt): 1
+# Radio access mode (stage S4, #80; radio/psa.h, cmake/CMakeLists.txt): 1
 # polite spectrum access, 0 the 1 % duty cycle. On by default.
 RADIO_PSA		?= 1
 ifeq ($(filter 0 1,$(RADIO_PSA)),)
 $(error RADIO_PSA must be 0 or 1, not '$(RADIO_PSA)')
 endif
-# Frame Pending follow-ups (#76, S3-5; src/csl.h, cmake/CMakeLists.txt):
+# Frame Pending follow-ups (#76, S3-5; radio/csl.h, cmake/CMakeLists.txt):
 # 1 sends a device's next queued frame right after its Enhanced ACK to a
 # frame with Frame Pending, without a train; 0 sends every frame behind a
 # train. On by default.
@@ -134,7 +134,7 @@ OPENCM3_LIB		:= vendor/libopencm3/lib/libopencm3_$(FAMILY).a
 all: build
 build: $(FIRMWARE)
 
-SRCS := $(shell find src bridge -name '*.[ch]' -or -name '*.[ch]pp')
+SRCS := $(shell find src radio common bridge -name '*.[ch]' -or -name '*.[ch]pp')
 format: $(addsuffix .format, $(SRCS))
 
 %.format: %

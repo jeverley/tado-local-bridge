@@ -1,4 +1,4 @@
-/* Host tests for the transmit functions of the radio driver, src/cc110l.c
+/* Host tests for the transmit functions of the radio driver, radio/cc110l.c
  * (#17), with the transmitter switched ON, against a simulated CC110L
  * (cc110l_model.h). The question each test asks is what reaches the chip:
  * an STX strobe, on which carrier by the chip's own registers, with which
@@ -13,8 +13,8 @@
  * The gate knows channels, the driver registers: that a frame goes out on our
  * network's own carrier and nowhere else, whatever registers moved it, is tested
  * here, by the simulated chip's carrier. */
-#include "../../src/cc110l.c"
-#include "../../src/txrules.c"
+#include "../../radio/cc110l.c"
+#include "../../radio/txrules.c"
 
 #include "cc110l_model.h"
 #include "test.h"
@@ -30,7 +30,7 @@ _Static_assert(RADIO_TX_ALLOWED == 1,
 #define MIN_US   60000000u
 
 #if RADIO_PSA
-/* In a PSA build (src/psa.h) the scripted tests let Toff pass before each
+/* In a PSA build (radio/psa.h) the scripted tests let Toff pass before each
  * new frame, ACK read-back or beacon unless a frame of ours is still on the
  * air (those tests look at RADIO_TX_BUSY), so that each one is a transmission
  * of its own and the guard is what they test. The calls in parentheses,
@@ -72,7 +72,7 @@ static const uint8_t key_bytes[CCM_KEY_LEN] = {
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
 static struct ccm_key key;
 
-/* The carrier registers of src/radio_bringup.c's table, on channel ch; MCSM1 and
+/* The carrier registers of radio/radio_bringup.c's table, on channel ch; MCSM1 and
  * PKTCTRL0 as there, because the driver's guard looks at them. */
 static uint8_t table[CC_NUM_CONFIG_REGS];
 
@@ -1365,7 +1365,7 @@ static struct {
 static unsigned emit_head, emit_n;
 static uint64_t emit_sum, emit_max;
 
-/* PSA builds (src/psa.h): every STX keeps the polite access rules, by the
+/* PSA builds (radio/psa.h): every STX keeps the polite access rules, by the
  * driver's own stamp (tx_start_us, just before the STX) and the airtime
  * charge as each frame's end. A frame of the task less than
  * PSA_TDISREGARD_US after a frame of the task continues its transmission,
@@ -1455,7 +1455,7 @@ emitted(const uint8_t *f, size_t len, bool is_ack, uint32_t prep_us, size_t answ
      * can add at the edge of the hour; far below 1 % (36 s). */
     CHECK(emit_sum <= AIRTIME_BUDGET_US + 2u * AIRTIME_FRAME_US(MAC_FRAME_MAX));
     /* The regulatory cap: 1 % of the hour, 36 s; with polite spectrum
-     * access 100 s (src/airtime.h). */
+     * access 100 s (radio/airtime.h). */
     CHECK(emit_sum <= (RADIO_PSA ? 100000000u : 36000000u));
 }
 
@@ -1638,7 +1638,7 @@ static void test_random(void) {
            (unsigned long long)emit_max);
 }
 
-/* --- Polite access (stage S4, #78-#83; src/psa.h) -------------------------------- */
+/* --- Polite access (stage S4, #78-#83; radio/psa.h) -------------------------------- */
 #define RSSI_RAW(dbm) ((uint8_t)(int8_t)(((dbm) + 74) * 2))
 
 /* Until Toff has passed since our last transmission's charged end. */
@@ -1816,7 +1816,7 @@ static void test_psa_rules(void) {
     check_clean();
 }
 
-/* Dialogues (src/psa.h PSA_TON_DLG_US): within
+/* Dialogues (radio/psa.h PSA_TON_DLG_US): within
  * Toff a PSA build sends an Enhanced ACK only if it continues a dialogue
  * with the device it answers, up to 4 s from the dialogue's start; Toff
  * after the dialogue still holds back every other transmission. A 1 %
@@ -2080,7 +2080,7 @@ static void test_dialogue(void) {
 }
 
 #if RADIO_PSA && RADIO_FP_COALESCE
-/* The Frame Pending follow-up in a dialogue (src/cc110l.h
+/* The Frame Pending follow-up in a dialogue (radio/cc110l.h
  * radio_tx_followup(); #76): within Toff only
  * the marked frame, a unicast Data frame not for pairing, to the device
  * of the dialogue, after a Data frame of ours to it with Frame Pending,
@@ -2286,7 +2286,7 @@ static void test_ack_listen(void) {
     CHECK_EQ(cc110l_ack_fire_from_isr(), CC_ACK_SENT);
     model_air(300);
     CHECK_EQ(chip.stx_count, 2);
-    /* A read that takes too long leaves a gap in the listen (src/cca.h):
+    /* A read that takes too long leaves a gap in the listen (radio/cca.h):
      * busy. (The deadline, CC_ACK_LATE, is a second line behind it: with
      * every sample at most CCA_GAP_MAX_US apart up to the verdict, the STX
      * cannot come later than it.) */

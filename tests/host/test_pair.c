@@ -1,4 +1,4 @@
-/* Host tests for src/pair.c (#19, #62): the Beacon Request check and the
+/* Host tests for radio/pair.c (#19, #62): the Beacon Request check and the
  * Enhanced Beacon against freedo's vectors, the d/pair message byte for
  * byte, and the window: any device or the named one, one exchange at a
  * time, several devices in one window, limits, expiry, d/pair timing and

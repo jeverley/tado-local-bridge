@@ -1,5 +1,5 @@
 /* The framework's storage (bridge/include/board_interface.h) on the bridge's
- * external flash: its three areas of src/flash_layout.h, through src/store.h,
+ * external flash: its three areas of src/flash_layout.h, through radio/store.h,
  * with the flash driver's writes allowed in the one area alone
  * (src/mx25r.h). Radio task only. */
 #include "board_interface.h"

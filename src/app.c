@@ -48,7 +48,7 @@ static TaskHandle_t h_radio, h_net, h_hk;
 
 static void radio_task(void *arg) {
     (void)arg;
-    radio_task_run(); /* src/radio.c; owns SPI1, checks in with the watchdog */
+    radio_task_run(); /* radio/radio.c; owns SPI1, checks in with the watchdog */
 }
 
 static void net_task(void *arg) {
@@ -89,7 +89,7 @@ static void housekeeping_task(void *arg) {
     uint32_t   loops      = 0;
     TickType_t next_kick  = xTaskGetTickCount() + pdMS_TO_TICKS(KICK_MS);
     /* The factory reset needs a release first: held from power-on (or PB10
-     * stuck low) it never fires (src/button.h). */
+     * stuck low) it never fires (common/button.h). */
     button_init(&reset, true);
     button_init(&pair, false);
 

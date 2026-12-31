@@ -18,7 +18,7 @@
  * runner never touches an operation the poster has given up.
  *
  * Why the limit (#24 review finding M1): if the radio task never reaches
- * its loop (radio_configure() failing, src/radio.c), no operation is ever
+ * its loop (radio_configure() failing, radio/radio.c), no operation is ever
  * claimed. Without the limit the update task waited for ever in
  * fwupd_init(), never confirmed and never restarted. */
 
@@ -34,7 +34,7 @@ struct fwupd_op;
 bool handoff_run(struct fwupd_op *op, uint32_t wait_ms);
 
 /* Runner. An operation is posted and not yet claimed, or claimed and not
- * yet finished (the coordinator is held meanwhile, src/radio.c). */
+ * yet finished (the coordinator is held meanwhile, radio/radio.c). */
 bool handoff_pending(void);
 /* Runner. Take the posted operation for running; NULL if there is none
  * (or the poster withdrew it a moment ago). */

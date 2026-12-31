@@ -1,4 +1,4 @@
-/* The radio's SPI bus on the ESP32-S3: that of src/spi1.h, with the radio alone on it.
+/* The radio's SPI bus on the ESP32-S3: that of radio/spi1.h, with the radio alone on it.
  *
  * The SPI hardware is used directly and polled: ESP-IDF's driver takes locks,
  * and an answer to a device is sent from the interrupt. This file is in internal RAM

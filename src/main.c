@@ -48,7 +48,7 @@ int main(void) {
     timebase_init();
     faults_init();
     log_init();
-    /* One log line holds 191 characters (src/log_fmt.h). The variant comes from
+    /* One log line holds 191 characters (common/log_fmt.h). The variant comes from
      * the build's switches themselves (RADIO_TX_ALLOWED, the CMake option),
      * not from this text; "fw" is the image descriptor's fw_version (the
      * FW_VERSION build option, src/image_desc.c). */
@@ -59,7 +59,7 @@ int main(void) {
         RADIO_TX_ALLOWED,
         TXGATE_NEW_CHANNEL,
         RADIO_TX_ALLOWED ? "on" : "switched off");
-    /* The radio access mode (RADIO_PSA, src/psa.h, #80). */
+    /* The radio access mode (RADIO_PSA, radio/psa.h, #80). */
 #if RADIO_PSA
     LOG("tado-bridge: radio access POLITE SPECTRUM ACCESS (RADIO_PSA 1): %lu s per hour, Toff "
         "%lu ms, Ton %lu ms, listen %d dBm, listen before the Enhanced ACK",
@@ -72,7 +72,7 @@ int main(void) {
         (unsigned long)(AIRTIME_BUDGET_US / 1000000u),
         PSA_CCA_BUSY_DBM);
 #endif
-    /* Frame Pending follow-ups (RADIO_FP_COALESCE, src/csl.h, #76; on by
+    /* Frame Pending follow-ups (RADIO_FP_COALESCE, radio/csl.h, #76; on by
      * default). */
 #if RADIO_FP_COALESCE
     LOG("tado-bridge: frame pending follow-ups: on (RADIO_FP_COALESCE 1): a device's next "
@@ -130,7 +130,7 @@ int main(void) {
     app_create_tasks();
 
     /* Watchdog last, right before the scheduler: 2.0-5.6 s timeout
-     * (src/watchdog.h), kicked only by the housekeeping task. */
+     * (common/watchdog.h), kicked only by the housekeeping task. */
     watchdog_start();
     LOG("watchdog: IWDG started, /%d reload %d (2.0-5.6 s), frozen while halted",
         WDG_PRESCALER_DIV,

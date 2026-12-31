@@ -1,6 +1,6 @@
 /* The SX1262's pins beside its bus and its interrupt, on an ESP32-S3: the functions of
- * src/sx1262.h. Which pins, says the board (../../variants/). In internal RAM (linker.lf). Nothing
- * here has run on a real board. */
+ * radio/sx1262.h. Which pins, says the board (../../variants/). In internal RAM (linker.lf).
+ * Nothing here has run on a real board. */
 #include "log.h"
 #include "radio_pins.h"
 #include "sx1262.h"

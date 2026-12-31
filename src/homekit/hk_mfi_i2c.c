@@ -56,7 +56,7 @@ void hk_mfi_bus_init(void) {
 
 /* The net task waits here while the chip wakes or signs, up to
  * HK_MFI_RETRY_MS a transfer: it checks in, so the watchdog (2 s at the
- * least, src/watchdog.h) never sees it as stuck. */
+ * least, common/watchdog.h) never sees it as stuck. */
 void hk_mfi_port_wait_ms(unsigned ms) {
     watchdog_checkin(WDG_NET);
     vTaskDelay(pdMS_TO_TICKS(ms) ? pdMS_TO_TICKS(ms) : 1u);

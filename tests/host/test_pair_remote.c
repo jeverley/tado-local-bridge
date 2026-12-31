@@ -1,4 +1,4 @@
-/* Host tests for src/pair_remote.c: a request for the pairing window (#40),
+/* Host tests for radio/pair_remote.c: a request for the pairing window (#40),
  * from the net task to the radio task: its hand-over, the window's length and
  * the texts of the outcomes. */
 #include "pair_remote.h"

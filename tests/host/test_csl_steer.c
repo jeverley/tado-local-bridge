@@ -1,5 +1,5 @@
 /* Host tests for the wake train phase and the drift estimate,
- * src/csl_steer.h (#91). */
+ * radio/csl_steer.h (#91). */
 #include "csl_steer.h"
 
 #include "csl.h"
@@ -10,7 +10,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-/* The constants against the bench values (src/csl_steer.h). */
+/* The constants against the bench values (radio/csl_steer.h). */
 static void test_constants(void) {
     CHECK_EQ(CSL_STEER_FRAME_US, 3680u); /* 23 bytes x 160 us */
     CHECK_EQ(CSL_STEER_STEP_US, 4058u);
@@ -62,7 +62,7 @@ static void test_shift_every_phase(void) {
 
 /* A train from (sample - guard - shift) to (sample + guard): the whole
  * guard each side, and at most one wake-up frame more than the unsteered
- * one, by its cost (src/csl.h: span / CSL_WAKE_AIR_US + 2 frames) as by
+ * one, by its cost (radio/csl.h: span / CSL_WAKE_AIR_US + 2 frames) as by
  * frames on the air at the step. */
 static void test_coverage(void) {
     for (uint64_t age_s = 0; age_s <= 20000u; age_s += 37u) {
@@ -81,7 +81,7 @@ static void test_coverage(void) {
                 uint32_t on0 = (plain + CSL_STEER_STEP_US - 1u) / CSL_STEER_STEP_US;
                 CHECK(on <= on0 + 1u);
                 /* The coordinator's bound with the shift's worst case
-                 * (src/csl.c schedule()): never below the real span. */
+                 * (radio/csl.c schedule()): never below the real span. */
                 CHECK(2u * g + CSL_STEER_STEP_US - 1u >= span);
             }
         }
@@ -317,7 +317,7 @@ static void test_drift_on_grid(void) {
     CHECK(!csl_drift_on_grid(-500001, UINT32_MAX));
 }
 
-/* The wide retry's phase (#91, src/csl_steer.h "Retry phase"): every
+/* The wide retry's phase (#91, radio/csl_steer.h "Retry phase"): every
  * offset gives CSL_STEER_RETRY_PHASE_US, so CSL_STEER_RETRY_TARGET_US on
  * the air; and over every prediction error e (the device's sample less the
  * prediction, the same for both attempts within a change d of up to

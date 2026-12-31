@@ -1,4 +1,4 @@
-/* Host tests for the identity record (#21, src/store.c): validation and
+/* Host tests for the identity record (#21, radio/store.c): validation and
  * payload layout, loading from a stock image, slot choice, bit flips, a
  * newest record that is refused, and a power cut at every step of a write
  * (as the provisioning tool, tools/identity/, performs it). Version 2 with

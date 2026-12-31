@@ -374,7 +374,7 @@ static void test_serials(void) {
     CHECK(!bridge_device_serial_get(BRIDGE_DEVICES_MAX, buf, sizeof buf));
     /* The serial is the device list's: a slot cleared in the model keeps
      * it, and the device list forgets it when the slot goes to another
-     * device (src/devlist.c). */
+     * device (radio/devlist.c). */
     CHECK(device_clear(1) && bridge_device_serial_get(1, buf, sizeof buf));
 
     /* Learning a shown device's serial changes the configuration once;

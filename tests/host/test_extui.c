@@ -1,4 +1,4 @@
-/* Host tests for src/extui.c (#65 step 2): the z/extui read and write byte
+/* Host tests for radio/extui.c (#65 step 2): the z/extui read and write byte
  * for byte against freedo's builders (vectors_freedo.h, freedo f6ded80),
  * the endpoint text, the decision whether to write (freedo's cases of
  * tado/extui_read_test.go at 9dcb9b8), and the exchanges: when a read is

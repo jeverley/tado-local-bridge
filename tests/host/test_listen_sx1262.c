@@ -1,5 +1,5 @@
 /* The listener on an SX1262 (boards/esp32s3/listener/listen_sx1262.c) with the real driver
- * (src/sx1262.c, vendor/sx126x_driver), on the simulated chip. Its loop never ends, so a test
+ * (radio/sx1262.c, vendor/sx126x_driver), on the simulated chip. Its loop never ends, so a test
  * leaves it from ulTaskNotifyTake(). */
 #include "log.h"
 #include "phy.h"

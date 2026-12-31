@@ -1,5 +1,5 @@
 /* Server record provisioning tool (#93), host side. Builds the server
- * record (src/store.h store_srv_*) with the firmware's own src/store.c,
+ * record (radio/store.h store_srv_*) with the firmware's own radio/store.c,
  * against an image of the two server record sectors read from the bridge,
  * so the record is written by the same code and rules as the firmware's
  * records: CRC-32, seq, A/B slots, the older or invalid slot erased and

@@ -1,4 +1,4 @@
-/* Host tests for src/button.c: debounce and long press of the factory
+/* Host tests for common/button.c: debounce and long press of the factory
  * reset and pair buttons (P6, #19). One poll is 10 ms (src/app.c). */
 #include "button.h"
 

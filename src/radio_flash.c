@@ -4,8 +4,8 @@
  * (#59, src/server/etag.h), and serving the receiver from inside flash work
  * (#22, src/mx25r.h "Radio port"). The radio task owns SPI1, which the flash
  * shares with the radio. This file is the IB01's: another board has its own
- * with the same functions. Part of the radio task (src/radio.c); the state it
- * shares, src/radio_internal.h. */
+ * with the same functions. Part of the radio task (radio/radio.c); the state it
+ * shares, radio/radio_internal.h. */
 #include "radio.h"
 
 #include "radio_cc110l.h"
@@ -81,9 +81,9 @@ void flash_check(void) {
  * by the update task through src/handoff.c, run by this task's loop as
  * flash work (update_op_run() below). The hand-over has a time limit
  * (#24 review M1): an operation this task has not claimed after
- * RADIO_UPDATE_OP_WAIT_MS (src/radio.h, 10 s) is withdrawn and never runs,
+ * RADIO_UPDATE_OP_WAIT_MS (radio/radio.h, 10 s) is withdrawn and never runs,
  * so the update task never waits for ever on a loop that does not run
- * (radio_configure() failing, src/radio.c). The limit is well above the longest
+ * (radio_configure() failing, radio/radio.c). The limit is well above the longest
  * wait in normal operation: the transaction in flight (at most a 1 s wait
  * for its sample, a 1 s train and the ACK window, docs/boards/ib01/design.md "Flash
  * work and the coordinator") plus one store write before the operation.

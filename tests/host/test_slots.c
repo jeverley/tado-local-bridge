@@ -1,6 +1,6 @@
 /* What is kept by a device's slot when the slot goes to another device: the
- * device list (src/devlist.c), the radio task's link layer and z/extui
- * (src/link.c, src/extui.c) and the net task's neighbours
+ * device list (radio/devlist.c), the radio task's link layer and z/extui
+ * (radio/link.c, radio/extui.c) and the net task's neighbours
  * (bridge/core/members.c), all of them real, over test_link.c's radio. */
 #define TEST_REAL_DEVLIST 1
 #define main              link_main
@@ -30,7 +30,7 @@ bool store_port_erase(uint32_t addr) {
     (void)addr;
     return false;
 }
-/* As src/board/devices.c. */
+/* As radio/devices.c. */
 bool board_device_get(unsigned slot, struct board_device *out) {
     struct devlist_slot s;
     if (!devlist_slot(slot, &s)) {
@@ -137,7 +137,7 @@ int main(void) {
     devlist_publish();
     members_init(&nbr);
 
-    /* An address without tado's prefix, which src/mac.c never gives, is not listed. */
+    /* An address without tado's prefix, which radio/mac.c never gives, is not listed. */
     static const uint8_t other[8] = {1, 2, 3, 4, 5, 6, 7, 0};
     uint8_t              ip[16];
     relay_ipv6_from_wire(other, ip);

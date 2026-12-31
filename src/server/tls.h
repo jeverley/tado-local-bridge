@@ -11,7 +11,7 @@
  * settings"): one connection at a time, ECDHE-ECDSA-AES128-GCM-SHA256 on
  * P-256, server certificate verified against the built-in trust anchor and
  * the server's name or address. Net task only, like lwIP (NO_SYS) and the
- * DRBG (src/rng.h): no locking.
+ * DRBG (common/rng.h): no locking.
  *
  * The handshake runs one mbedTLS step per tls_poll() call, so the net task
  * can service the ENC28J60, lwIP timers and the watchdog between the P-256

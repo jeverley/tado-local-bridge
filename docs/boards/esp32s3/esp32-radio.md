@@ -95,15 +95,15 @@ From freedo's measurements, for this board only:
 
 | Files | Lines | On the ESP32-S3 |
 | :--- | ---: | :--- |
-| Protocol: `mac`, `ccm`, `lowpan`, `csl`, `link`, `relay`, `pair`, `txgate`, `devlist`, `store` and 14 more in `src/` | 9,737 | As they are. All 24 build and run in the emulator **[V]** |
+| Protocol: `mac`, `ccm`, `lowpan`, `csl`, `link`, `relay`, `pair`, `txgate`, `devlist`, `store` and 14 more in `radio/` | 9,737 | As they are. All 24 build and run in the emulator **[V]** |
 | `txrules.c`, what may be sent and when | 430 | Shared by every radio chip |
 | `cc110l.c`, the chip's driver with the transmit guard | 1,067 | Builds as it is **[V]**, and needs only an SPI and a clock underneath |
 | `radio.c`, `radio_rx.c`, `radio_csl.c`, `radio_pair.c` | 1,973 | Shared by every radio chip. They reach the chip through `radio_chip.h` |
 | `radio_bringup.c`, `radio_cc110l_rx.c`, `radio_cc110l_tx.c` | 1,015 | The CC110L's and CC1101's part, shared by both boards. The pins, interrupts and critical sections are behind a small header that each board has, `radio_pins.h` |
-| `board/devices.c` | 146 | Shared: what the radio gives the framework |
+| `devices.c` | 146 | Shared: what the radio gives the framework |
 | `radio_flash.c`, `spi1.c`, `timebase.c` | | The IB01's alone. This board has its own in `boards/esp32s3/devices/radio/`: `bus.c` (SPI), `cc1101.c` (its signal pins), `storage.c`, `support.c` (clock, log, watchdog) and `start.c`, about 500 lines |
 
-**One copy, used where it is.** The ESP32-S3 build names the files in `src/`. A copy would mean fixing every fault twice. They can move to a folder of their own when the framework gets its own repository.
+**One copy, used where it is.** The files are in `radio/` since 2026-12-31, and both boards build them there. A copy would mean fixing every fault twice. `board.h` and `flash_layout.h`, which some of them read, are still the IB01's in `src/`.
 
 **The CC1101 is the CC110L's larger relative.** The registers and commands we use are the same (`boards/ib01/datasheets/cc110l-vs-cc1101.md`), and freedo talks to tado devices with one. Three things need checking against the CC1101's datasheet:
 
@@ -206,7 +206,7 @@ The time to answer is measured without answering: everything runs up to the comm
 | # | Question | Recommendation |
 | :--- | :--- | :--- |
 | 1 | PSRAM required? | To send, yes: it costs little and removes the hardest part. To listen, no (built 2026-12-28) |
-| 2 | One copy of the radio code? | Yes, shared from `src/` |
+| 2 | One copy of the radio code? | Yes, shared, in `radio/` since 2026-12-31 |
 | 3 | **Which address does the bridge use?** The radio's addresses assume tado's own prefix, so the board cannot simply use its Wi-Fi address | For a test network, one made up under that prefix, as freedo does. To take over from an IB01, that bridge's own, with the IB01 switched off for good. Before step 4 |
 | 4 | How to see what we send, with no bench | A second CC1101 as receiver for step 3. It cannot show weak signals on other channels, which an SDR can |
 

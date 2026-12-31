@@ -4,7 +4,7 @@
  * "d/config write". */
 #include "coordinator/request.h"
 #include "coordinator/utc_clock.h"
-#include "board/coord_sntp.h"
+#include "coord_sntp.h"
 
 #include "test.h"
 

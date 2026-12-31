@@ -202,7 +202,7 @@ static void test_accessories(void) {
 
     /* The ADK's own checks, which HAPAccessoryServerStartBridge() asserts,
      * on every zone and device accessory; each aid is its slot's under its
-     * generation and no other accessory's (src/devlist.h: a reused slot
+     * generation and no other accessory's (radio/devlist.h: a reused slot
      * takes its other generation; zone_add() the same). */
     for (unsigned gen = 0; gen < 2u; gen++) {
         for (uint8_t d = 0; d < BRIDGE_DEVICES_MAX; d++) {
@@ -331,7 +331,7 @@ static void test_reads_and_events(void) {
           && strcmp(str, "SU0000000063") == 0);
     CHECK(read_string(a7, 0x05, str, sizeof str) == kHAPError_None
           && strcmp(str, "tado Smart Radiator Thermostat VA1234567807") == 0);
-    memset(port_serials[63], 0, 8); /* the slot went to another device (src/devlist.c) */
+    memset(port_serials[63], 0, 8); /* the slot went to another device (radio/devlist.c) */
     device_clear(63);
     device_zone_set(63, 5, BRIDGE_KIND_SENSOR);
     CHECK(read_string(a7, 0x05, str, 8) == kHAPError_OutOfResources); /* too small a buffer */

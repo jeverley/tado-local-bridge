@@ -1,4 +1,4 @@
-/* Host tests for the config ETag record (#59): src/store.c store_etag_*()
+/* Host tests for the config ETag record (#59): radio/store.c store_etag_*()
  * against a NOR flash model with power cuts, failing programs and erases,
  * and src/server/etag.c, the hand-over between the net task and the radio task
  * with its write gap. Checked: the record's bytes; nothing is written when

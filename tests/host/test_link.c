@@ -1,4 +1,4 @@
-/* Host tests for src/link.c (#17): nothing happens without a key, uplinks
+/* Host tests for radio/link.c (#17): nothing happens without a key, uplinks
  * reach the queue for the net task, downlinks reach the coordinator, the
  * uplink queue fills without overflowing, Router Advertisements. */
 #include "link.h"
@@ -23,7 +23,7 @@ static struct ccm_key key;
 static const uint8_t  own[8] = {0x10, 0x20, 0x30, 0x40, 0x50, 0xC5, 0x1B, 0x00};
 static const uint8_t  dev[8] = {0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xC5, 0x1B, 0x00};
 
-/* --- The device list (#61, src/devlist.h): what link.c hands it --------------- */
+/* --- The device list (#61, radio/devlist.h): what link.c hands it --------------- */
 static unsigned dl_calls;
 static uint8_t  dl_ipv6[16];
 static bool     dl_paired;
@@ -40,7 +40,7 @@ static bool     dl_gen[64];
 static bool     dl_take = true;
 static uint8_t  dl_take_log[8][16];
 static unsigned dl_take_calls;
-#ifndef TEST_REAL_DEVLIST /* test_slots.c has src/devlist.c itself */
+#ifndef TEST_REAL_DEVLIST /* test_slots.c has radio/devlist.c itself */
 /* The list itself: what it has heard, in order, 64 at most. */
 static uint8_t  dl_list[64][16];
 bool devlist_has(const uint8_t ipv6[16]) {
@@ -110,7 +110,7 @@ static void list_add(const uint8_t iid[8]) {
 }
 #endif
 
-/* --- Airtime of the last hour (src/link.h port), for the z/extui gate ---------- */
+/* --- Airtime of the last hour (radio/link.h port), for the z/extui gate ---------- */
 /* What link_poll() sees (the z/extui requests' gate) and, unless
  * sim_airtime_rx_us is set (not -1), what a frame's handling sees (the
  * zone relay's gate, #65 review L4). */
@@ -151,7 +151,7 @@ bool csl_port_seq_seed(uint8_t *seed) {
     *seed = 1;
     return true;
 }
-/* The coordinator's view of the hour's airtime (src/csl.h "Airtime
+/* The coordinator's view of the hour's airtime (radio/csl.h "Airtime
  * admission"), apart from the link's gates above so that those tests do
  * not hold the coordinator back. */
 static uint32_t sim_csl_airtime_us;
@@ -167,7 +167,7 @@ bool csl_port_send_cca_busy(void) {
 }
 /* The driver's rules for frames of ours (tests/host/drv_model.h, #90):
  * Toff from the last frame's charged end, as csl_port_tx_free_at() of
- * src/radio_csl.c gives it (a PSA build only asks), and the Toff and Ton
+ * radio/radio_csl.c gives it (a PSA build only asks), and the Toff and Ton
  * refusals, which none of these tests should meet. Test Toff itself:
  * tests/host/test_csl.c. */
 static struct drv_model drv;
@@ -178,7 +178,7 @@ uint64_t                csl_port_tx_free_at(void) {
     return drv_free_at(&drv, now_us);
 }
 #if RADIO_PSA && RADIO_FP_COALESCE
-/* The Frame Pending follow-up's Toff (src/csl.h csl_port_fp_free_at(),
+/* The Frame Pending follow-up's Toff (radio/csl.h csl_port_fp_free_at(),
  * built by default since 2026-12-19, #76): this model does not track the
  * dialogue (drv_task_frame() is not called here), so a follow-up waits out
  * Toff as every other frame. The dialogue reading itself: test_csl.c,
@@ -724,7 +724,7 @@ static void test_pairing(uint32_t *now_ms) {
     sim_pan = MAC_PAN_TADO;
 }
 
-/* d/pair's datagram id in src/link.c (ID_DPAIR). */
+/* d/pair's datagram id in radio/link.c (ID_DPAIR). */
 #define TEST_ID_DPAIR 0xFFFEu
 
 /* The reports of datagram id from rep_log[from] on: how many, and copies
@@ -770,7 +770,7 @@ static void test_ra_collapse(uint32_t *now_ms) {
         n = mac_build_broadcast(
             &key, f, sizeof f, false, (uint8_t)(0x62 + k), dev, 0x6002u + k, rs, sizeof rs);
         CHECK_EQ(link_on_frame(f, n, true, now_us, *now_ms), LINK_RX_BROADCAST);
-        run_ms(now_ms, 11000u); /* the 10 s hold-off (src/link.c RA_HOLDOFF_MS) */
+        run_ms(now_ms, 11000u); /* the 10 s hold-off (radio/link.c RA_HOLDOFF_MS) */
     }
     CHECK_EQ(csl_broadcasts_queued(), 1);
     CHECK_EQ(link_stats()->ra_queued, ras + 1u);
@@ -782,7 +782,7 @@ static void test_ra_collapse(uint32_t *now_ms) {
     CHECK_EQ(n_bcast, before + 1u);
     n = mac_build_broadcast(&key, f, sizeof f, false, 0x66, dev, 0x6006, rs, sizeof rs);
     CHECK_EQ(link_on_frame(f, n, true, now_us, *now_ms), LINK_RX_BROADCAST);
-    run_ms(now_ms, 11000u); /* the 10 s hold-off (src/link.c RA_HOLDOFF_MS) */
+    run_ms(now_ms, 11000u); /* the 10 s hold-off (radio/link.c RA_HOLDOFF_MS) */
     CHECK_EQ(link_stats()->ra_queued, ras + 2u);
 }
 
@@ -1779,7 +1779,7 @@ static void test_review65_link(uint32_t *now_ms) {
     auto_ack = NULL;
     uint8_t w64[8] = {0, 0x91, 0x92, 0x93, 0x94, 0xC5, 0x1B, 0x00};
     char    t[EXTUI_TEXT_MAX];
-    for (unsigned i = 0; i < EXTUI_DEVICES; i++) { /* MEMBERS_MAX, src/link.c */
+    for (unsigned i = 0; i < EXTUI_DEVICES; i++) { /* MEMBERS_MAX, radio/link.c */
         w64[0] = (uint8_t)i;
         relay_ipv6_from_wire(w64, ip);
         list_add(ip + 8);

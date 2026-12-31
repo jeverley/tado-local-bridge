@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Host test of the radio's build options, at the three layers that check them (the
 # C headers, the Makefile and CMake): the channel of a new network
-# (RADIO_NET_CHANNEL, src/txgate.h), 26 by default and 10 to 27, the channels the
+# (RADIO_NET_CHANNEL, radio/txgate.h), 26 by default and 10 to 27, the channels the
 # limits on time on air are made for; the access mode (RADIO_PSA) and the Frame
 # Pending follow-ups (RADIO_FP_COALESCE), both on by default on every channel.
 # Nothing here builds an image: the compiler runs -fsyntax-only, make runs
@@ -23,10 +23,10 @@ cc() {
     local want="$1" pat="$2" file="$3"
     shift 3
     local rc=0
-    "$CC" -std=c11 -fsyntax-only -Wall -Wextra -Werror -Wundef -I"$ROOT/src" \
+    "$CC" -std=c11 -fsyntax-only -Wall -Wextra -Werror -Wundef -I"$ROOT/radio" -I"$ROOT/common" -I"$ROOT/src" \
         -I"$ROOT/tests/host" -I"$ROOT/vendor/mbedtls/include" \
         -DMBEDTLS_CONFIG_FILE='"mbedtls_host_config.h"' -DRADIO_TX_ALLOWED=1 \
-        "$@" "$ROOT/src/$file" >"$T/cc.txt" 2>&1 || rc=$?
+        "$@" "$ROOT/radio/$file" >"$T/cc.txt" 2>&1 || rc=$?
     if [[ $want == pass && $rc == 0 ]] || [[ $want == fail && $rc != 0 ]]; then
         if [[ -n $pat ]] && ! grep -q -- "$pat" "$T/cc.txt"; then
             bad "cc $file $*: no '$pat' in: $(head -c 400 "$T/cc.txt")"
@@ -49,7 +49,7 @@ for f in txgate.c store.c; do
     cc fail "RADIO_NET_CHANNEL comes from the build" "$f"
 done
 
-# Polite spectrum access (src/psa.h, #80) and Frame Pending coalescing (src/csl.h,
+# Polite spectrum access (radio/psa.h, #80) and Frame Pending coalescing (radio/csl.h,
 # #76): a source that includes them needs the definitions.
 cc pass "" airtime.c -DRADIO_NET_CHANNEL=26 -DRADIO_PSA=0
 cc pass "" airtime.c -DRADIO_NET_CHANNEL=26 -DRADIO_PSA=1

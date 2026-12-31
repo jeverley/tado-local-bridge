@@ -1,4 +1,4 @@
-/* Host tests for the CSL coordinator, src/csl.c (#17), against a simulated
+/* Host tests for the CSL coordinator, radio/csl.c (#17), against a simulated
  * radio and simulated sleeping devices: virtual time, frames with their
  * real airtime, devices that sample once a second with a clock error and
  * answer a Data frame with an Enhanced ACK. */
@@ -25,11 +25,11 @@
 #define BYTE_US     160u /* 50 kbps */
 /* From the port's call to the frame's preamble, so also the gap between
  * the wake-up frames of a train: 250 us here. The bridge's is 372-383 us on
- * the air by build (src/csl_steer.h CSL_STEER_GAP_US); test_phase() sets
+ * the air by build (radio/csl_steer.h CSL_STEER_GAP_US); test_phase() sets
  * tx_setup_us to that, so that its trains have the bridge's step. */
 #define TX_SETUP_US 250u
 #define ACK_TURN_US 370u /* a device answers 0.35-0.39 ms after the Data frame */
-/* Wake-up frames of a fresh short train (src/csl_guard.h: 40 ms each side;
+/* Wake-up frames of a fresh short train (radio/csl_guard.h: 40 ms each side;
  * 3.9 ms frames here) and of a fresh wide retry (twice the guard):
  * SHORT_MIN-SHORT_MAX, WIDE_MIN-WIDE_MAX (19-23 and 40-46). */
 #define SHORT_WAKES (2u * CSL_SAMPLE_GUARD_US / 3900u)
@@ -168,7 +168,7 @@ uint32_t csl_port_airtime_used_us(void) {
 }
 
 /* --- The driver and the listen as the port answers (#90) ------------------------
- * The rules of src/cc110l.c for frames of ours (tests/host/drv_model.h):
+ * The rules of radio/cc110l.c for frames of ours (tests/host/drv_model.h):
  * Toff from the last frame's charged end, Toff and Ton refusals, an
  * Enhanced ACK of ours on the air. Frames of ours outside the coordinator
  * (an Enhanced ACK, a beacon) are set with own_ack_ends(). */
@@ -187,11 +187,11 @@ static uint64_t charged_end(const struct sent *s) {
     return s->start_us + AIRTIME_FRAME_US(s->len);
 }
 
-/* As the real port (src/radio_csl.c): the driver's time left, then the
+/* As the real port (radio/radio_csl.c): the driver's time left, then the
  * clock, through the same csl_tx_free_at(). clock_creep_us: the clock
  * moves on by this much before each read, as it does on the bridge
  * between csl_step()'s now and the port's call (0: virtual time stands).
- * A 1 % build never asks (src/csl.h). */
+ * A 1 % build never asks (radio/csl.h). */
 static uint32_t clock_creep_us;
 
 uint64_t csl_port_tx_free_at(void) {
@@ -206,7 +206,7 @@ uint64_t csl_port_tx_free_at(void) {
 }
 
 #if RADIO_PSA && RADIO_FP_COALESCE
-/* As src/radio_csl.c: the lead to start_us, the driver's answer
+/* As radio/radio_csl.c: the lead to start_us, the driver's answer
  * (txrules_followup_toff_left_us(): 0 if the dialogue lets the follow-up go
  * by then, TXRULES_FOLLOWUP_SLACK_US included), then the clock. */
 static unsigned fp_free_asks;
@@ -225,10 +225,10 @@ uint64_t csl_port_fp_free_at(const uint8_t dst[MAC_EUI_LEN], size_t len, uint64_
 }
 #endif
 
-/* The listen, as src/radio_csl.c judges it: the radio task samples the
+/* The listen, as radio/radio_csl.c judges it: the radio task samples the
  * RSSI from the listen's start to its verdict, at most LISTEN_SAMPLE_US
  * apart (its LBT_SAMPLE_US), with one sample at the start and one at the
- * verdict, through src/cca.c; busy if a packet was on the air
+ * verdict, through radio/cca.c; busy if a packet was on the air
  * (channel_busy: a sync word or the RSSI), a frame of ours was on the air
  * at any time (txrules_on_air()), or cca_verdict() is not clear: the
  * listen shorter than CCA_MIN_US (begun late), a gap in the samples of
@@ -298,8 +298,8 @@ static int      train_seq = -1;
 
 static void deliver_ack(struct device *d, const uint8_t *data, size_t len, uint64_t data_end);
 
-/* In the driver's order (src/cc110l.c tx_begin()): a frame of ours still on
- * the air (waited out by the port, src/radio_csl.c send_frame(), up to 16
+/* In the driver's order (radio/cc110l.c tx_begin()): a frame of ours still on
+ * the air (waited out by the port, radio/radio_csl.c send_frame(), up to 16
  * ticks), the transmit gate, the polite access rules (Toff, Ton), the
  * listen's last sample, then the charge. A refused frame does not go out. */
 bool csl_port_send(const uint8_t *frame, size_t len, unsigned flags) {
@@ -311,7 +311,7 @@ bool csl_port_send(const uint8_t *frame, size_t len, unsigned flags) {
     }
     bool followup = false, in_dlg = false;
 #if RADIO_PSA && RADIO_FP_COALESCE
-    /* The follow-up's mark (src/csl.h CSL_SEND_FOLLOWUP): only with the
+    /* The follow-up's mark (radio/csl.h CSL_SEND_FOLLOWUP): only with the
      * listen's last sample, only on a unicast Data frame. */
     followup = (flags & CSL_SEND_FOLLOWUP) != 0u;
     flags &= ~CSL_SEND_FOLLOWUP;
@@ -339,7 +339,7 @@ bool csl_port_send(const uint8_t *frame, size_t len, unsigned flags) {
     uint32_t        extra = 0;
     enum drv_result rule  = drv_check(&drv, now_us, len, &cont, &extra);
 #if RADIO_PSA && RADIO_FP_COALESCE
-    /* The driver's dialogue reading for the follow-up (src/cc110l.c
+    /* The driver's dialogue reading for the follow-up (radio/cc110l.c
      * tx_begin()): a Toff refusal lifted for it alone. */
     if (rule == DRV_TOFF && followup && !(flags & TXGATE_PAIRING)
         && drv_followup_in_dialogue(&drv, frame + 3, len, now_us)) {
@@ -356,7 +356,7 @@ bool csl_port_send(const uint8_t *frame, size_t len, unsigned flags) {
         return false;
     }
     if (air_track) {
-        /* Span charging in a PSA build (src/cc110l.c psa_check()): a frame
+        /* Span charging in a PSA build (radio/cc110l.c psa_check()): a frame
          * that continues a transmission also pays the gap and
          * PSA_SETUP_US. */
         air_used += AIRTIME_FRAME_US(len) + extra;
@@ -997,7 +997,7 @@ static void test_limits(void) {
     CHECK(!csl_enqueue_broadcast(big, MAC_BCAST_MAX_PKT + 1, 1, 0, CSL_KEY_NETWORK));
 
     /* One job each for as many devices as there are jobs (more queues
-     * than jobs are never used, src/csl.h CSL_NEIGHBORS), then the next
+     * than jobs are never used, radio/csl.h CSL_NEIGHBORS), then the next
      * device is refused: the pool is full, with the broadcast's slot kept. */
     CHECK_EQ(CSL_NEIGHBORS, CSL_JOB_POOL + 1u);
     for (unsigned i = 0; i < CSL_JOB_POOL; i++) {
@@ -1089,7 +1089,7 @@ static void test_drift(void) {
     }
 }
 
-/* Wake train phase (#91, src/csl_steer.h), with the bridge's step
+/* Wake train phase (#91, radio/csl_steer.h), with the bridge's step
  * (tx_setup_us = CSL_STEER_GAP_US) and its lag (the ACK's end stamp late
  * by the rest of CSL_STEER_LAG_US). For every train on an anchor, short or
  * wide: the firmware's predicted sample (the anchor placed by the last ACK,
@@ -1537,7 +1537,7 @@ static uint32_t charge_of(unsigned from, unsigned to) {
 }
 
 static void test_anchor_error(void) {
-    /* Past the 30 ppm the guard allows for (src/csl_guard.h): the 40 ms
+    /* Past the 30 ppm the guard allows for (radio/csl_guard.h): the 40 ms
      * base covers another 10 ppm over an hour (+-30 ppm only while the
      * floor was 10 ms, fa9331f). */
     static const int      ppms[] = {-40, -6, 0, 25, 40};
@@ -1985,7 +1985,7 @@ static void test_quiet_for(void) {
 }
 
 /* --- Flash work and the coordinator (#22 bench finding) ------------------------
- * The radio task loop (src/radio.c radio_task_run()) as far as flash work
+ * The radio task loop (radio/radio.c radio_task_run()) as far as flash work
  * goes: on every pass the hold is set if work is due, csl_step() runs,
  * then the work runs if the gate allows it. The work takes work_us with no
  * csl_step(), as a sector erase does on the bridge (frames are still
@@ -2048,7 +2048,7 @@ static void run_loop(struct loop_sim *s, uint64_t until_us) {
     }
 }
 
-static bool gate_old(void) { /* before the fix: quiet() in src/radio.c */
+static bool gate_old(void) { /* before the fix: quiet() in radio/radio.c */
     return !csl_busy();
 }
 
@@ -2103,7 +2103,7 @@ static void test_flash_waits_for_idle(void) {
      * train's start. On the bench (#22, before stage S4) the short train
      * then started late, after the sample: 4 wake-up frames, no ACK. Since
      * S4 the port judges the listen begun there, shorter than CCA_MIN_US,
-     * busy (src/radio_csl.c, #90): nothing goes late, the train is
+     * busy (radio/radio_csl.c, #90): nothing goes late, the train is
      * deferred to a later sample, whole, at the cost of a deferral. */
     setup_waiting_job(&d);
     unsigned first = n_sent, r0 = n_reports, wakes = 0;
@@ -3035,16 +3035,16 @@ static void test_seq_many_devices(void) {
     CHECK(csl_counter() - ctr0 > 255u * 40u);
 }
 
-/* --- Airtime admission (row 46, src/csl.h "Airtime admission") --------------- */
+/* --- Airtime admission (row 46, radio/csl.h "Airtime admission") --------------- */
 #define COST_WAKE   AIRTIME_FRAME_US(MAC_WAKE_LEN)
 #define COST_FRAME  AIRTIME_FRAME_US(MAC_FRAME_MAX)
 /* The span admission charges a fresh short train: the guard each side and
- * the phase's shift at its most (#91, src/csl.c schedule()). */
+ * the phase's shift at its most (#91, radio/csl.c schedule()). */
 #define SHORT_SPAN (2u * CSL_SAMPLE_GUARD_US + CSL_STEER_STEP_US - 1u)
 /* And a fresh wide retry: twice the guard each side. */
 #define WIDE_SPAN (2u * CSL_WIDE_GUARD_FACTOR * CSL_SAMPLE_GUARD_US + CSL_STEER_STEP_US - 1u)
 #if RADIO_PSA
-/* Charged by span (src/csl.c train_cost(), #80): what the train can hold,
+/* Charged by span (radio/csl.c train_cost(), #80): what the train can hold,
  * at most PSA_TON_PLAN_US, plus PSA_SETUP_US per frame. */
 static uint32_t cost_of(uint32_t span) {
     uint32_t held = span + 2u * COST_WAKE + COST_FRAME + CSL_PSA_SLACK_US;
@@ -3380,7 +3380,7 @@ static void test_airtime_ceiling(void) {
            (unsigned long)(air_used / 1000u));
 }
 
-/* Where a train put the predicted sample (src/csl_steer.h): (fw - start)
+/* Where a train put the predicted sample (radio/csl_steer.h): (fw - start)
  * modulo the step, with start the coordinator's start_us (its first
  * frame's check, TX_SETUP_US before the frame) and fw the grid point of
  * the anchor nearest the train's Data frame, sent[data]. The anchor is
@@ -3399,7 +3399,7 @@ static uint32_t train_phase(unsigned first, unsigned data, uint64_t stamp, uint1
  * outside the 40 ms guard but inside 80 ms, is found there, whether it
  * moved earlier (before the short train) or later (after its Data frame);
  * the ACK refreshes the anchor, and the next frame has the normal guard
- * again. Since #91 the retry aims at its own phase (src/csl_steer.h
+ * again. Since #91 the retry aims at its own phase (radio/csl_steer.h
  * CSL_STEER_RETRY_PHASE_US), the first attempt and the next frame at the
  * normal one. (fa9331f's 10 ms guard left only the early case, #89.) */
 static void test_wide_retry(void) {
@@ -3459,7 +3459,7 @@ static void test_wide_retry(void) {
 }
 
 /* --- The driver's refusals and the listen's verdicts (#90) ------------------
- * The stub port answers as src/radio_csl.c over src/cc110l.c does
+ * The stub port answers as radio/radio_csl.c over radio/cc110l.c does
  * (tests/host/drv_model.h), so that these reach the coordinator. */
 
 /* The radio task held off right after the fifth wake-up frame of a short
@@ -3532,8 +3532,8 @@ static void test_toff_refusal(void) {
 #endif
 }
 
-/* The listen's verdicts other than a packet or the RSSI (src/radio_csl.c
- * csl_port_listen_busy(), src/cca.h): a listen begun at the train's start
+/* The listen's verdicts other than a packet or the RSSI (radio/radio_csl.c
+ * csl_port_listen_busy(), radio/cca.h): a listen begun at the train's start
  * (the task came back late: shorter than CCA_MIN_US), a gap in its
  * samples, a failed read, and an Enhanced ACK of ours on the air during
  * it. Each is a busy listen: nothing sent, no attempt, no frame counter
@@ -3595,7 +3595,7 @@ static void test_listen_verdicts(void) {
     }
 }
 
-/* --- Polite access (stage S4, #78-#82; src/psa.h) ----------------------------- */
+/* --- Polite access (stage S4, #78-#82; radio/psa.h) ----------------------------- */
 /* The first frame of every train is sent with CSL_SEND_CCA, in the step of
  * the listen's verdict; a busy last sample is a busy listen: nothing sent,
  * no attempt, no counter used (#78, G9). */
@@ -3924,7 +3924,7 @@ static void test_ton_cap(void) {
 }
 #endif
 
-/* --- Frame Pending coalescing (#76, src/csl.h) --------------------------------
+/* --- Frame Pending coalescing (#76, radio/csl.h) --------------------------------
  * Built with RADIO_FP_COALESCE=1 (test_csl_fp, test_csl_fp_psa, and test_csl
  * and test_csl_psa by default) and without (test_csl_nofp, test_csl_nofp_psa,
  * and every program under `make test RADIO_FP_COALESCE=0`): without, no frame

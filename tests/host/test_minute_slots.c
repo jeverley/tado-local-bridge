@@ -1,4 +1,4 @@
-/* Host tests for the minute report scheduling, src/minute_slots.h. */
+/* Host tests for the minute report scheduling, radio/minute_slots.h. */
 #include "minute_slots.h"
 
 #include "test.h"

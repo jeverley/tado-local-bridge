@@ -758,7 +758,7 @@ static void test_key(void) {
     send_msg(&pairing, valve, bridge);
     CHECK_EQ(listen_key_state(), LISTEN_KEY_NONE);
     CHECK(!listen_secret_take(&k));
-    /* As this firmware sends it (src/pair.c). */
+    /* As this firmware sends it (radio/pair.c). */
     size_t n = pair_build_coap(coap, sizeof coap, 13, (const uint8_t *)"sessions", home_key);
     CHECK_EQ(n, PAIR_COAP_LEN);
     n = lowpan_build_udp_ll(m.dg, sizeof m.dg, bridge, valve, 5683, 5683, coap, n);

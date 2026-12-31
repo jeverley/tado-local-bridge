@@ -193,13 +193,13 @@ static void block(void) {
  * test, or an image whose boot state could not be read, was not confirmed
  * within FWUPD_TEST_MAX_MS. Asked of the radio task first, which restarts
  * at a quiet moment (no flash write or frame of ours cut). If it has not
- * taken the request in RADIO_UPDATE_OP_WAIT_MS (10 s, src/radio.h), its
+ * taken the request in RADIO_UPDATE_OP_WAIT_MS (10 s, radio/radio.h), its
  * loop does not run (the radio did not come up, #24 review M1), and this
  * task restarts the MCU itself, by the same SYSRESETREQ. No flash write
  * should be under way then: the radio task's flash writes run in that same
  * loop, at the same quiet moment as the update's operations and just
- * before them, each bounded at about 1 s (src/radio.c); and the records
- * survive a cut write (src/store.h). The IWDG stays satisfied throughout:
+ * before them, each bounded at about 1 s (radio/radio.c); and the records
+ * survive a cut write (radio/store.h). The IWDG stays satisfied throughout:
  * the radio task checks in during its bring-up retries, and nothing here
  * blocks another task. */
 #define RESTART_LOG_MS 200u /* time for the debugger to read the last RTT lines */
@@ -238,7 +238,7 @@ static void task(void *arg) {
     fwupd_init((const uint8_t *)FWIMG_APP_BASE, image_size(), image_desc.fw_version, t);
     struct fwupd_info in;
     fwupd_info(&in);
-    /* One log line holds 191 characters (src/log_fmt.h): ids as 16 hex digits,
+    /* One log line holds 191 characters (common/log_fmt.h): ids as 16 hex digits,
      * their first 8 bytes. */
     char run[17], cand[17], prev[17];
     fwupd_hex(run, in.run_id, 8u);

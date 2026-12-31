@@ -1,12 +1,12 @@
-/* Host tests for the radio driver, src/cc110l.c, as a receive-only build
+/* Host tests for the radio driver, radio/cc110l.c, as a receive-only build
  * compiles it: RADIO_TX_ALLOWED=0 (`make RADIO_TX_ALLOWED=0`; the option
  * defaults to ON since 2026-11-17). tests/host/Makefile builds this
  * program and every source it links with RADIO_TX_ALLOWED=0. Whatever is
  * called, the simulated chip (cc110l_model.h) must never see a transmit
  * strobe or a byte for its TX FIFO. test_cc110l.c tests the default
  * build, transmitter on. */
-#include "../../src/cc110l.c"
-#include "../../src/txrules.c"
+#include "../../radio/cc110l.c"
+#include "../../radio/txrules.c"
 
 #include "cc110l_model.h"
 #include "test.h"

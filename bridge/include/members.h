@@ -9,7 +9,7 @@
  * the check.
  *
  * A device is one of ours while the board's device list holds it
- * (board_device_get(), src/devlist.h). It enters the list only with our
+ * (board_device_get(), radio/devlist.h). It enters the list only with our
  * network key: by pairing, or by a message that opened under the key. The
  * list is kept over restarts. A removed device stays in it until its slot
  * goes to another. One that a full list has no place for is not ours: its
@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* As many as the relay keeps (RELAY_PEERS, the owner's 64 devices,
- * docs/history/any-device-plan.md); src/board/devices.c checks they agree. */
+ * docs/history/any-device-plan.md); radio/devices.c checks they agree. */
 #define MEMBERS_MAX 64u
 
 /* ipv6 is a device of ours (link-local, its identifier listed). */

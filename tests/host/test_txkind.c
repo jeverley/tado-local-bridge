@@ -1,4 +1,4 @@
-/* Host tests for transmissions by kind, src/txkind.c (S2-2, #69). */
+/* Host tests for transmissions by kind, radio/txkind.c (S2-2, #69). */
 #include "txkind.h"
 
 #include "test.h"

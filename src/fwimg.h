@@ -5,7 +5,7 @@
  * "Self-update and first flash (#20)" and "Implementation: bootloader and
  * boot state (#24)". Shared by the bootloader (src/boot/) and the
  * application. Hardware independent: the external flash is reached through
- * store_port_* (src/store.h), SHA-256 comes from mbedTLS.
+ * store_port_* (radio/store.h), SHA-256 comes from mbedTLS.
  *
  * Internal flash (rm0383.txt:2023-2031): sectors 0-3 (64 KB) hold the
  * bootloader, sectors 4-7 (64 + 3 x 128 KB) the application.
@@ -86,7 +86,7 @@ bool fwimg_hdr_parse(const uint8_t raw[FWIMG_HDR_LEN], struct fwimg_hdr *out);
 bool fwimg_slot_verify(uint32_t slot, struct fwimg_hdr *out);
 
 /* --- Boot state record (FLASH_BOOT_A / FLASH_BOOT_B) ------------------------ */
-/* A slotted record (src/store.h): magic "BOT1", version 1, payload:
+/* A slotted record (radio/store.h): magic "BOT1", version 1, payload:
  * state u8 | tries u8 | 0 u16 | cand_id[16] | prev_id[16]. */
 #define FWIMG_BOOT_MAGIC   0x31544F42u /* "BOT1" */
 #define FWIMG_BOOT_VERSION 1u

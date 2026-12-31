@@ -1,18 +1,18 @@
 /* The radio driver's rules for frames of ours, as the host tests' coordinator
- * ports need them (#90): what src/cc110l.c refuses and what it reports, so
+ * ports need them (#90): what radio/cc110l.c refuses and what it reports, so
  * that a stub port answers the coordinator as the bridge's port does
- * (src/radio_csl.c over src/cc110l.c). The PSA Toff livelock of 2026-12-16
+ * (radio/radio_csl.c over radio/cc110l.c). The PSA Toff livelock of 2026-12-16
  * (fixed in 5b066f3) passed the host tests because the stub's answers were
  * not the driver's; docs/radio-runtime.md.
  *
  * Modelled, each from the driver:
  *   - the last frame of ours on the air (last_emission()): its stamp, just
  *     before its STX, and its charged end, the stamp plus
- *     AIRTIME_FRAME_US(len) (src/airtime.h), from which Toff counts; not
+ *     AIRTIME_FRAME_US(len) (radio/airtime.h), from which Toff counts; not
  *     the end of the frame on the air, which comes earlier;
  *   - txrules_toff_left_us(): Toff left after that end, 0 once it is over;
  *     and csl_port_tx_free_at() of the port built on it with the same
- *     csl_tx_free_at() (src/csl.h);
+ *     csl_tx_free_at() (radio/csl.h);
  *   - psa_check(): a frame of the task less than PSA_TDISREGARD_US less
  *     PSA_SETUP_US after the task's own last frame continues its
  *     transmission (a wake-up train), is refused for Ton (RADIO_TX_TON) if the
@@ -47,8 +47,8 @@
 #include <stdint.h>
 #include <string.h>
 
-/* src/cc110l.c TX_MARGIN_US; the port's wait for a frame of ours still on
- * the air (src/radio_csl.c send_frame(): 16 ticks of 1 ms). */
+/* radio/cc110l.c TX_MARGIN_US; the port's wait for a frame of ours still on
+ * the air (radio/radio_csl.c send_frame(): 16 ticks of 1 ms). */
 #define DRV_TX_MARGIN_US 2000u
 #define DRV_BUSY_WAIT_US 16000u
 
@@ -65,7 +65,7 @@ struct drv_model {
     /* PSA: the longest transmission checked for Ton, from its first stamp
      * to a frame's charged end, by the driver's own measure. */
     uint32_t ton_max_us;
-    /* The dialogue (src/cc110l.c dlg_valid, dlg_fp, dlg_peer,
+    /* The dialogue (radio/cc110l.c dlg_valid, dlg_fp, dlg_peer,
      * dlg_start_us) and the follow-ups it let go within Toff. */
     bool     dlg_valid, dlg_fp;
     uint8_t  dlg_peer[8];
@@ -98,7 +98,7 @@ static inline uint32_t drv_toff_left(struct drv_model *m, uint64_t now) {
     return 0;
 }
 
-/* csl_port_tx_free_at() of src/radio_csl.c: the time left first, then the
+/* csl_port_tx_free_at() of radio/radio_csl.c: the time left first, then the
  * clock (*now, which the caller may move on in between, as the bridge's
  * clock runs), through the firmware's csl_tx_free_at(). */
 static inline uint64_t drv_free_at(struct drv_model *m, uint64_t now) {
@@ -187,7 +187,7 @@ static inline void drv_own_ack_in_dialogue(struct drv_model *m, uint64_t end_us)
     m->stamp_us = end_us - AIRTIME_FRAME_US(MAC_ACK_LEN);
 }
 
-/* src/cc110l.c followup_in_dialogue(): a follow-up to dst of len bytes,
+/* radio/cc110l.c followup_in_dialogue(): a follow-up to dst of len bytes,
  * checked at at_us, continues the dialogue. */
 static inline bool drv_followup_in_dialogue(const struct drv_model *m,
                                             const uint8_t          *dst,

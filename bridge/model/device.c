@@ -395,7 +395,7 @@ void bridge_device_name_get(uint8_t dev, char *buf, size_t n) {
         return;
     }
     /* Devices of one kind in one zone are numbered in slot order, which
-     * never changes (src/devlist.h): the first has no number. */
+     * never changes (radio/devlist.h): the first has no number. */
     unsigned same = 1;
     for (uint8_t i = 0; i < dev; i++) {
         same += device_list[i].zone == device_list[dev].zone

@@ -1,4 +1,4 @@
-/* Host test for the log line truncation, src/log_fmt.h. */
+/* Host test for the log line truncation, common/log_fmt.h. */
 #include "log_fmt.h"
 
 #include "test.h"

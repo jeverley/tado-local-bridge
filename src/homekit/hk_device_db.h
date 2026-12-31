@@ -18,7 +18,7 @@
  * aid: 1 the bridge, HK_AID_HOT_WATER the hot water, HK_AID_DEVICE(slot +
  * 64 * generation) a device, HK_AID_ZONE(zone slot + 16 * generation) a
  * zone. The device list never moves a device to another slot, and gives a
- * removed device its own slot back if it pairs again (src/devlist.h), so a
+ * removed device its own slot back if it pairs again (radio/devlist.h), so a
  * device keeps its aid, and the Home app its room and name for it, while
  * other devices come and go. A slot moves to another device only under its
  * other generation, so the new device gets another aid and never the old

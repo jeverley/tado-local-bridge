@@ -1,4 +1,4 @@
-/* Host tests for src/network.c: the channel. It is the one in the network's
+/* Host tests for radio/network.c: the channel. It is the one in the network's
  * record, whatever channel the image gives a new network; without a record, a new
  * network's; and the transmit gate hears of a channel only while there is a
  * network to send for. The flash record itself: test_store.c. */

@@ -1,5 +1,5 @@
 /* The time from a time server (network.h), with the same requests and checks
- * as the IB01 (src/board/coord_sntp.h). It has a task of its own, as looking up a
+ * as the IB01 (common/coord_sntp.h). It has a task of its own, as looking up a
  * name can take seconds. The bridge's task gives the answer to the framework. */
 #include "bridge_network.h"
 #include "coord_sntp.h"
@@ -63,8 +63,8 @@ static bool ask(uint32_t server, uint32_t *unix_s) {
     }
     esp_fill_random(nonce, sizeof nonce);
     coord_sntp_request(b, nonce);
-    bool             ok    = connect(s, (const struct sockaddr *)&to, sizeof to) == 0
-                             && send(s, b, sizeof b, 0) == (ssize_t)sizeof b;
+    bool ok = connect(s, (const struct sockaddr *)&to, sizeof to) == 0
+              && send(s, b, sizeof b, 0) == (ssize_t)sizeof b;
     bool             got   = false;
     const TickType_t start = xTaskGetTickCount();
     while (ok && !got) {

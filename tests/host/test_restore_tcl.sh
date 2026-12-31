@@ -55,7 +55,7 @@ si[14] = FF; si[15] = FF                             # s3 half: 2 to write, no e
 si[20] = r(4096)                                     # s4 one piece: erase
 si[100] = r(4096)                                    # s7 one piece: erase
 def ctrlog(top):
-    # Counter log entries (src/store.c): reserved_until LE, then its inverse.
+    # Counter log entries (radio/store.c): reserved_until LE, then its inverse.
     import struct
     d = b"".join(struct.pack("<II", v, v ^ 0xFFFFFFFF) for v in range(4096, top + 1, 4096))
     return d + b"\xff" * (4096 - len(d))

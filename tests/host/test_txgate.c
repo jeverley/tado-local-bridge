@@ -1,4 +1,4 @@
-/* Host tests for the transmit gate, src/txgate.c (#17): our network's channel and
+/* Host tests for the transmit gate, radio/txgate.c (#17): our network's channel and
  * no other, and the frame rules. That the registers of the chip give the channel
  * they should is test_cc110l.c's. */
 #include "txgate.h"
@@ -104,7 +104,7 @@ static void test_frame_rules(void) {
     static const uint8_t zero[8];
 
     /* Wake-up (to the joiner's short address, its first two wire bytes
-     * swapped as src/csl.c send_wake() builds it). */
+     * swapped as radio/csl.c send_wake() builds it). */
     static const uint8_t short_addr[2] = {0xb1, 0x0b};
     mac_build_wakeup(f, MAC_PAN_TADO, 7, short_addr, 100);
     CHECK_EQ(check(NET_CH, own, MAC_PAN_TADO, f, MAC_WAKE_LEN, NULL, 0), TXGATE_OK);

@@ -1,5 +1,5 @@
-/* Host test of the receiver, src/radio_rx.c and src/radio_cc110l_rx.c, compiled as the firmware
- * builds it, with the real driver (src/cc110l.c) on the simulated chip (cc110l_model.h). Frames
+/* Host test of the receiver, radio/radio_rx.c and radio/radio_cc110l_rx.c, compiled as the firmware
+ * builds it, with the real driver (radio/cc110l.c) on the simulated chip (cc110l_model.h). Frames
  * come in at the speed of the air, and the radio task looks each millisecond unless it is held up.
  *   - A frame of every length is taken whole.
  *   - A task that is held up while a whole frame arrives, of any length
@@ -7,12 +7,12 @@
  *     (packet_arriving(), which calibration, health check, sending and flash
  *     work wait for), and the next frames are taken. With 66 or 67 bytes the
  *     chip hangs without its overflow flag (TI's errata swrz037, 4.1).
- *   - What the chip's part says of a frame (src/radio_chip.h struct
+ *   - What the chip's part says of a frame (radio/radio_chip.h struct
  *     radio_frame): its end, whether that is surely its own, its frequency
  *     error, and whether our Enhanced ACK to it went out.
  *   - An ACK answers the frame for us that is on the air, and no other. */
-#include "../../src/cc110l.c"
-#include "../../src/txrules.c"
+#include "../../radio/cc110l.c"
+#include "../../radio/txrules.c"
 
 #include "cc110l_model.h"
 
@@ -45,7 +45,7 @@ bool radio_gdo0_is_high(void) {
 uint64_t now64(void) {
     return model_now_us;
 }
-/* As src/radio_bringup.c, less its way out on a TX state: nothing is sent here. */
+/* As radio/radio_bringup.c, less its way out on a TX state: nothing is sent here. */
 bool wait_marcstate(uint8_t want, uint32_t timeout_us) {
     uint32_t start = timebase_us();
     uint8_t  m;

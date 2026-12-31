@@ -1,4 +1,4 @@
-/* Host tests for src/mac.c and src/ccm.c (#17) against frames built by
+/* Host tests for radio/mac.c and radio/ccm.c (#17) against frames built by
  * freedo's Go code (vectors_freedo.h). */
 #include "mac.h"
 

@@ -1,4 +1,4 @@
-/* Host tests for the anchor error's minute summary, src/anchor_err.c
+/* Host tests for the anchor error's minute summary, radio/anchor_err.c
  * (S2-1, #68). */
 #include "anchor_err.h"
 

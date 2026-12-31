@@ -1,5 +1,5 @@
 /* Identity record provisioning tool (#21), host side. Builds the identity
- * record (src/store.h) with the firmware's own src/store.c, against an
+ * record (radio/store.h) with the firmware's own radio/store.c, against an
  * image of the two identity sectors read from the bridge, so the record is
  * written by the same code and rules as the network record: CRC-32, seq,
  * A/B slots, the older or invalid slot erased and written, magic last.
