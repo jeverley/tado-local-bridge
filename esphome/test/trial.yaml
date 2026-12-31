@@ -1,0 +1,47 @@
+# The trial in Espressif's emulator (run.sh). For a real board take out what is marked.
+esphome:
+  name: tado-trial
+  friendly_name: tado trial
+  # Emulator: ESPHome 2026.12's Ethernet does not compile for an ESP32-S3 without these.
+  build_flags:
+    - -Demac_rmii_clock_mode_t=int
+    - -DEMAC_CLK_EXT_IN=0
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+    log_level: INFO
+    # Emulator: the log over USB, which ESPHome turns on, waits for a clock that it never has ready.
+    sdkconfig_options:
+      CONFIG_ESP_CONSOLE_SECONDARY_NONE: y
+      CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG: n
+      CONFIG_USJ_ENABLE_USB_SERIAL_JTAG: n
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+logger:
+  hardware_uart: UART0
+
+# Emulator: a real board has wifi: here.
+ethernet:
+  type: OPENETH
+
+# Both of these need ESPHome's downloads from Espressif's component registry.
+mdns:
+  disabled: true
+api:
+
+time:
+  - platform: homeassistant
+
+tado:
+
+climate:
+  - platform: tado
+    name: Lounge
+    zone: 1

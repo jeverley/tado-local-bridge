@@ -10,8 +10,11 @@
 #include <errno.h>
 #include <string.h>
 
+#ifndef CONFIG_PAGE_PORT /* ESPHome's can choose another (esphome/components/tado) */
+#define CONFIG_PAGE_PORT 80
+#endif
 #define TAG         "web"
-#define PORT        80u
+#define PORT        ((unsigned)CONFIG_PAGE_PORT)
 #define PAGE_MS     20000u  /* for the request, and for the client to take some more */
 #define PAGE_MAX_MS 300000u /* for all of it: the listener's log can be 4 MB */
 #define PAGE_CHUNK  1024u

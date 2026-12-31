@@ -1,0 +1,87 @@
+# ESPHome
+
+**A trial, 2026-12-31: the bridge framework runs as an ESPHome component, with a pretend valve and no radio.** It was run in Espressif's emulator alone **[V host]**. No tado device can use it, and it is no way yet to run a home.
+
+Marks as in the other notes: **[D]** read in a source, **[V host]** run on a computer, **[I]** our own inference. ESPHome's files are named as in its package 2026.12.3, Home Assistant's as in 2026.12.4.
+
+## In short
+
+- **It works as far as the trial goes:** it builds on ESP-IDF 6.1.1, a zone is a thermostat in Home Assistant's own ESPHome client, and our storage and config page run beside ESPHome's parts.
+- **What it would give:** tado in an owner's own ESPHome YAML, with ESPHome looking after Wi-Fi, updates, the log and the connection to Home Assistant.
+- **What it would not:** the IB01, as ESPHome does not run on it, and apps other than through Home Assistant.
+- **Matter stays the main way (recommended, not decided).** Certification is no strong reason against it: Home Assistant needs its option for test certificates only while pairing ([`matter.md`](matter.md), "Home Assistant's option for test certificates").
+
+```mermaid
+flowchart LR
+  HA["Home Assistant"] <-->|"ESPHome's own protocol"| E
+  subgraph board["ESP32-S3"]
+    E["ESPHome<br/>network, updates, log, time"] <--> T["esphome/components/tado<br/>glue"]
+    T <--> F["bridge/<br/>unchanged"]
+    B["esphome/idf/tado_board<br/>shared board files"] --> F
+  end
+  P["Config page"] <--> B
+```
+
+## Where it is
+
+| Folder | What |
+| :--- | :--- |
+| `esphome/components/tado/` | The ESPHome component: YAML settings, the loop, the thermostat, and the parts of the board interface that ESPHome does itself (`board.cpp`) |
+| `esphome/idf/tado_board/` | An ESP-IDF component of files that the ESP32-S3's own firmware has too: storage, the page's socket, the pretend valve |
+| `esphome/test/` | The trial's YAML, and `run.sh`, which builds it and runs it |
+
+**One repository is enough.** ESPHome clones all of it, and takes a folder in it as the source of components (`esphome/components/external_components/__init__.py`, `_process_git_config()`) **[D]**. The component gives `bridge/` to the build by its path. The trial used a local folder, not a clone. ESPHome fetches no submodules for such a source **[D]**, so Semtech's SX1262 driver would be missing.
+
+## What was run
+
+`esphome/test/run.sh` starts the image twice on one flash, with `aioesphomeapi`, the client that Home Assistant uses **[V host]**:
+
+| Question | Result |
+| :--- | :--- |
+| Does it build on ESP-IDF 6.1.1? | Yes, and on 5.5.7, which our own firmware uses. `bridge/` is unchanged. Only our SHA-256 call needed another way, as mbedTLS 4 has no public `mbedtls_sha256()` (`boards/esp32s3/main/model.c`) |
+| Is a zone a thermostat? | Yes: the valve's temperature, and off, heat and auto. Auto is the zone's schedule. A new target, off and auto each reach the valve |
+| Does our storage work beside ESPHome's? | Yes: the zone, a schedule and a value are there after a restart. The component asks for its partition, and ESPHome makes the table. ESPHome's own settings were not tried beside it |
+| Does the config page? | It is served on its own port, and its status is read. It was not unlocked |
+| How much does it take? | 433 KB of a place of 3,648 KB for the image, and 67 KB of fixed memory of 334 KB. That is without Wi-Fi, encryption, mDNS or a radio |
+
+The longest write to the flash held up the loop for 8 ms. An emulated flash is no measure for a real one.
+
+**The framework's clock is set from ESPHome's**, here from Home Assistant.
+
+## What was not tried
+
+- **Encryption and mDNS.** ESPHome takes both from Espressif's component registry, whose file server the trial's computer could not reach. So the connection was plain and Home Assistant would not find the board by itself.
+- **Home Assistant itself.** Its client library was used, not its thermostat card.
+- **Wi-Fi, updates over the network, and any real board.**
+
+## What is missing
+
+- **The radio.** It needs a task of its own on the second core, outside ESPHome's loop. Whether it answers devices in time beside ESPHome only a real board can show. The code for sending uses mbedTLS as well, and was not built with version 4.
+- **`BRIDGE_SEND` is 1** in this image alone (`esphome/idf/tado_board/project_include.cmake`), as there is only the pretend valve. It has to become a choice that is off by default before a radio is added.
+- **The config page's button.** Without it the page stays locked, so zones and schedules cannot be changed there. It should be a real button on the board, as it proves that somebody is there.
+- **Zones are listed in the YAML** by their number, and a new one needs a new image. A zone that does not exist yet shows as off, with no temperature.
+- **Hot water.** Home Assistant always gives an ESPHome water heater a target, and its modes are a fixed list with no "Schedule" (`homeassistant/components/esphome/water_heater.py`) **[D]**.
+- **Sensors for each device, away, and changes with a duration.**
+- **Schedules in Home Assistant.** ESPHome's protocol has none, so they stay on the config page.
+- **A factory reset** of what the framework keeps, and the page's updates. ESPHome does the updates.
+
+## What to know about ESPHome
+
+- **It moves to a new ESP-IDF on its own schedule.** It recommends 6.1.1, and our own firmware is on 5.5.7 (`esphome/components/esp32/__init__.py`) **[D]**.
+- **Licence:** its C++ is GPLv3 and its Python MIT (its `LICENSE`) **[D]**. Our files stay MIT, and none of its code is in this repository. An image that we hand out would have to follow the GPL **[I]**.
+- **For the emulator** the trial's YAML works around two things: ESPHome's emulated Ethernet does not compile for an ESP32-S3, and the log over USB hangs there.
+- **The build flags of `trial.yaml` are for the emulator.** Do not copy them for a real board.
+
+## To run it
+
+Needs `esphome` 2026.12, Espressif's `qemu-system-xtensa` 9.2.2 and `libslirp0`. It takes about two minutes once the tools are there. CI does not run it.
+
+```sh
+esphome/test/run.sh
+```
+
+## Next, if it goes on
+
+1. The two things that the trial left out, encryption and mDNS, then Home Assistant itself.
+2. The radio with a CC1101, first to listen only. That is work on real hardware, and follows [`hardware-plan.md`](hardware-plan.md).
+3. Then decide whether the ESP32-S3 keeps a firmware of its own. Two for good would be double work.

@@ -9,6 +9,11 @@
 
 #include "esp_log.h"
 
+#ifndef PRETEND_DEVICES_ANSWER /* 1: the valve answers what is sent to it, for an image that sends \
+                                */
+#define PRETEND_DEVICES_ANSWER 0
+#endif
+
 #include <inttypes.h>
 #include <string.h>
 
@@ -25,6 +30,16 @@ static bool          valve_removed;
 
 static uint8_t msg[128];
 static size_t  msg_len; /* 0: none waits */
+#if PRETEND_DEVICES_ANSWER
+/* The zone's state as the valve has it, with the tags of bridge/messaging/exchange.c: at home, a
+ * heating zone, on, 20 C by its schedule, no manual change, no open window. */
+static uint8_t state[64] = {0x61, 0x60, 1,    1,    0x61, 0x80, 1,    0, 0x60, 0x20,
+                            1,    1,    0x61, 0xE0, 1,    1,    0x62, 0, 2,    0x07,
+                            0xD0, 0x62, 0x40, 1,    0,    0x62, 0xE0, 1, 0};
+static size_t  state_len = 29;
+static uint8_t reply[COAP_REPLY_MAX + 1u + sizeof state]; /* goes when no other message waits */
+static size_t  reply_len;
+#endif
 
 static void ask(uint8_t code, const char *const *path, const uint8_t *body, size_t n) {
     static uint16_t    mid = 0x1000;
@@ -139,19 +154,47 @@ bool board_message_send(const uint8_t iid[8], uint16_t udp_port, const uint8_t *
                  m.code >> 5,
                  m.code & 31u,
                  (unsigned)m.payload_len);
+#if PRETEND_DEVICES_ANSWER
+        /* One at a time: the framework sends again what has no answer. */
+        if (m.type == COAP_CON && reply_len == 0) {
+            const bool is_state = coap_path_is(&m, "z/s");
+            if (m.code == COAP_GET && is_state) {
+                reply_len =
+                    coap_reply_payload(&m, COAP_CONTENT, state, state_len, reply, sizeof reply);
+            } else if (m.code == COAP_PUT) {
+                if (is_state && m.payload_len <= sizeof state) {
+                    memcpy(state, m.payload, m.payload_len);
+                    state_len = m.payload_len;
+                }
+                reply_len = coap_reply(&m, COAP_CHANGED, reply, sizeof reply);
+            }
+        }
+#endif
     }
     return true;
 }
 bool board_uplink_peek(struct board_uplink *out) {
-    if (msg_len == 0) {
+    const uint8_t *coap = msg;
+    size_t         len  = msg_len;
+#if PRETEND_DEVICES_ANSWER
+    if (len == 0) {
+        coap = reply;
+        len  = reply_len;
+    }
+#endif
+    if (len == 0) {
         return false;
     }
-    *out =
-        (struct board_uplink){.ipv6 = {0xFE, 0x80}, .udp_port = PORT, .coap = msg, .len = msg_len};
+    *out = (struct board_uplink){.ipv6 = {0xFE, 0x80}, .udp_port = PORT, .coap = coap, .len = len};
     memcpy(out->ipv6 + 8, valve, 8);
     return true;
 }
 void board_uplink_pop(void) {
+#if PRETEND_DEVICES_ANSWER
+    if (msg_len == 0) {
+        reply_len = 0;
+    }
+#endif
     msg_len = 0;
 }
 
