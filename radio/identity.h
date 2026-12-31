@@ -25,7 +25,8 @@ enum identity_state {
     IDENTITY_OK,
 };
 
-/* Radio task, once, after flash_boot(): reads the record if flash_ok, then
+/* Radio task, or on the ESP32-S3 the bridge's task where that one does not run,
+ * once, after flash_boot(): reads the record if flash_ok, then
  * publishes the result to the other tasks. */
 void identity_boot(bool flash_ok);
 

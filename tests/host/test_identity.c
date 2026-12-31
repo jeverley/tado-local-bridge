@@ -1258,11 +1258,10 @@ static void test_make_cuts(void) {
         } else {
             CHECK(!said);
             none++;
-            if (identity_is_blank()) {
-                CHECK(identity_make());
-                identity_boot(true);
-                CHECK(identity_state() == IDENTITY_OK);
-            }
+            CHECK(identity_is_blank());
+            CHECK(identity_make());
+            identity_boot(true);
+            CHECK(identity_state() == IDENTITY_OK);
         }
         if (done) {
             CHECK(said);

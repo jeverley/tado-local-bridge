@@ -2,6 +2,7 @@
  * its owner can have one made up (docs/config-page.md). */
 #include "board_identity.h"
 #include "board_interface.h"
+#include "bridge.h"
 #include "devices.h"
 
 #include "identity.h"
@@ -12,7 +13,8 @@
 
 #include <stdio.h>
 
-#define RESTART_MS 1500u /* for the answer to the page */
+#define RESTART_MS      1500u  /* for the answer to the page */
+#define RESTART_MOST_MS 10000u /* for a change that came meanwhile to be saved */
 
 static bool     restarts;
 static uint32_t restart_from_ms, clock_ms;
@@ -54,8 +56,9 @@ bool board_identity_generate(void) {
 }
 
 void board_identity_poll(uint32_t now_ms) {
-    clock_ms = now_ms;
-    if (restarts && now_ms - restart_from_ms >= RESTART_MS) {
+    clock_ms                = now_ms;
+    const uint32_t since_ms = now_ms - restart_from_ms;
+    if (restarts && since_ms >= (bridge_is_saved() ? RESTART_MS : RESTART_MOST_MS)) {
         ESP_LOGW("bridge", "restarts, as it has a new identity");
         esp_restart();
     }

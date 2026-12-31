@@ -8,7 +8,8 @@
  * store_layout.h gives (boards/ib01/store_port.c on the IB01, flash models with power
  * cuts in tests/host/test_store.c and test_identity.c, the sector image in
  * tools/identity/identity.c).
- * Radio task only on the bridge (it owns SPI1).
+ * Radio task only on the IB01 (it owns SPI1). On the ESP32-S3 the bridge's task
+ * writes a generated identity, while the radio's task has no record to write.
  *
  * Power-cut rules [I]:
  *   - A slotted record is written to the older or invalid slot: erase,

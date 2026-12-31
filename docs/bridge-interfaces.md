@@ -175,8 +175,9 @@ size_t bridge_update_status_get(char *out, size_t cap);
 /* --- The bridge itself ----------------------------------------------------- */
 /* Serial, the images on it and which one runs, uptime, why it last started. */
 void bridge_info_get(struct bridge_info *out);
+/* A made-up one, if the bridge has none and can. */
+bool bridge_identity_generate(void);
 /* At the radio's next quiet moment. */
-bool bridge_identity_generate(void); /* a made-up one, if the bridge has none and can */
 void bridge_restart(void);
 ```
 

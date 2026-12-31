@@ -303,8 +303,10 @@ An app that knows no "away" can turn each thermostat off when everybody has left
 | Zones, devices, boiler, hot water, time zone, schedules, the listener | Yes | Yes |
 | To make, replace or remove the key | No | Yes |
 | To add an app of Matter or HomeKit, and to see its code | No | Yes |
+| To generate an identity for the bridge | No | Yes |
 
-- **Why those two:** both give access that lasts. An app that was added stays when the key is removed, so a key that got out could never be taken back.
+- **Why the key and an app:** both give access that lasts. An app that was added stays when the key is removed, so a key that got out could never be taken back.
+- **Why the identity:** it stays, and restarts the bridge.
 - **The answer to a program** is 403 `{"error":"needs_button"}`.
 - **The risk that comes with the rest:** a wrong boiler setting can stop the heating or leave the boiler on (`config.html`, "Confirm the boiler connection") **[D]**. The page asks twice before it. A program has to do so itself.
 

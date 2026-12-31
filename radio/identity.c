@@ -9,7 +9,7 @@
 #include <string.h>
 
 static struct store_id id;
-/* Written by the radio task after `id` (release), read by any task
+/* Written by identity_boot()'s task after `id` (release), read by any task
  * (acquire), so a reader that sees IDENTITY_OK sees all of `id`. */
 static enum identity_state state = IDENTITY_PENDING;
 static bool                blank; /* written before `state`, then by identity_make()'s task */
