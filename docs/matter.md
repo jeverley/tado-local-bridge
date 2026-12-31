@@ -251,13 +251,16 @@ sequenceDiagram
 
 1. In Home Assistant, open Settings > Apps > Matter Server > Configuration.
 2. Turn on `enable_test_net_dcl`, which is off by default, save, and let the app restart (S4) **[D]**. A Matter server that runs without the app has `--enable-test-net-dcl` instead (S4) **[D]**.
-3. Pair the bridge with the code from its config page.
+3. Pair the bridge with the code from its config page. If the app refused it before, the same code still works for its 15 minutes **[V host]**.
+4. Turn the option off again, save, and let the app restart.
 
-- **The option is for the whole server,** not for the bridge alone: while it is on, any device with a test certificate can be added (S4) **[D]**.
-- **It may be needed for pairing only.** The server checks certificates while it adds a device (S4) **[D]**, and the owner of another device turned it off afterwards and stayed connected (S12) **[D]**. Not tried with the bridge.
-- **Not tried with the server's own list of test roots.** Our runs hand it the root certificates as files (`tests/host/matter/apps/guest.sh`, `server()`). Its notes say that it brings the development ones along (S4) **[D]**.
+- **The option is for the whole server,** not for the bridge alone: while it is on, any device with a test certificate can be added (S4) **[D]**. So step 4 is worth it.
+- **It is needed for pairing only [V host].** With the option off again the server found the bridge, got a new reading and set a target, also after a restart of the bridge and another of the server. To pair again, for example after the bridge was removed, it has to be on.
+- **No certificate has to be imported [V host].** The server's own list has the test root. With the option off it knew the certificate as a test one and refused it, naming the option.
 
-**It may become a question for each device.** An open proposal of the Open Home Foundation (S13) would let Home Assistant ask whether to add an uncertified device, as Apple Home does. On 31 December 2026 its status was "Shaping", with no date, and we found no code for the question itself **[D]**. A known test certificate is the case that needs no change in matter.js first. One from an unknown root does. So the bridge does better with the public test certificates than with a root of its own **[I]**.
+Tried on 31 December 2026 with Matter server 1.6.2 and the bridge's code on a computer, the server without internet (`--dcl-offline`). The Home Assistant app around the server was not run. The script is not in the repository. The runs that are (`tests/host/matter/apps/guest.sh`, `server()`) still import the root certificates and keep the option on.
+
+**It may become a question for each device.** An open proposal of the Open Home Foundation (S12) would let Home Assistant ask whether to add an uncertified device, as Apple Home does. On 31 December 2026 its status was "Shaping", with no date, and we found no code for the question itself **[D]**. A known test certificate is the case that needs no change in matter.js first. One from an unknown root does. So the bridge does better with the public test certificates than with a root of its own **[I]**.
 
 ## One message to many zones
 
@@ -800,5 +803,4 @@ Q1 to Q5 are of 24 December 2026, Q6 to Q8 came after M1.
 | S9 | [esp-matter](https://github.com/espressif/esp-matter), its release branches' `README.md`, issues [923](https://github.com/espressif/esp-matter/issues/923) and [1929](https://github.com/espressif/esp-matter/issues/1929) | `8d5d1267` |
 | S10 | [connectedhomeip, change 73700](https://github.com/project-chip/connectedhomeip/pull/73700) | Merged 16 October 2026 |
 | S11 | [The standard's data model, 1.7](https://github.com/project-chip/connectedhomeip/tree/master/data_model/1.7), beside `1.4`, `1.6` and `1.6.1`: `Thermostat.xml`, `Mode_Thermostat.xml`, `OperationalCredentialCluster.xml`, and the device types | `8f6d273` |
-| S12 | [A report on a Homebridge plugin's device](https://github.com/tinkerologie/homebridge-ventair-ceiling-fan/issues/83) | 31 December 2026, in a search result's summary only |
-| S13 | [Open Home Foundation roadmap, 177](https://github.com/OpenHomeFoundation/roadmap/issues/177), "Let users decide how to handle uncertified Matter devices during commissioning" | 31 December 2026 |
+| S12 | [Open Home Foundation roadmap, 177](https://github.com/OpenHomeFoundation/roadmap/issues/177), "Let users decide how to handle uncertified Matter devices during commissioning" | 31 December 2026 |
