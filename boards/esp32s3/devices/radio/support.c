@@ -65,6 +65,8 @@ void support_start(void) {
     BaseType_t ok = xTaskCreatePinnedToCore(
         write_lines, "radio_log", 3072, NULL, tskIDLE_PRIORITY + 1, NULL, 0);
     configASSERT(ok == pdPASS);
+    LOG("radio: this image %s",
+        RADIO_TX_ALLOWED ? "MAY SEND to devices" : "receives only, and cannot send");
 }
 
 void log_printf(const char *fmt, ...) {

@@ -277,6 +277,7 @@ static void receives(void) {
     CHECK_EQ(chip.misuse, 0);
     CHECK_EQ(bad_antenna, 0);
     CHECK_EQ(model_out.not_tados, 0);
+    CHECK_EQ(model_out.strong, 0);
     CHECK(!radio_rx_open() && !radio_on_air());
 }
 /* So many frames of ours, and all whole. */
@@ -387,6 +388,7 @@ static void test_guard(void) {
     CHECK(sx1262_load(LOAD_AT, to_us, 20) && sx1262_rest() && sx1262_send_prepare(LOAD_AT, 20));
     CHECK(sx1262_send(20));
     model_wait(20000);
+    CHECK(!guard.freq_new && !guard.power_told && !guard.amplifier_told); /* told each time */
     CHECK(!sx1262_send(20));
     CHECK_EQ(model_out.n, 1);
     /* Set up as the listener has it, it cannot send at all. */
@@ -747,7 +749,7 @@ static void test_task_frames(void) {
         loudness                          = -60;
         const uint64_t             begins = air.sync_us;
         const enum radio_tx_result r      = radio_tx_start_cca(wake, sizeof wake, 0);
-        CHECK(r == RADIO_TX_CCA || (r == RADIO_TX_OK && model_out.asked_us <= begins + 70u));
+        CHECK(r == RADIO_TX_CCA || (r == RADIO_TX_OK && model_out.asked_us <= begins + 85u));
         if (r == RADIO_TX_OK) {
             CHECK(radio_tx_finish(true));
         }
@@ -852,6 +854,11 @@ static void test_turned(void) {
     CHECK(!sx1262_receive());
     CHECK(flipped && chip.reset && !antenna);
     CHECK(chip.tx_longest < 200u);
+    /* The frequency does not arrive at a new set-up. It has read back before, so that fails. */
+    fresh();
+    flip = 0x86, flip_to = 0x87, flip_us = 0, flip_skip = 0;
+    CHECK(!sx1262_start(HZ, true));
+    CHECK(flipped && chip.reset);
     flip = 0;
 }
 
@@ -922,6 +929,14 @@ static void     wrong_bit(uint8_t from, uint8_t to) {
         const unsigned n = model_out.n;
         run_ms(200);
         CHECK_EQ(model_out.n, n); /* and nothing by itself */
+        /* The next frame has the right power, whatever the chip took for one. */
+        flip             = 0;
+        model_out.strong = 0;
+        uint8_t wake[MAC_WAKE_LEN];
+        mac_build_wakeup(wake, PAN, 4, device, 3);
+        CHECK_EQ(radio_tx_start(wake, sizeof wake, 0), RADIO_TX_OK);
+        CHECK(radio_tx_finish(true));
+        CHECK_EQ(model_out.strong, 0);
     }
     flip = 0;
 }
@@ -941,7 +956,9 @@ static void test_wrong_bit(void) {
                                    0x1E,
                                    0x0E,
                                    0x83,
-                                   0xC0};
+                                   0xC0,
+                                   0x8E,
+                                   0x95};
     for (unsigned i = 0; i < sizeof used; i++) {
         for (unsigned bit = 0; bit < 8u; bit++) {
             wrong_bit(used[i], (uint8_t)(used[i] ^ 1u << bit));

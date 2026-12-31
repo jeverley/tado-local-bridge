@@ -50,7 +50,7 @@ static struct {
     uint32_t freq_steps;
     bool     freq_new; /* told since the last frame */
     int8_t   power;
-    bool     power_told, amplifier_told;
+    bool     power_told, amplifier_told; /* since then too */
 } guard;
 
 /* The chip's amplifier at its least: DS table 13-21 and p. 84. */
@@ -72,7 +72,7 @@ static void guard_note(const uint8_t *c, uint16_t n) {
     } else if (c[0] == 0x95 && n == 5) {
         guard.amplifier_told = memcmp(c + 1, amplifier, sizeof amplifier) == 0;
     } else if (c[0] == SEND || c[0] == 0x8A) {
-        guard.freq_new = false;
+        guard.freq_new = guard.power_told = guard.amplifier_told = false;
     }
 }
 #else
@@ -165,7 +165,7 @@ static const uint8_t sync_word[8] = {0xD3, 0x91, 0xD3, 0x91}; /* docs/radio.md, 
 static const uint8_t checksum[4]  = {0xFF, 0xFF, 0x80, 0x05}; /* its start and polynomial */
 static uint32_t      freq_steps;
 static bool          may_send;        /* it was set up for sending */
-static bool          freq_reads_back; /* its registers told the frequency at the set-up */
+static bool          freq_reads_back; /* its registers have told the frequency, at some set-up */
 
 /* After each step of the set-up: a wrong bit has not made something else of it, such as "send". */
 static bool stands_by(void) {
@@ -178,6 +178,18 @@ static bool has_no_error(void) {
     sx126x_errors_mask_t e;
     return sx126x_get_device_errors(NULL, &e) == SX126X_STATUS_OK && e == 0;
 }
+
+#if RADIO_TX_ALLOWED
+/* Before each frame: a wrong bit makes "power" (8E) of the commands for length, frequency and
+ * buffer, and the chip cannot be asked for its power. */
+static bool power_set(void) {
+    const sx126x_pa_cfg_params_t pa = {
+        .pa_duty_cycle = amplifier[0], .hp_max = amplifier[1], .pa_lut = amplifier[3]};
+    return sx126x_set_pa_cfg(NULL, &pa) == SX126X_STATUS_OK
+           && sx126x_set_tx_params(NULL, (int8_t)sx1262_board_power(), SX126X_RAMP_40_US)
+                  == SX126X_STATUS_OK;
+}
+#endif
 
 /* n: the longest frame to receive, or the length of the one to send. */
 static bool length_set(uint8_t n) {
@@ -255,7 +267,10 @@ bool sx1262_start(uint32_t hz, bool sends) {
     }
     may_send = sends;
     bool ok  = sx126x_hal_reset(NULL) == SX126X_HAL_STATUS_OK && set_up(hz) && sx1262_is_well();
-    freq_reads_back = ok && sx1262_frequency_get(&set, &back) && set == back;
+    /* Once it has read back it always does: from then on a difference is a wrong frequency. */
+    const bool same = ok && sx1262_frequency_get(&set, &back) && set == back;
+    ok              = ok && (same || !freq_reads_back);
+    freq_reads_back = freq_reads_back || same;
     ok              = sx1262_is_receiving() && ok;
     if (!ok) {
         sx1262_stop();
@@ -381,7 +396,7 @@ bool sx1262_send_prepare(uint8_t at, size_t n) {
     return may_send && n != 0 && n < LEN_MAX && n <= BUFFER - at
            && sx126x_set_buffer_base_address(NULL, at, 0) == SX126X_STATUS_OK
            && length_set((uint8_t)n)
-           && sx126x_set_rf_freq_in_pll_steps(NULL, freq_steps) == SX126X_STATUS_OK
+           && sx126x_set_rf_freq_in_pll_steps(NULL, freq_steps) == SX126X_STATUS_OK && power_set()
            && sx1262_is_tuned() && has_no_error()
            && sx126x_clear_irq_status(NULL, SX126X_IRQ_ALL) == SX126X_STATUS_OK
            && sx1262_mode_get(&mode) && mode == SX1262_RESTS;

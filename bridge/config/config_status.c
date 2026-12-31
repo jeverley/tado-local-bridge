@@ -49,7 +49,9 @@ size_t config_status_text(char *out) {
                            schedules(),
                            bridge_is_saved() ? "true" : "false",
                            info.takes_updates ? ",\"updates\":true" : "",
-                           info.receives_only ? ",\"receives_only\":true" : "",
+                           info.sends == BRIDGE_SENDS_UNSAID  ? ""
+                           : info.sends == BRIDGE_SENDS_NEVER ? ",\"sends\":false"
+                                                              : ",\"sends\":true",
                            info.on_trial ? ",\"trial\":true" : "",
                            listener == NULL    ? ""
                            : listener->is_on() ? ",\"listening\":true"

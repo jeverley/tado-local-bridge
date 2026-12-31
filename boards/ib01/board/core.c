@@ -109,7 +109,6 @@ void board_info_get(struct bridge_info *out) {
     out->up_s = (uint32_t)((((uint64_t)(uint32_t)t.xOverflowCount << 32) + t.xTimeOnEntering)
                            * portTICK_PERIOD_MS / 1000u);
     out->takes_updates = true;
-    out->receives_only = !RADIO_TX_ALLOWED;
     out->on_trial      = in.testing;
     out->server        = SERVER_MODE_NONE   ? "with no server"
                          : SERVER_MODE_TADO ? "beside tado's cloud"

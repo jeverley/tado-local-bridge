@@ -74,10 +74,16 @@ uint32_t ulTaskNotifyTake(BaseType_t clear, TickType_t ticks) {
 }
 /* The write takes this many waits of the radio's task. */
 #define WRITE_TAKES 5u
+static TickType_t clock_ms;
+static unsigned   step_ms = 1;
+TickType_t        xTaskGetTickCount(void) {
+    return clock_ms;
+}
 BaseType_t xTaskNotifyWait(uint32_t on_entry, uint32_t on_exit, uint32_t *bits, TickType_t ticks) {
     CHECK_EQ(ticks, 1);
     CHECK_EQ(on_entry, 0);
     *bits = comes;
+    clock_ms += step_ms;
     comes = 0;
     if (++waits == WRITE_TAKES && setjmp(helper_sleeps) == 0) {
         ((void (*)(void *))helper_code)(NULL);
@@ -153,6 +159,13 @@ int main(void) {
     well = false; /* the radio is looked after */
     CHECK(write_one(&w));
     CHECK_EQ(reinits, 1);
+
+    /* A write that does not end: the watchdog is no longer told that all is well. */
+    step_ms  = 2000;
+    checkins = 0;
+    CHECK(write_one(&w));
+    CHECK_EQ(checkins, 2);
+    step_ms = 1;
 
     nests = true;
     CHECK(write_one(&w));

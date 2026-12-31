@@ -17,7 +17,7 @@ void devices_start(void);
 void devices_poll(uint32_t now_ms);
 
 /* What is known of the bridge's identity: serial, can_generate and is_generated. And
- * receives_only. */
+ * sends. */
 void devices_info_get(struct bridge_info *out);
 
 #endif

@@ -43,6 +43,7 @@ static struct {
     uint64_t asked_us, begin_us, end_us; /* "send", its first bit, and its end */
     unsigned n, whole;                   /* begun, and come to their end */
     unsigned clock_stops;                /* it went to rest where its clock is off */
+    unsigned strong; /* begun with another power or amplifier setting than the least */
     unsigned not_tados;                  /* begun with another set-up than tado's radio */
 } model_out;
 static uint8_t  model_rx_start = 200; /* so that the buffer goes round early */
@@ -104,6 +105,8 @@ static void mode_set(unsigned mode) {
         chip.sent++;
         model_out.n++;
         model_out.not_tados += !is_tados();
+        model_out.strong +=
+            chip.power[0] != 0xF7 || memcmp(chip.pa, "\2\2\0\1", 4) != 0;
         model_out.asked_us = model_now_us;
         model_out.begin_us = model_now_us + TX_START_US;
         model_out.end_us   = NEVER;
@@ -140,7 +143,8 @@ static void air_step(void) {
     if (model_now_us >= tx_next()) {
         const bool whole = !model_hangs && tx_end() <= tx_cut();
         model_out.whole += whole;
-        mode_set(chip.rest == 0x30 ? M_XOSC : M_STBY);
+        /* After its own limit it rests without its clock, as DS p. 69 has it. That 93 changes this too is not certain. */
+        mode_set(whole && chip.rest == 0x30 ? M_XOSC : M_STBY);
         irq_set(whole ? 1 : 0x200);
     }
     if (!air.synced && model_now_us >= air.sync_us + late_sync_us) {
@@ -284,6 +288,10 @@ static void model_deselect(void) {
     switch (chip.cmd[0]) {
         case 0x80:
             want(n == 2);
+            /* From where its clock is off it has to start. */
+            if (chip.mode == M_STBY && p[0] == 1 && chip.has_clock) {
+                busy(5100);
+            }
             mode_set(p[0] ? M_XOSC : M_STBY);
             break;
         case 0x82:

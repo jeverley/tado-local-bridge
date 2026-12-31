@@ -12,6 +12,7 @@
 
 #define STACK_BYTES 4096u
 #define CORE        0 /* not the radio's */
+#define STUCK_MS    5000u
 
 static TaskHandle_t               helper;
 static const struct storage_work *work;
@@ -33,11 +34,13 @@ static void help(void *arg) {
 
 /* The receiver's part of a pass of the radio's task (radio/radio.c). Not here: what may start a
  * transmission of its own, or write to the flash again. */
-static void serve(void) {
+static void serve(TickType_t since) {
     uint32_t       bits   = 0;
     const uint32_t frames = radio_total.frames, acks = radio_total.ack_sent;
     (void)xTaskNotifyWait(0, UINT32_MAX, &bits, 1);
-    watchdog_checkin(WDG_RADIO);
+    if (xTaskGetTickCount() - since < pdMS_TO_TICKS(STUCK_MS)) {
+        watchdog_checkin(WDG_RADIO); /* else the watchdog restarts the board */
+    }
     bits |= pending_bits;
     pending_bits = 0;
     rx_service(bits);
@@ -62,8 +65,9 @@ bool storage_helper_do(const struct storage_work *w) {
     work    = w;
     __atomic_store_n(&done, false, __ATOMIC_RELAXED);
     xTaskNotifyGive(helper);
+    const TickType_t since = xTaskGetTickCount();
     while (!__atomic_load_n(&done, __ATOMIC_ACQUIRE)) {
-        serve();
+        serve(since);
     }
     serving = false;
     return result;

@@ -140,6 +140,7 @@ done
     save setup_saved.txt 'name=A+home&password=SECRETword'
     until_line setup.log 'setup: ends with a restart'
     stop
+    records radio # the first start may have kept the device already, and this one is to
     start radio radio.log "${radio_net[@]}"
     until_line radio.log 'air: all is received'
     get /api/status radio_status.txt $radio_page_port
@@ -354,7 +355,7 @@ done
 want listen_3.log "radio: RX on channel 26"
 grep -q 'listener: receives' "$out/listen_3.log" && { echo "test_emulator: it still listens"; fail=1; }
 want listen_state.txt '{"key":"in_use","receiving":true,"messages":3,"repeats":0,"damaged":0,"foreign":1,"incomplete":0,"lost":0,"heard_s":'
-want listen_status.txt '"updates":true,"receives_only":true,"listening":true'
+want listen_status.txt '"updates":true,"sends":false,"listening":true'
 want listen_after.txt '"listening":true'
 [ "$(grep -a '^200 [01]$' "$out/listen_kept.txt" | tr '\n' ' ')" = "200 1 200 0 200 0 200 0 200 0 " ] \
     || { echo "test_emulator: the page's connection is not kept"; fail=1; }

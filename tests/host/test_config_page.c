@@ -32,12 +32,13 @@ void board_random_get(uint8_t *out, size_t n) {
 static unsigned schedules;
 static bool     has_rule, has_time, saved;
 static uint32_t up_s = 90061;
-static bool     takes_updates, on_trial, receives_only;
+static bool     takes_updates, on_trial;
+static enum bridge_sends sends;
 static const char *bridge_serial = "";
 static bool        can_generate, is_generated, can_reset;
 static const char *rule = "";
 void bridge_info_get(struct bridge_info *out) {
-    *out = (struct bridge_info){.up_s = up_s, .server = "with no server", .takes_updates = takes_updates, .on_trial = on_trial, .receives_only = receives_only, .can_generate = can_generate, .is_generated = is_generated, .can_reset = can_reset};
+    *out = (struct bridge_info){.up_s = up_s, .server = "with no server", .takes_updates = takes_updates, .on_trial = on_trial, .sends = sends, .can_generate = can_generate, .is_generated = is_generated, .can_reset = can_reset};
     snprintf(out->serial, sizeof out->serial, "%s", bridge_serial);
     memcpy(out->build, "abc1234", sizeof out->build);
 }
@@ -679,9 +680,11 @@ static void test_status(void) {
     on_trial      = true;
     CHECK(strstr(status(), "\"saved\":false,\"trial\":true}") != NULL);
     on_trial      = false;
-    receives_only = true;
-    CHECK(strstr(status(), "\"saved\":false,\"receives_only\":true}") != NULL);
-    receives_only = false;
+    sends = BRIDGE_SENDS_NEVER;
+    CHECK(strstr(status(), "\"saved\":false,\"sends\":false}") != NULL);
+    sends = BRIDGE_SENDS_CAN;
+    CHECK(strstr(status(), "\"saved\":false,\"sends\":true}") != NULL);
+    sends = BRIDGE_SENDS_UNSAID;
     /* In a zone, a receiver, in no zone, and one that has a change to read. */
     present[5] = present[6] = present[7] = present[63] = true;
     zones[2] = (struct bridge_zone){.used = true, .zone = 3};

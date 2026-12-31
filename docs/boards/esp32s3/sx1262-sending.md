@@ -34,7 +34,7 @@ flowchart TB
 | `boards/esp32s3/devices/CMakeLists.txt`, `Kconfig.projbuild`, `start.c` | The radio task with this chip, if the build allows sending |
 | `boards/esp32s3/sdkconfig.sends` | Allows it (`BRIDGE_RADIO_SENDS`). How to build: [`boards/esp32s3/README.md`](../../../boards/esp32s3/README.md#an-image-that-may-send) |
 
-**Which image is it?** The listening one says `this image receives only, and cannot send` in the log at the start, and "receives only, does not send to devices" beside the firmware on the config page. The other says `this image MAY SEND to devices`, and nothing on the page.
+**Which image is it?** Both say it in the log at the start and on the config page beside the firmware: `this image receives only, and cannot send` and "receives only, does not send to devices", or `this image MAY SEND to devices` and "can send to devices". An image from before 2026-12-31 says nothing on the page. The listener does not send with either, and says so in the log.
 
 **A new network's channel** is 16 in the image that may send (`BRIDGE_RADIO_CHANNEL`), and stays 26 elsewhere, where nothing is sent. A network keeps the channel that it began with, so an image for daily use has to be built for 26, and the network of the tests removed.
 
@@ -51,8 +51,8 @@ sequenceDiagram
   C->>T: a frame is in
   T->>C: checksum good? first 16 bytes
   T->>T: for us, and may it be sent?
-  T->>C: load the answer, and listen meanwhile
-  T->>C: stand by, length, frequency, send
+  T->>C: load the answer, then listen
+  T->>C: stand by, length, frequency, power, send
   C->>D: answer
   C->>T: sent
   T->>C: receive again
@@ -63,10 +63,13 @@ sequenceDiagram
 | The chip reports the frame. An allowance, which the listening image measures | 0.10 ms |
 | The task wakes and asks what came | 0.14 ms |
 | First 16 bytes, and the rules | 0.19 ms |
-| Listen for 0.24 ms, and load the answer meanwhile | 0.43 ms |
-| Stand by, set the length and the frequency | 0.48 ms |
-| Start to send: 105 µs (DS p. 53), and up to 40 µs for the power to rise | **0.64 ms** |
-| If the signal reading needs 0.25 ms to settle, as on the CC110L | **0.80 ms** |
+| Load the answer | 0.23 ms |
+| Listen for 0.24 ms | 0.47 ms |
+| Stand by, set the length, the frequency and the power | 0.54 ms |
+| Start to send: 105 µs (DS p. 53), and up to 40 µs for the power to rise | **0.69 ms** |
+| If the device's signal takes 0.4 ms to go from the reading | **0.90 ms** |
+
+**These count 1 µs for a byte to the chip.** On the board it may be 2 to 3 µs, as `bus.c` sends one by one, which makes the last line up to about 0.95 ms **[I]**. The latest moment for "send" (0.75 ms) also allows only 0.1 ms for the chip's report. So the limit has to be set again from the listening test's figures before anything is flashed.
 
 - **In the task, not in the interrupt.** On the IB01 the interrupt sends an answer that the task has prepared, because the task may be too late. Here the frame comes whole, so the answer can only be prepared after it, with data that belongs to the task. The radio has a core to itself, so the task is woken in microseconds unless it is busy. The longest time that it is busy has to be measured.
 - **"This frame and no other"** was open in `sx1262.md`. The chip counts its events: if none came since the frame, the answer is for this one. `radio_ack_consider()` asks through `radio_rx_same()`, whose meaning each chip's file gives, so the shared code need not change.
@@ -74,7 +77,7 @@ sequenceDiagram
 - **Too late, or a busy channel:** no answer, and the device sends again, as today. "Send" goes at most 0.75 ms after the frame was reported (`ANSWER_LATEST_US`).
 - **When does listening begin?** At the first reading without the device's own signal, for which it waits up to 0.4 ms. From then on every reading for 0.24 ms has to be quiet.
 - **Two frames in one look:** if another frame has begun by the time the task looks, the first gets no answer, and both are read.
-- **A frame that begins in the last 0.05 ms before "send"** is not noticed, and is lost. Its signal is there 1.3 ms before that moment, so the listening finds it unless it is fainter than the limit **[I]**.
+- **A frame that begins in the last 0.07 ms before "send"** is not noticed, and is lost. Its signal is there 1.3 ms before that moment, so the listening finds it unless it is fainter than the limit **[I]**.
 
 ## Between receiving and sending
 
@@ -103,9 +106,11 @@ Every command to the chip passes one function (`sx126x_hal_write()`). "Send" (`8
 
 After the frame the guard closes, the amplifier's pin goes back, and the chip is asked for its state. The test signals (`D1`, `D2`) stay refused always.
 
+**The power is told again before every frame,** like the frequency: the commands for length, frequency and buffer are each one bit from "power" (`8E`), and the chip cannot be asked for it. So such an error lasts until the next frame at most.
+
 **What it cannot see:** a wrong bit on the wires. "Receive" (`82`) and one setting (`8B`) are one bit from "send". As today, the chip is asked for its state after such commands, and reset if it sends. On version 4.3 the amplifier's pin is low then, which keeps such a signal from being amplified.
 
-**The frequency** may not be readable from the chip. The listening image tells, with its log line `frequency set to ..., reads back ...`. If it reads back, it is also compared before each frame, as on the CC110L. If not, it is set again before each frame all the same ("Choices", 2).
+**The frequency** may not be readable from the chip. The listening image tells, with its log line `frequency set to ..., reads back ...`. If it reads back, it is also compared before each frame, as on the CC110L. Once it has read back, a set-up after which it does not is a failed one. If not, it is set again before each frame all the same ("Choices", 2).
 
 ## The V4's amplifier
 
@@ -135,7 +140,9 @@ From Meshtastic's `variant.h` and `LoRaFEMInterface.cpp` **[D]**. The chip raise
 
 The program runs from PSRAM, so a flash write no longer stops the cores (`esp32-radio.md`, "Flash"). **But the radio task writes its own records,** the message counter and the device list, and it waits until that is done, tens of milliseconds for an erase. A frame that comes meanwhile gets no answer.
 
-So a small helper on core 0 does the writing (`storage_helper.c`), and the radio task goes on taking frames and answering while it waits. It starts no transmission of its own meanwhile. The IB01 does the same in another way (`boards/ib01/radio_flash.c`, `mx25r_port_radio_serve()`). The order stays: a counter is used only once it is in the flash.
+So a small helper on core 0 does the writing (`storage_helper.c`), and the radio task goes on taking frames and answering while it waits. It starts no transmission of its own meanwhile. The IB01 does the same in another way (`boards/ib01/radio_flash.c`, `mx25r_port_radio_serve()`). The order stays: a counter is used only once it is in the flash. If a write does not end within 5 s, the watchdog restarts the board.
+
+**Reading is not covered.** The radio task reads a record back itself after the write, and waits if the bridge's own task is erasing just then. A frame that comes in that moment gets no answer.
 
 ## What has to be there first
 
@@ -152,12 +159,14 @@ So a small helper on core 0 does the writing (`storage_helper.c`), and the radio
 | :--- | :--- | :--- |
 | S1 | **Identity on the config page.** Useful for tanoclo too | Generated only when asked, kept over a restart, never overwritten, and marked |
 | S2 | **The chip's part and the guard,** on the simulated chip, in the image that may send. **Built 2026-12-31** | The tests below pass. They do |
-| S3 | **The flash helper. Built 2026-12-31** | Frames are taken in the emulator while a record is written. Answering is not shown there, as the emulator's pretend radio is the CC110L in an image that cannot send. The answer runs the same code as at any other time (`rx_service()`), and `test_storage_helper.c` shows that it is called |
+| S3 | **The flash helper. Built 2026-12-31** | A frame is taken in the emulator while the radio task waits for a record. The emulator's flash is too quick, so the helper waits 60 ms more there, and the frame falls into that. Answering is not shown there, as the emulator's pretend radio is the CC110L in an image that cannot send. The answer runs the same code as at any other time (`rx_service()`), and `test_storage_helper.c` shows that it is called |
 | S4 | **`fw-reviewer`,** for S1 to S3 together | "Safe to flash" for that commit |
 | S5 | **Test frames on channel 16,** at lowest power, seen with the receiver | On the right frequency and no other, stops by itself, power and spread as expected |
 | S6 | **Start a pairing** with the button (1 to 10 s) and "Add device" on the page, then **pair one spare device** on channel 16, then send it a target | `hardware-plan.md`, A4 |
 
-**Tests on the simulated chip** (`tests/host/test_radio_sx1262.c`)**:** every one of the 256 commands with the guard closed and open, each bit of each command turned over, a chip that does not answer at any step, an answer that comes too late, a second frame during the first one's answer, a busy channel, the clock never switched off, and always back to receiving. The code was also broken on purpose in 47 places, one at a time, and each was noticed (2026-12-31). **What the simulated chip cannot show** is the real time of each step, the power, the spread and whether a real device accepts the answer.
+**Tests on the simulated chip** (`tests/host/test_radio_sx1262.c`)**:** every one of the 256 commands with the guard closed and open, each bit of each command turned over, a chip that does not answer at any step, an answer that comes too late, a second frame during the first one's answer, a busy channel, the clock never switched off, and always back to receiving. The code was also broken on purpose in 51 places, one at a time, and each was noticed (2026-12-31). **What the simulated chip cannot show** is the real time of each step, how fast the bus is, the power, the spread and whether a real device accepts the answer.
+
+**Before the first flash,** besides the review: the listening test and the limit for "send" from its figures, the sender below, the channel of the network record on that board (16, or no network yet), and a receiver watching. Also a figure of its own for `PSA_SETUP_US` (`radio/psa.h`), the time from the last check to "send": 0.2 ms is the CC110L's, and this chip may need up to 0.6 ms for a long frame **[I]**.
 
 **Test frames need a sender of their own.** With no device around, the bridge has nothing to say: a network with nobody in it sends nothing, not even in a pairing window (`router_advertisement()`, `radio/link.c`). So a build setting, off by default, is to send one broadcast a minute through the normal rules, and refuse to be built for channel 26. It is not built yet, and belongs to S5.
 

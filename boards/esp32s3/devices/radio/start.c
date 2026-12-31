@@ -54,8 +54,6 @@ void devices_start(void) {
         identity_boot(flash_boot()); /* else the radio's task does */
         return;                      /* never both: only the radio's own task can send */
     }
-    LOG("radio: this image %s",
-        RADIO_TX_ALLOWED ? "MAY SEND to devices" : "receives only, and cannot send");
     storage_helper_start();
     BaseType_t ok =
         xTaskCreatePinnedToCore(radio_task, "radio", STACK_BYTES, NULL, PRIORITY, NULL, RADIO_CORE);

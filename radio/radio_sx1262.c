@@ -208,7 +208,7 @@ bool rx_flush_and_arm(void) {
 #define ANSWER_FADE_US   400u /* until here the device's own signal may still read as there */
 #define ANSWER_LISTEN_US 240u
 #define ANSWER_LATEST_US 750u /* "send" */
-#define ANSWER_STEPS_US  60u  /* from the listen's end to "send" */
+#define ANSWER_STEPS_US  75u  /* from the listen's end to "send" */
 _Static_assert(ANSWER_LISTEN_US >= CCA_MIN_US + 60u, "a CCA interval, and some");
 /* From radio_ack_prepare() to the answer's end, at most. */
 #define ANSWER_TAIL_US (1000u + AIRTIME_FRAME_US(MAC_ACK_LEN))
