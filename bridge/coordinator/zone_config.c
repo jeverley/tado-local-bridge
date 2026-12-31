@@ -2589,7 +2589,7 @@ static bool controllers_load(void) {
         || (len - 1u) % ZONE_CONFIG_CONTROLLER_LEN != 0) {
         return false;
     }
-    for (uint8_t c = 0; c < (len - 1u) / ZONE_CONFIG_CONTROLLER_LEN; c++) {
+    for (size_t c = 0; c < (len - 1u) / ZONE_CONFIG_CONTROLLER_LEN; c++) {
         const uint8_t *p = record + 1u + c * ZONE_CONFIG_CONTROLLER_LEN;
         if (all_are(p, 8, ID_NOT_SET)) {
             continue;
