@@ -1,8 +1,8 @@
 #ifndef FREQOFF_H
 #define FREQOFF_H
 
-/* Frequency offset of our own network's frames, and the drift warning (#11,
- * owner decision 2026-11-20: no per-unit trim, a run-time warning instead).
+/* Frequency offset of our own network's frames, and the drift warning (#11:
+ * no per-unit trim, a run-time warning instead).
  * Hardware independent (tests/host/test_freqoff.c); the radio task feeds it
  * and logs (radio_frame() in src/radio_rx.c, log_minute() in src/radio.c).
  *

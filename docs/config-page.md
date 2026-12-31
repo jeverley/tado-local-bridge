@@ -1,6 +1,6 @@
 # The config page: zones and devices in a browser
 
-Design, 2026-12-24. **Built: steps S1 to S3, and the schedules** ([`schedules.md`](schedules.md)). Every image with no server (`SERVER_MODE=none`) has it, at `http://<the bridge's address>/`, in place of the status page (fork owner, 2026-12-24). It has run in a browser on a computer, not on hardware. With tado or tanoclo the server decides how the home is set up, so those images have the status page and not this one. The framework makes all of these changes (`bridge.h`, "Configure").
+Design, 2026-12-24. **Built: steps S1 to S3, and the schedules** ([`schedules.md`](schedules.md)). Every image with no server (`SERVER_MODE=none`) has it, at `http://<the bridge's address>/`, in place of the status page (jeverley, 2026-12-24). It has run in a browser on a computer, not on hardware. With tado or tanoclo the server decides how the home is set up, so those images have the status page and not this one. The framework makes all of these changes (`bridge.h`, "Configure").
 
 Marks as in the other notes: **[D]** read in this repository's source, **[I]** our own inference or choice.
 
@@ -30,11 +30,11 @@ flowchart LR
 
 **The firmware, the running time and the count of devices also show before it is unlocked,** so that the owner can look without going to the bridge. They name no zone and no device.
 
-**A question after a Zone Controller is replaced** (fork owner, 2026-12-29). Built and host-tested, and tried in a browser over the real framework, not on hardware **[V host]**. When one is removed, its zones cannot turn on the boiler from then on. Zones that are made later call the new one, so without a word the old ones would stay cold unnoticed. So the first tab asks once, "Use Wireless Receiver BP... for these zones?", and names the zones, up to the 10 that tado allows for one ([`coordinator.md`](coordinator.md), "Each zone's controller"). Each zone with no Zone Controller also says "This zone cannot turn on the boiler".
+**A question after a Zone Controller is replaced** (jeverley, 2026-12-29). Built and host-tested, and tried in a browser over the real framework, not on hardware **[V host]**. When one is removed, its zones cannot turn on the boiler from then on. Zones that are made later call the new one, so without a word the old ones would stay cold unnoticed. So the first tab asks once, "Use Wireless Receiver BP... for these zones?", and names the zones, up to the 10 that tado allows for one ([`coordinator.md`](coordinator.md), "Each zone's controller"). Each zone with no Zone Controller also says "This zone cannot turn on the boiler".
 
-**The zone's card** (fork owner, 2026-12-29). Built, and tried in a browser over the real framework for five kinds of home, at the widths of a phone and a computer, not on hardware **[V host]**. The controller's menu is fixed if there is nothing to choose: the zone's own thermostat controls it, or the home has no controller. The menu of zones under Devices leaves out those that cannot take the device.
+**The zone's card** (jeverley, 2026-12-29). Built, and tried in a browser over the real framework for five kinds of home, at the widths of a phone and a computer, not on hardware **[V host]**. The controller's menu is fixed if there is nothing to choose: the zone's own thermostat controls it, or the home has no controller. The menu of zones under Devices leaves out those that cannot take the device.
 
-**What follows a pairing** (fork owner, 2026-12-29). Built, and tried in a browser over the real framework, at the widths of a phone and a computer, not on hardware **[V host]**. The rules are in [`pairing-journey.md`](pairing-journey.md).
+**What follows a pairing** (jeverley, 2026-12-29). Built, and tried in a browser over the real framework, at the widths of a phone and a computer, not on hardware **[V host]**. The rules are in [`pairing-journey.md`](pairing-journey.md).
 
 | On the first tab | It has |
 | :--- | :--- |
@@ -43,9 +43,9 @@ flowchart LR
 | A device that has not said what it is | That it gets a zone once it does. Nothing to choose, and it does not count as one to look at |
 | The number in the tab, "Zones (2)" | New zones, devices that wait for the owner, and the question about a Zone Controller |
 
-**The heating is separate from zones and devices** (fork owner, 2026-12-24). It is mostly set up once and rarely changed after that, so adding or moving a device never leads through it. While something is missing, the device says so and links here. [`heating-setup.md`](heating-setup.md) has the model behind it, the zone rules, and what of it is built.
+**The heating is separate from zones and devices** (jeverley, 2026-12-24). It is mostly set up once and rarely changed after that, so adding or moving a device never leads through it. While something is missing, the device says so and links here. [`heating-setup.md`](heating-setup.md) has the model behind it, the zone rules, and what of it is built.
 
-**Zones follow tado's rooms** (fork owner, 2026-12-24): a zone is made with its first device and goes with its last. So there is no empty zone, and no button to delete one.
+**Zones follow tado's rooms** (jeverley, 2026-12-24): a zone is made with its first device and goes with its last. So there is no empty zone, and no button to delete one.
 
 **Each device says what is open,** which can be more than one of these. One that is up to date says nothing.
 
@@ -75,7 +75,7 @@ The framework has no function for this. The page knows it from what it lists: th
 
 ## The requests
 
-The page reads and changes the home with the same requests as any other program, those of [`integration-api.md`](integration-api.md) under `/api/v1/` (fork owner, 2026-12-30). Only its lock and what shows without it are the page's own:
+The page reads and changes the home with the same requests as any other program, those of [`integration-api.md`](integration-api.md) under `/api/v1/` (jeverley, 2026-12-30). Only its lock and what shows without it are the page's own:
 
 | Request | Does | Needs the key |
 | :--- | :--- | :--- |
@@ -157,7 +157,7 @@ stateDiagram-v2
 
 **What the button cannot tell** is which browser it is pressed for. The page says when to press, and that is the only time to do it.
 
-**Names stay private.** Zone names and serials show only once the page is unlocked. What shows before that has none, as anyone on the network can read it. **The one exception is the listener's log,** which is open to all of the home network while the board listens (fork owner, 2026-12-27).
+**Names stay private.** Zone names and serials show only once the page is unlocked. What shows before that has none, as anyone on the network can read it. **The one exception is the listener's log,** which is open to all of the home network while the board listens (jeverley, 2026-12-27).
 
 ## How it is built
 
@@ -169,12 +169,12 @@ stateDiagram-v2
 
 - **It is no option.** An image with no server always has it, as nothing else there sets up zones. `STATUS_PAGE=1` is refused in one. The ESP32 image has no server, so it has it too.
 - **The page is one fixed file in flash,** `bridge/config/config.html`. The build puts `defaults.json` in it (`config_html.sh`) and compresses it with `gzip`, and `config_html.S` puts it in the image so. It goes out so: every browser unpacks it, and `curl` does with `--compressed`. It loads nothing from anywhere else, and no other website can show it in a frame.
-- **The colours are tado's** (fork owner, 2026-12-27): the yellow `#FFBE00` of its help centre, the charcoal `#2C2E2E` of its website and the greys and warning colour of both (`support.tado.com/en`, `www.tado.com/gb-en`, read on 2026-12-27) **[D]**. Yellow is never the colour of text on white, which nobody could read. No tado logo or name is used as the page's own.
-- **The words are plain and formal:** short statements such as "Battery low." and "Update pending.", with what to do next. No chat, and one name for each thing (fork owner, 2026-12-27).
+- **The colours are tado's** (jeverley, 2026-12-27): the yellow `#FFBE00` of its help centre, the charcoal `#2C2E2E` of its website and the greys and warning colour of both (`support.tado.com/en`, `www.tado.com/gb-en`, read on 2026-12-27) **[D]**. Yellow is never the colour of text on white, which nobody could read. No tado logo or name is used as the page's own.
+- **The words are plain and formal:** short statements such as "Battery low." and "Update pending.", with what to do next. No chat, and one name for each thing (jeverley, 2026-12-27).
 - **To try it on a computer:** `make -C tests/host config-serve`, then `build/host-tests-psa/config_serve` from `tests/host`. It runs the real framework with a made-up home, and Enter is the button. Its Matter apps are made up. `tests/host/matter/build.sh` builds it with the real ones, for which it needs a tap interface (`build.md`).
 - **The page's own script** is tested for zones and devices with no browser (`tests/host/test_page_zones.js`): what it offers, and what it says when the second of two requests fails.
 - **One connection at a time, and the next one waits** while it asks or is answered ([`integration-api.md`](integration-api.md), "One connection"). One that has said nothing yet gives way to the next, as browsers open some to spare.
-- **What the page reads again and again goes over one connection** (fork owner, 2026-12-27): the state, the home, and the listener's state and log. It gives way to the next browser whenever nothing is on its way, is not kept after an answer if another browser waits, and is closed after 6 seconds without a request. The browser is told 4, so that it stops using it first.
+- **What the page reads again and again goes over one connection** (jeverley, 2026-12-27): the state, the home, and the listener's state and log. It gives way to the next browser whenever nothing is on its way, is not kept after an answer if another browser waits, and is closed after 6 seconds without a request. The browser is told 4, so that it stops using it first.
 - **All other answers close it,** and so does a request with a body, without the page's own header, or with anything behind it. Another website can make a browser send a body here, but not that header. If the connection went on after such a request, the bridge could take its body for a request of the page (`may_keep()` in `config_page.c`).
 - **Names are UTF-8,** and the framework refuses any other, as HomeKit stops the bridge for one.
 - **In memory it is never whole.** What it shows comes in small pieces, made as they are sent. A change is read letter by letter as it comes, up to 8 KB, and a longer one is refused.
@@ -195,7 +195,7 @@ A board with no button cannot unlock the page. There is no other way in until on
 
 ### The screen
 
-Heltec's V4 has a small one, 128 by 64 dots, on which four lines of 16 signs fit (fork owner, 2026-12-29). It is in the build for that board alone (`BRIDGE_SCREEN`). What it says is tested on a computer (`tests/host/test_screen_text.c`), the screen itself never ran.
+Heltec's V4 has a small one, 128 by 64 dots, on which four lines of 16 signs fit (jeverley, 2026-12-29). It is in the build for that board alone (`BRIDGE_SCREEN`). What it says is tested on a computer (`tests/host/test_screen_text.c`), the screen itself never ran.
 
 | When | It says |
 | :--- | :--- |
@@ -225,7 +225,7 @@ They are entered here, on the card of their zone ([`schedules.md`](schedules.md)
 
 S2 lets the owner start changes that are sent to the devices, so it needs a safety review before a flash. Nothing in it changes what is sent or how it is stored. The zone rules do, and come before it as a change of their own.
 
-## For the owner to decide
+## For jeverley to decide
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |

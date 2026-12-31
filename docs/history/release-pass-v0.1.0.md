@@ -1,17 +1,17 @@
 # v0.1.0 release bench pass (#98), 2026-12-20
 
-**History.** Finished 2026-12-20. Today's rules: [`decisions.md`](../decisions.md). Pass on the bench bridge before the owner publishes the draft release. Raw logs are in `~/ib01-captures/release-pass/` (outside git). All times UTC. Tags: **[V]** measured on hardware, **[I]** our inference.
+**History.** Finished 2026-12-20. Today's rules: [`decisions.md`](../decisions.md). Pass on the bench bridge before Achim publishes the draft release. Raw logs are in `~/ib01-captures/release-pass/` (outside git). All times UTC. Tags: **[V]** measured on hardware, **[I]** our inference.
 
 ## Release under test
 
-- Tag `v0.1.0` at `c2190b6`, moved twice on 2026-12-20 from `e5e7550` with the owner's approval (the owner disabled the release tag ruleset for each move) **[V]**.
+- Tag `v0.1.0` at `c2190b6`, moved twice on 2026-12-20 from `e5e7550` with Achim's approval (Achim disabled the release tag ruleset for each move) **[V]**.
 - CI draft release files **[V]**: `tado-bridge.bin` sha256 `723cb009ade502068e0a1b779443524b40f369d70d7ce035f8723e4e29e0ca9b`, `tado-bridge-boot.bin` sha256 `72d250b8f3775c420274cb66693d3bb3adf8063bd9d2f20324fd98f2d9394bdd`.
 - Built in CI with Ubuntu 24.04 arm-none-eabi-gcc 13.2.1, `FW_VERSION=1`, so fw/state reports firmware revision 256.1 **[V]**. A local `ubuntu:24.04` docker build reproduces CI byte for byte (twice, different paths). Builds at `2ce8519`, `7ca587c` and `c2190b6` differ only in the 7-byte build id string at `0x08044b04` **[V]**.
 - `fw-reviewer`: "safe to flash" on the `2ce8519` gcc-13 image. Medium finding: gcc-13 images had never run on hardware (the bench used gcc 16.2), so this pass. Lows: stack not measured under gcc 13 (measured now, below), hash tied to the commit.
 
 ## Part 1: gcc-13 image `2ce8519` (app `9b86b35e`) via SWD
 
-Flashed with `tools/flash.sh` ELFs at about 15:30, Verified OK. Before it the bench ran `bb53b2e` (app `77b04ecf`, installed over the air, CONFIRMED); a halted backup is in `~/ib01-backups/pre-release-pass-2026-12-20` (not restored: the owner decided the bench keeps the GitHub binaries) **[V]**.
+Flashed with `tools/flash.sh` ELFs at about 15:30, Verified OK. Before it the bench ran `bb53b2e` (app `77b04ecf`, installed over the air, CONFIRMED); a halted backup is in `~/ib01-backups/pre-release-pass-2026-12-20` (not restored: Achim decided the bench keeps the GitHub binaries) **[V]**.
 
 - Boot, server record seq 2, TLS handshake 555 ms, session ready at attempt 1, fw/state 256.1 answered 2.04, tanoclo DB `current_fw_version` 256.1 **[V]**.
 - Stack words never used: radio 500 (gcc 16: 480), net 913, hk 338, update 174; heap minimum 8816 **[V]**.
@@ -31,7 +31,7 @@ Flashed with `tools/flash.sh` ELFs at about 15:30, Verified OK. Before it the be
 
 - OTA with `tools/update/upload.py` (in the tanoclo CT) of the final `723cb009`: 225 blocks in 29.6 s, install 14.0 s, confirmed after 60 s; fw/state 256.1, build `c2190b6` **[V]**.
 - Rollback on the gcc-13 bootloader: uploaded `9b86b35e`, stopped `tanoclo-ws` at 17:04:51 so it never held a 60 s session; restarts at 17:13:58, 17:24:02 and 17:34:05 (tries 1-3); the bootloader rolled back to `723cb009` ("boot state rolled_back") **[V]**.
-- Lesson: stopping `tanoclo-ws` takes the owner's portal (behind nginx) down with 502. Warn the owner first, or block only the bridge's connection (`test-bench.md`, "Bench lesson: stopping tanoclo-ws takes the portal down").
+- Lesson: stopping `tanoclo-ws` takes Achim's portal (behind nginx) down with 502. Warn Achim first, or block only the bridge's connection (`test-bench.md`, "Bench lesson: stopping tanoclo-ws takes the portal down").
 
 ## Final: the two release .bin files via SWD
 
@@ -43,4 +43,4 @@ Flashed with `tools/flash.sh` ELFs at about 15:30, Verified OK. Before it the be
 
 ## Result
 
-No defect found in the gcc-13 release image; the reviewer's Medium is closed. Issue #98 stays open until the owner publishes the draft release.
+No defect found in the gcc-13 release image; the reviewer's Medium is closed. Issue #98 stays open until Achim publishes the draft release.

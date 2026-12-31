@@ -43,8 +43,7 @@ size_t session_req_build(uint8_t       *buf,
         coap_option(&w, COAP_OPT_URI_PATH, s, n);
         s += n + (e ? 1u : 0u);
     }
-    /* Option 12 = 42 on our own requests too (owner decision 7,
-     * 2026-12-08): stock's auth/token carries it between the Uri-Path
+    /* Option 12 = 42 on our own requests too: stock's auth/token carries it between the Uri-Path
      * options and the payload (P8.2 capture A) [V]. */
     uint8_t cf = COAP_CF_OCTET_STREAM;
     coap_option(&w, COAP_OPT_CONTENT_FORMAT, &cf, 1);

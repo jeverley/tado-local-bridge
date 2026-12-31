@@ -1,6 +1,6 @@
 # What a local protocol gets from the framework
 
-Design, 2026-12-25, approved by the fork owner the same day. **All of it is built,** on the framework's side. Matter uses all of it. It needed three things that the framework did not have (`matter.md`, "What Matter asks of the framework"). None of them knows of Matter, so another protocol can use them too.
+Design, 2026-12-25, approved by jeverley the same day. **All of it is built,** on the framework's side. Matter uses all of it. It needed three things that the framework did not have (`matter.md`, "What Matter asks of the framework"). None of them knows of Matter, so another protocol can use them too.
 
 Marks as in the other notes: **[D]** read in this repository's source, **[I]** our own inference or choice.
 
@@ -47,7 +47,7 @@ The schedules already have what is needed: two copies of each record, of which a
 
 - **A factory reset clears the area in every image,** also in one with no protocol or another one (`bridge/storage/flash_wipe.h`). A sector that is blank already is skipped. So the keys of apps go, whichever image kept them. Only a HomeKit image keeps something, its own setup code (`homekit.md`, "Reset").
 - **A change from one protocol to another clears the area too.** Each sector in use begins with a mark, one for Matter and one for HomeKit. An image with a protocol erases every sector that is neither blank nor has its own mark, and says so in the log (`bridge/bridge_network.c`, `claim_run()`). So Matter's keys go when HomeKit's image takes over, and the other way round. After a power cut the next start goes on with it. A sector goes only if two reads say so, so a passing read error costs nothing.
-- **It waits until the update is confirmed.** A new image is on trial until the bridge has been healthy for a minute, and one that is not is replaced by the image before it after three tries of up to 10 minutes (`src/fwupd.h`). The old protocol's data is not touched while the bridge may still go back, or while it cannot tell (`fwupd_info()`, `settled`). So its apps are still paired after a failed update (fork owner, 2026-12-25).
+- **It waits until the update is confirmed.** A new image is on trial until the bridge has been healthy for a minute, and one that is not is replaced by the image before it after three tries of up to 10 minutes (`src/fwupd.h`). The old protocol's data is not touched while the bridge may still go back, or while it cannot tell (`fwupd_info()`, `settled`). So its apps are still paired after a failed update (jeverley, 2026-12-25).
 - **Until then the new protocol keeps nothing in the flash.** HomeKit has what is new in RAM alone, so a restart in the trial loses an app paired in it and makes a new setup code. Records answer "not yet", so Matter cannot take an app.
 - **A reset in the trial clears the old protocol's data too,** as the owner asked for it. If the update then fails, the old image has no apps.
 - **Known limits [I].** Clearing holds back commands to the devices for about 2 s, 8 s at worst, once. If the boot state is damaged so that it cannot be read, the bridge cannot tell and keeps waiting: at the next restart it looks again, and the next update or a factory reset ends it. Nothing of the old protocol is lost meanwhile, but apps paired with HomeKit then are gone after a restart.
@@ -125,7 +125,7 @@ A new part of the Bridge tab, shown once the page is unlocked and only in an ima
 
 Nothing here can be tried on hardware yet.
 
-## The owner's answers
+## jeverley's answers
 
 | # | Question | Answer |
 | :--- | :--- | :--- |

@@ -12,7 +12,7 @@ Marks as in the other notes: **[D]** read in this repository's source or in the 
 - **It is for confirming message types:** what devices and tado's server really send, to compare with what this firmware does.
 - **It decrypts and writes down, and explains nothing.** The meaning is worked out afterwards from the log, so a mistake of ours does not spoil a recording.
 - **It sends nothing.** While it listens, the code that answers devices does not run.
-- **It is a mode of the normal ESP32-S3 image** with a CC1101 (fork owner, 2026-12-27). With an SX1262 it is all that the image does ([`sx1262.md`](boards/esp32s3/sx1262.md), "The listening image"). The board runs a home of its own, or listens to another bridge's. It is chosen on the config page and stays over a restart.
+- **It is a mode of the normal ESP32-S3 image** with a CC1101 (jeverley, 2026-12-27). With an SX1262 it is all that the image does ([`sx1262.md`](boards/esp32s3/sx1262.md), "The listening image"). The board runs a home of its own, or listens to another bridge's. It is chosen on the config page and stays over a restart.
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ One line for each message, as the page shows and saves it (made-up values):
 | `o6=` and the like | Every other option, by its number |
 | `0162=` and the like | Each tag with its raw value, or the serial if it is one. A payload that is not a list of tags, or is a later block of a longer document, is shown whole as `raw=` |
 
-- **The bridge joins the parts of a message** (fork owner, 2026-12-28; the browser did it for a day). It takes memory from the heap when the first part comes, as much as this message needs, and gives it back at the end. It follows 8 at once. So what to hide is decided with the whole message in view.
+- **The bridge joins the parts of a message** (jeverley, 2026-12-28; the browser did it for a day). It takes memory from the heap when the first part comes, as much as this message needs, and gives it back at the end. It follows 8 at once. So what to hide is decided with the whole message in view.
 - **A message with a missing part** has a line that says only who sent it to whom, and `incomplete, 96 of 300 bytes`. If its last part is missing, that line comes a minute later, with the time of the first part.
 - **What is sent again whole** within a minute is left out, and a frame that the radio repeats.
 - **The page goes on from where it was,** at once after new lines and else every second, over one connection ([`config-page.md`](config-page.md), "How it is built"). It keeps all that it has heard. So it can have more than the bridge, and says where something is missing. It also takes what the bridge has from before the page was opened.
@@ -80,7 +80,7 @@ One line for each message, as the page shows and saves it (made-up values):
 
 **All else shows, known or not,** as unknown values are the point. The bridge does this hiding, before a line is kept, as the page is open to the whole home network and is not encrypted.
 
-**To share a log:** serials and the home's number are in it, as they tell which device did what (fork owner, 2026-12-28), and the page says so beside "Save log". An option that replaced them was taken out again: it could not promise to find all of them, and made the page complicated. An unknown value can still hold something private, and times tell when somebody is at home. **So look through it before it goes into an issue.** Logs never go in this repository.
+**To share a log:** serials and the home's number are in it, as they tell which device did what (jeverley, 2026-12-28), and the page says so beside "Save log". An option that replaced them was taken out again: it could not promise to find all of them, and made the page complicated. An unknown value can still hold something private, and times tell when somebody is at home. **So look through it before it goes into an issue.** Logs never go in this repository.
 
 ## On the config page
 
@@ -90,7 +90,7 @@ While it listens the page has two tabs, Log and Bridge. Log shows the state, whe
 
 The state is: listening or not, the key (none, wrapped, found, or found and in use), and counts of messages, repeats, damaged frames, frames that the key does not open, messages with a missing part, and frames lost because the board was too slow.
 
-- **The log opens without the button, but only while the board listens** (fork owner, 2026-12-27). Nobody can press a button from afar. So anyone in the home network, or on a tailnet that reaches it, can read it.
+- **The log opens without the button, but only while the board listens** (jeverley, 2026-12-27). Nobody can press a button from afar. So anyone in the home network, or on a tailnet that reaches it, can read it.
 - **Turning it on or off, and forgetting the key, need the button,** as every change does. No other change is taken while it listens, but an update of the firmware is ([`coordinator.md`](coordinator.md), "Updating the bridge").
 - **The page never shows the key.**
 - **From afar** it needs something in the home that shares its network over Tailscale. The board has no Tailscale of its own.
@@ -289,7 +289,7 @@ The values are made up. Which images have it:
 | D3 | The page: start, look, download | Tried in a browser on a computer |
 | D4 | The issue form and `SECURITY.md` | They ask for this log, and still for no captures or keys |
 
-## For the owner to decide
+## For jeverley to decide
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |

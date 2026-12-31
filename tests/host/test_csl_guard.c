@@ -5,7 +5,7 @@
 
 #include <stdint.h>
 
-/* The formula of the plan (docs/polite-access-plan.md S3-1) with the floor
+/* The formula of the plan (docs/history/polite-access-plan.md S3-1) with the floor
  * back at 40 ms after the 10 ms bench run (src/csl_guard.h): max(40 ms,
  * 1.5 x the 99.9th-percentile error), rounded up. */
 static void test_base(void) {

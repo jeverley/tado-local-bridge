@@ -241,7 +241,7 @@ static void line_take(struct config_page_request *r) {
     }
 }
 
-/* The button is out of reach from afar, so the log needs no key (fork owner, 2026-12-27). A website
+/* The button is out of reach from afar, so the log needs no key. A website
  * still cannot read it, as it can only call the bridge by a name. */
 static void act_listener(struct config_page_request *r) {
     const struct bridge_listener *l = bridge_listener_get();

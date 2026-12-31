@@ -59,7 +59,7 @@
  * that sends it). */
 
 #if RADIO_PSA
-/* Polite spectrum access (src/psa.h, docs/polite-access-plan.md, #80): the
+/* Polite spectrum access (src/psa.h, docs/radio-runtime.md, #80): the
  * cap is 100 s of cumulative on-time per hour per 200 kHz (EN 300 220-2
  * V3.3.1 Table 18; EN 300 220-1 V3.1.1 Table 48). 90 s hard, 10 s under it
  * as 30 s is 6 s under the 1 %; admission 84 s and 75 s, the last 6 s kept

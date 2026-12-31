@@ -1,6 +1,6 @@
 # Entering schedules from Home Assistant
 
-**Replaced by the API for other programs** (fork owner, 2026-12-30, [`integration-api.md`](../integration-api.md)), which can set schedules since then. This draft will not be built and is kept for what it found out about Home Assistant. It was an early draft, not a decision (fork owner, 2026-12-24).
+**Replaced by the API for other programs** (jeverley, 2026-12-30, [`integration-api.md`](../integration-api.md)), which can set schedules since then. This draft will not be built and is kept for what it found out about Home Assistant. It was an early draft, not a decision (jeverley, 2026-12-24).
 
 Design, 2026-12-22, step H7c of `schedules.md`. **Nothing here is built.** It answers question Q6 of `homekit.md`: a companion integration can share the pairing Home Assistant already has. It is for `SERVER_MODE=none` alone, as only then does the bridge own the weeks.
 
@@ -125,7 +125,7 @@ Only hardware can show how long a request takes beside the radio.
 | H7c.3 | The Schedule helper as an editor | An edit reaches the simulated accessory |
 | Later | Zone set-up and a backup over the same messages (`coordinator.md`). Creating a zone is the one command that must not simply be repeated, so the companion looks at the list first | Its own design |
 
-## For the owner to decide
+## For jeverley to decide
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |

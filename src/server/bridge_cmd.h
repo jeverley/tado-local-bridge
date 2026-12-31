@@ -19,8 +19,8 @@
  *   POST d/reboot     2.04, then a reboot 5-12 s later (section 8)
  *   GET d/rfkey       2.05 with one TLV 0x0003 of 16 bytes, the network
  *                     key (sections 7 (c) and 9, also to the tado cloud)
- * d/rfkey is answered as stock, to any server (owner decision 2,
- * 2026-12-08), by bridge_cmd_rfkey_reply(); with no active network (none
+ * d/rfkey is answered as stock, to any server (docs/decisions.md
+ * "Stock-parity decisions"), by bridge_cmd_rfkey_reply(); with no active network (none
  * created yet, or a record this image does not use) it is 4.04 with no
  * payload: what stock answers then was not observed, and 4.04 hands out
  * nothing and ends the server's resends [I].

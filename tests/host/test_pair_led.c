@@ -1,4 +1,4 @@
-/* The pairing LED's phase (#19, owner spec 2026-11-17/18). */
+/* The pairing LED's phase (#19). */
 #include "pair_led.h"
 #include "test.h"
 

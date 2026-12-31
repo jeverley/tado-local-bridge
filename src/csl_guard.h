@@ -1,7 +1,7 @@
 #ifndef CSL_GUARD_H
 #define CSL_GUARD_H
 
-/* The guard of a short wake train (S3-1, #72; docs/polite-access-plan.md
+/* The guard of a short wake train (S3-1, #72; docs/history/polite-access-plan.md
  * C1): how long before and after the predicted sample of a device the train
  * runs, so that the device's real sample falls inside it.
  *

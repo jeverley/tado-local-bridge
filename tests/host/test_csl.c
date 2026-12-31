@@ -44,7 +44,7 @@ struct sent {
     uint8_t  len;
     unsigned flags;
     /* PSA, RADIO_FP_COALESCE: sent with CSL_SEND_FOLLOWUP, and let go
-     * within Toff by the dialogue (owner decision 2026-12-17). */
+     * within Toff by the dialogue. */
     bool     followup, in_dlg;
     uint8_t  frame[MAC_FRAME_MAX];
 };
@@ -4018,8 +4018,8 @@ static void test_fp_when_queued(void) {
 
 #if RADIO_FP_COALESCE
 /* The follow-up: right after the ACK (settle, listen, frame; in a PSA
- * build within Toff of our Data frame, as part of the dialogue, owner
- * decision 2026-12-17); a listen with the last sample before it; its
+ * build within Toff of our Data frame, as part of the dialogue);
+ * a listen with the last sample before it; its
  * report; the anchor left as the trained ACK placed it. */
 static void test_fp_follow(void) {
     reset();
@@ -4279,7 +4279,7 @@ static void check_toff_kept(unsigned from) {
     }
 }
 
-/* The dialogue reading for the follow-up (owner decision 2026-12-17):
+/* The dialogue reading for the follow-up:
  *   - a pair for one device and a frame for another queued with it: the
  *     follow-up goes within Toff, every other frame keeps Toff, nothing is
  *     refused by the driver;

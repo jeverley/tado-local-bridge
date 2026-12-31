@@ -64,7 +64,7 @@
  * The Enhanced Beacon that answers a joiner's Beacon Request is built
  * while the request is taken (link_on_frame()) and sent from radio_frame(),
  * before anything logs, PAIR_BEACON_TX_AT_US after the request's end edge
- * (see beacon_answer()). The pairing LED (PB8, owner spec 2026-11-17)
+ * (see beacon_answer()). The pairing LED (PB8)
  * flashes while a window is open and waits for a joiner, flashes quickly
  * while an exchange with a joiner goes on (from a beacon sent to it until its
  * 2.04, a failure or no progress, src/pair.h), and is off once the window
@@ -184,8 +184,8 @@ uint64_t now64(void) {
 struct counters          radio_minute, radio_total;
 struct anchor_err_minute radio_aerr;
 
-/* The minute report, spread over the minute (src/minute_slots.h; owner decision
- * 2026-12-15, the 1 KB RTT buffer drops a burst). minute_begin() takes the
+/* The minute report, spread over the minute (src/minute_slots.h;
+ * the 1 KB RTT buffer drops a burst). minute_begin() takes the
  * minute's counters and clears them, so every 60 s figure covers the same
  * 60 s however late its step is written; totals are read when their step runs.
  * One step is at most two lines. Radio task, in quiet(). A PSA build has one
@@ -519,7 +519,7 @@ static void minute_step(unsigned step) {
         /* Frame Pending coalescing (#76, src/csl.h): pairs whose second
          * frame was due without a train, and what became of it; in a PSA
          * build also the follow-ups the driver sent within Toff as part of
-         * the dialogue (owner decision 2026-12-17, src/txrules.h
+         * the dialogue (src/txrules.h
          * txrules_followups_in_dialogue()). */
         const struct csl_stats *cs = csl_stats();
 #if RADIO_PSA
@@ -836,8 +836,7 @@ void radio_task_run(void) {
             }
         }
 
-        /* The pairing LED (#19, owner spec 2026-11-17, amended 2026-11-18;
-         * src/pair_led.h): slow flash while the window waits, quick flash
+        /* The pairing LED (#19, src/pair_led.h): slow flash while the window waits, quick flash
          * during an exchange, lit for 2 s after a pairing, off once the
          * window has closed (after its length, or by the button or the
          * server; a pairing does not close it). On the tick clock at this loop's

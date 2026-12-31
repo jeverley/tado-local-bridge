@@ -117,7 +117,7 @@ These are the project's own rules [I]:
 - "The bridge framework" is this code. "The bridge" is the box.
 - The verbs mean one thing each. `get` reads and `set` writes a value. `take` reads what changed and clears it. `receive` hands over a message, `send` sends one. `read` takes in a message or a record. `poll` is called again and again. `load` and `save` are for what is kept over a restart.
 - `coap.h` keeps the names it had, as the rest of the firmware uses it too, and the counters (`exchange_counts()`, `schedule_counts()`) have no verb.
-- A zone is a zone everywhere in the code and in the names that the bridge makes up, "Zone 3" (2026-12-29, [`pairing-journey.md`](pairing-journey.md), "What the page says") **[V host]**. So is the product name that a Matter app reads for a zone's endpoint (fork owner, 2026-12-29; `matter/mt_home.c:333`) **[V host]**. "Room" stays in a name stored before.
+- A zone is a zone everywhere in the code and in the names that the bridge makes up, "Zone 3" (2026-12-29, [`pairing-journey.md`](pairing-journey.md), "What the page says") **[V host]**. So is the product name that a Matter app reads for a zone's endpoint (jeverley, 2026-12-29; `matter/mt_home.c:333`) **[V host]**. "Room" stays in a name stored before.
 
 ### Where the files came from
 
@@ -250,7 +250,7 @@ A first board is in [`boards/esp32s3/`](../boards/esp32s3/README.md), with stora
 
 ## A server
 
-Built 2026-12-22 **[V host]**, not run on hardware. It takes the code further from upstream, which the fork owner accepts.
+Built 2026-12-22 **[V host]**, not run on hardware. It takes the code further from upstream, which jeverley accepts.
 
 **The framework does the relaying.** Something has to answer the devices: a server, or the framework's own coordinator, never both. Those are two choices for one role. HomeKit and Matter have another: they read, command and configure. So a server plugs into the framework too, at an interface of its own, and nothing goes around the framework.
 
@@ -308,7 +308,7 @@ HomeKit (`homekit.md`) uses `bridge.h` alone, so the move changed only names in 
 
 | # | Question | Suggestion |
 | :--- | :--- | :--- |
-| 1 | The name | **Settled 2026-12-22 (fork owner):** bridge framework. It holds no brand name |
+| 1 | The name | **Settled 2026-12-22 (jeverley):** bridge framework. It holds no brand name |
 | 2 | `src/coap.[ch]` is upstream's. Moving it makes merges from upstream harder | Move it: one copy, and git follows a rename. The other way is a copy under other names, about 400 lines |
 | 3 | `now_ms` starts again after 49.7 days. The callers divided it, so the seconds jumped back then | **Settled in step 1:** the framework counts its own seconds from the difference. Before, a command waiting for its answer at that moment was not sent again, and a bridge with no server asked for no zone's state, until the uptime had passed the old value: up to 49.7 days |
 | 4 | More than one server's messages, or none, chosen while running | Not in this firmware: the setting stays fixed by the build. "A server" has it for an ESP32 |

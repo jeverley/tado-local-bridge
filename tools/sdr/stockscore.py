@@ -223,7 +223,7 @@ def main():
     ap.add_argument("--retx-s", type=float, default=30.0)
     ap.add_argument("--bad-cap-ms", type=float, default=25.0)
     ap.add_argument("--retx-block", type=float, default=6.0,
-                    help="a block is over at this many retransmissions or more (owner 2026-11-23: 6)")
+                    help="a block is over at this many retransmissions or more (default 6)")
     ap.add_argument("--lbt-sim", type=int, default=200000, help="Monte Carlo attempts per block")
     ap.add_argument("--save-baseline")
     ap.add_argument("--baseline")

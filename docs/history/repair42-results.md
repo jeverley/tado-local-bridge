@@ -15,7 +15,7 @@ The fix works as designed [V]: the first `d/pair` attempt of a re-pair now goes 
 
 ## Bench run r4
 
-- The pairing window opened 16:37:40 UTC (tanoclo localhost route, 300 s); the owner put the spare in pairing mode [V]. Beacons seq 07 and 08 went to the target; request end to beacon preamble 4052.8 and 4054.0 us (earlier runs 4055.5-4058.1 us; RTT STX 3915 us) [V]. PAIRED 16:37:53.8, `found` answered 2.03, window closed 16:38:02 [V].
+- The pairing window opened 16:37:40 UTC (tanoclo localhost route, 300 s); Achim put the spare in pairing mode [V]. Beacons seq 07 and 08 went to the target; request end to beacon preamble 4052.8 and 4054.0 us (earlier runs 4055.5-4058.1 us; RTT STX 3915 us) [V]. PAIRED 16:37:53.8, `found` answered 2.03, window closed 16:38:02 [V].
 - SDR: `rtl_sdr -f 865924158 -s 2400000 -g 8.7` through `tools/sdr/timedcap.py`, 900 s, decoded with `tools/sdr/demod.py`, evaluated with `tools/sdr/repair42.py` [V].
 
 ### `d/pair` after the re-pair [V]
@@ -34,8 +34,8 @@ The fix works as designed [V]: the first `d/pair` attempt of a re-pair now goes 
 On the spare's side, not caused by the fix.
 
 - Comparison: #41 run 2 attempt 2 was a mid-train miss (sample 338 ms in, 7.01 s after the request end). Delivered samples came at 7.01, 7.01, 7.01, 10.01 and 8.01 s after the last request end; misses at 7.01 s and here at 5.01 s (and 4.01 s at the train edge). No clean readiness threshold.
-- Edge geometry: across 335 ACKed downlinks in the captures the caught wake-up always had rendezvous >= 102; attempt 1 offered only edge cases (idle channel 3.0 ms before the train start, rendezvous 1 at the end). About 4 % of grid phases fall in that edge zone with a 1 s + 7 ms train. A full train about 40 ms longer would always give a sample with rendezvous >= 100, for about +4 % airtime. **Not built (owner decision, 2026-12-07):** the retries already cover a miss (3 attempts per `d/pair`, all on full trains, costing about 1 s per extra train and only during a re-pair); the edge explanation rests on one miss; #41 run 2 missed mid-train, which a longer train would not change; and the extra 4 % would apply to every full train, broadcast Router Advertisements included. Revisit only if `d/pair` starts needing all 3 attempts or a re-pair fails.
-- Not proven, not built; an open idea for the owner.
+- Edge geometry: across 335 ACKed downlinks in the captures the caught wake-up always had rendezvous >= 102; attempt 1 offered only edge cases (idle channel 3.0 ms before the train start, rendezvous 1 at the end). About 4 % of grid phases fall in that edge zone with a 1 s + 7 ms train. A full train about 40 ms longer would always give a sample with rendezvous >= 100, for about +4 % airtime. **Not built (Achim's decision, 2026-12-07):** the retries already cover a miss (3 attempts per `d/pair`, all on full trains, costing about 1 s per extra train and only during a re-pair); the edge explanation rests on one miss; #41 run 2 missed mid-train, which a longer train would not change; and the extra 4 % would apply to every full train, broadcast Router Advertisements included. Revisit only if `d/pair` starts needing all 3 attempts or a re-pair fails.
+- Not proven, not built; an open idea for Achim.
 
 ## Airtime [I]
 

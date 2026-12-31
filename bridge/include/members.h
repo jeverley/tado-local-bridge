@@ -3,8 +3,7 @@
 
 /* The devices of our network, against which every message to a device is
  * checked before it reaches the radio task's queue, with any server and with
- * none (owner decision 2, 2026-12-10, for tado mode, P8.1 stage 2, #46; owner
- * decision 2026-12-10 "relay filter" for tanoclo mode too; docs/boards/ib01/design.md
+ * none (docs/decisions.md "Relay filter in both server modes"; docs/boards/ib01/design.md
  * "Downlinks to our own network only"). Hardware independent, tested on the
  * host (tests/host/test_members.c, test_slots.c). bridge/core/relay.c has
  * the check.
@@ -14,7 +13,7 @@
  * network key: by pairing, or by a message that opened under the key. The
  * list is kept over restarts. A removed device stays in it until its slot
  * goes to another. One that a full list has no place for is not ours: its
- * messages go to the server, but nothing is sent to it (owner, 2026-12-27).
+ * messages go to the server, but nothing is sent to it.
  *
  * With a server, struct members keeps when each device was last heard, by its
  * slot in the list, for the neighbours the bridge reports

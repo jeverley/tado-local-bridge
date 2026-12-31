@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Spreads the once-a-minute report over the minute (owner decision
- * 2026-12-15, docs/decisions.md; open-questions.md row 45).
+/* Spreads the once-a-minute report over the minute
+ * (docs/decisions.md; open-questions.md row 45).
  * The RTT up buffer holds 1 KB (src/rtt.c) and the whole report is several
  * KB, so written in one burst its tail was dropped. Instead the report is cut
  * into steps of at most two lines (about 400 bytes) and one step is written

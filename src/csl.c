@@ -17,7 +17,7 @@
  * - Every job may fall back to the full-period train (freedo's "bootstrap"
  *   flag is always on), so there is no "no anchor" failure.
  * - Listen before transmit before the first frame of every transaction
- *   (owner decision; freedo leaves it out).
+ *   (as stock; freedo leaves it out).
  * - No follow window: the receiver keeps running and acknowledging after
  *   the transaction, so the device's reply is taken like any other uplink.
  * - Anchors are keyed by the full address, not the 16-bit short one.
@@ -52,7 +52,7 @@
  *   bench saw it taken (src/csl_steer.h), and the prediction follows each
  *   device's clock drift, estimated from its anchor errors. freedo starts
  *   the train at the anchor's sample less the guard.
- * - Polite access (docs/polite-access-plan.md stage S4): a busy listen is
+ * - Polite access (docs/radio-runtime.md stage S4): a busy listen is
  *   deferred at random (csl.h CSL_DEFER_*), the first frame follows the
  *   listen's verdict in the same step with the listen's last sample
  *   (CSL_SEND_CCA); in a RADIO_PSA build (src/psa.h) no listen starts
@@ -62,7 +62,7 @@
  *   after the Enhanced ACK to a frame with Frame Pending, the device's next
  *   frame follows without a train (freedo's coordinator, as stock, sends
  *   every frame behind a train); in a PSA build within Toff as part of the
- *   dialogue (owner decision 2026-12-17). */
+ *   dialogue (src/psa.h). */
 #include "csl.h"
 
 #include "airtime.h"
@@ -1310,7 +1310,7 @@ static bool fp_try(uint64_t now, uint64_t from) {
     struct neighbor *n = &g.nb[g.fp.nb];
 #if RADIO_PSA
     /* Not from (Toff after our last transmission): the follow-up is part
-     * of the dialogue with the device (owner decision 2026-12-17), so the
+     * of the dialogue with the device (src/psa.h), so the
      * port says when it may go, csl_port_fp_free_at() below. */
     (void)from;
     uint64_t lst = now;
@@ -1473,7 +1473,7 @@ static bool send_wake(const struct neighbor *n, const struct job *j, uint16_t re
 #if RADIO_PSA && RADIO_FP_COALESCE
 /* csl_port_tx_free_at() for the transaction set up; for a follow-up, the
  * dialogue's answer for its Data frame at its start (g.start_us, or now if
- * later): csl_port_fp_free_at() (owner decision 2026-12-17). */
+ * later): csl_port_fp_free_at(). */
 static uint64_t txn_free_at(uint64_t now) {
     if (g.fp.active) {
         return csl_port_fp_free_at(g.fp.dst, g.frame_len, g.start_us > now ? g.start_us : now);

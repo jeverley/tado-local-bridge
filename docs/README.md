@@ -4,7 +4,7 @@ Research and design notes for the bridge framework, its protocols and its boards
 
 ## Where each subject belongs
 
-Each subject has one home. Every other note links to it and does not repeat its state, so that one change is made in one place (fork owner, 2026-12-30).
+Each subject has one home. Every other note links to it and does not repeat its state, so that one change is made in one place (jeverley, 2026-12-30).
 
 | Subject | Home |
 | :--- | :--- |
@@ -54,8 +54,7 @@ Names are unique, so a note may name another without its folder.
 | [`decisions-history.md`](decisions-history.md) | Decisions that are done, ended or replaced. |
 | [`open-questions.md`](open-questions.md) | Master list of what is still required for the IB01 firmware. Start here. |
 | [`server-api.md`](server-api.md) | Bridge-to-server API the firmware must implement. |
-| [`radio-runtime.md`](radio-runtime.md) | How to drive the CC110L after init: RX, TX, ACKs, wake trains, anchors. |
-| [`polite-access-plan.md`](polite-access-plan.md) | Plan (owner, 2026-12-15): cut radio traffic and build EN 300 220 polite spectrum access (LBT) behind `RADIO_PSA`; requirements, gaps, airtime model, stages S2-S5, decisions. |
+| [`radio-runtime.md`](radio-runtime.md) | How to drive the CC110L after init: RX, TX, ACKs, wake trains, anchors. Polite spectrum access: what EN 300 220 asks for, and what the bridge does. |
 | [`build.md`](build.md) | Build, flash (OpenOCD) and RTT log commands. |
 | [`bridge.md`](bridge.md) | The bridge framework, off by default: what the bridge keeps of its devices, its interface, how it is fed beside a server and how commands go out, what is kept over a restart. Host-tested only. |
 | [`homekit.md`](homekit.md) | HomeKit on the bridge framework (`HOMEKIT=1`): Apple's ADK, how it fits the IB01, the MFi coprocessor, setup code, what a controller sees, stages, open questions. Host-tested only. |
@@ -69,7 +68,7 @@ Names are unique, so a note may name another without its folder.
 | [`hardware-plan.md`](hardware-plan.md) | The way to real hardware, for the ESP32-S3 and the IB01: what is needed, the steps, what to settle. |
 | [`heating-setup.md`](heating-setup.md) | What controls the heating and the hot water, what measures a room, and which settings belong to what. The model, typical homes, the zone rules, the plan with what is built, and what was never seen on hardware. |
 | [`config-page.md`](config-page.md) | A page on the bridge for setting up zones, devices and schedules with no server, built and host-tested, not on hardware: what it offers, what it shows before it is unlocked, unlocking it with the bridge's button, what protects it, the IB01 and the ESP32, the steps. |
-| [`pairing-journey.md`](pairing-journey.md) | Agreed and built, host-tested and run with real Matter apps on a computer, not on hardware: a device that pairs gets a zone of its own at once, with no server. The rules, why no schedule is made by itself, the limit of 10 zones on a Zone Controller, an idea for larger homes, the questions for the owner. |
+| [`pairing-journey.md`](pairing-journey.md) | Agreed and built, host-tested and run with real Matter apps on a computer, not on hardware: a device that pairs gets a zone of its own at once, with no server. The rules, why no schedule is made by itself, the limit of 10 zones on a Zone Controller, an idea for larger homes, the questions for jeverley. |
 | [`integration-api.md`](integration-api.md) | The API for other programs, such as a Home Assistant integration, on a bridge with no server. The key, reading the home, changing the set-up and schedules, and setting temperatures with a duration are built. The requests, what protects them, why it is not tado's own API, home and away as a later step, memory measured, the steps and what was decided. The config page uses it too. |
 | [`debug-log.md`](debug-log.md) | The ESP32-S3 as a listener to a home's own tado network, which logs its messages to confirm what devices and tado's server send (built, run in an emulator only). And a design, not built: a log of this bridge's messages with private details hidden, to attach to an issue. |
 | [`local-apps.md`](local-apps.md) | What a local protocol such as Matter gets from the framework: records that stay over a restart, its apps on the config page, and one rule for a quiet device. |
@@ -85,7 +84,7 @@ Names are unique, so a note may name another without its folder.
 | [`cc110l-vs-cc1101.md`](boards/ib01/datasheets/cc110l-vs-cc1101.md) | CC110L against CC1101, and what carries over from freedo. Datasheet PDFs and text extracts are kept locally in `boards/ib01/datasheets/`, not in git. |
 | [`read_ib01_system_areas.tcl`](boards/ib01/tools/read_ib01_system_areas.tcl) | Read-only OpenOCD script for option bytes, OTP and unique ID. Superseded by `tools/backup.sh` (install guide, step 2), which reads these areas with the full backup. |
 | [`test-bench.md`](boards/ib01/test-bench.md) | Bench setup (ST-Link, Ethernet, RTL-SDR), what Claude may do on hardware, protecting the stock network. |
-| [`memory-savings.md`](boards/ib01/memory-savings.md) | Where the firmware can use less memory, part by part: what each saving gives and costs, what was looked at and left alone, and what the owner chose. |
+| [`memory-savings.md`](boards/ib01/memory-savings.md) | Where the firmware can use less memory, part by part: what each saving gives and costs, what was looked at and left alone, and what jeverley chose. |
 | [`design.md`](boards/ib01/design.md) | Firmware design proposals. Persistent storage, entropy, software stack, self-update and first flash. |
 
 ### The ESP32-S3
@@ -104,6 +103,7 @@ Finished plans and records. No rules for today.
 | File | Covers |
 | :--- | :--- |
 | [`status.md`](history/status.md) | Development history, stage by stage (P0-P12). |
+| [`polite-access-plan.md`](history/polite-access-plan.md) | Plan (P11, 2026-12-15): cut radio traffic and build polite spectrum access. The airtime model, the cuts C1 to C7, stages S2 to S5 with their results. Built; the rules are in `radio-runtime.md`. |
 | [`frame-pending-trial.md`](history/frame-pending-trial.md) | Frame Pending coalescing trial (S3-5, C4, #76): design, timing, bench result. |
 | [`bench-radio.md`](history/bench-radio.md) | Bench radio and over-the-air records: channel scan, demodulator, stock network reference, first transmit, pairing, ACK timing, joiner report, P7.1 channel 26 plan (split off `test-bench.md`, 2026-12-15). |
 | [`bench-flash-update.md`](history/bench-flash-update.md) | Bench flash, bootloader, update and identity records: flash work during traffic, bootloader, self-update, identity v2, P8 images, power cut, batch C, P8.2 step 6 (split off `test-bench.md`, 2026-12-15). |

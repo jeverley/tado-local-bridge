@@ -1,7 +1,7 @@
 #ifndef ETAG_H
 #define ETAG_H
 
-/* The config ETag kept over reboots (#59, owner decision 2026-12-09): the
+/* The config ETag kept over reboots (#59): the
  * ETag of the last config the server sent in answer to GET d/<IB>/config,
  * which the bridge sends back with its next GET so the server can answer
  * 2.03 Valid, as the stock bridge does with its attribute 0x015a

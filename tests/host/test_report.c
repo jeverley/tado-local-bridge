@@ -1,5 +1,5 @@
 /* Host tests for src/server/report.c: the bridge's own reports PUT neighbors,
- * act and err (#59, owner decision 4), as the stock bridge sends them
+ * act and err (#59), as the stock bridge sends them
  * (P8.2 capture A sections 2, 3, 8; capture B, B1). The request bytes come
  * from tanoclo's own codec (ws-server/lib/coap.js buildRequest with
  * contentFormat 42, option 27 for neighbors and option 2048) for a made-up
@@ -494,7 +494,7 @@ static void test_blocks(void) {
     CHECK(o.done);
 }
 
-/* 64 devices (#61, owner decision 2026-12-10): 1427 bytes in 23 blocks,
+/* 64 devices (#61): 1427 bytes in 23 blocks,
  * NUM 0-22, two-byte Block1 values from NUM 16 on; the blocks put
  * together are the payload, as tanoclo reassembles them by address and
  * token (ws-server/lib/message-router/index.js:576-631). */
@@ -657,7 +657,7 @@ static void test_full(void) {
     CHECK(has0 && has1 && !has99); /* a full list takes no 65th */
 }
 
-/* --- fw/state and sen (#59, owner decisions 2026-12-09) ------------------------- */
+/* --- fw/state and sen (#59) ---------------------------------------------------- */
 static size_t unhex(const char *h, uint8_t *out) {
     size_t n = 0;
     for (; h[0] && h[1]; h += 2) {

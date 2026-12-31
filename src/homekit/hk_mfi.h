@@ -4,7 +4,7 @@
 /* The MFi coprocessor, MFI337S3959 (docs/homekit.md "MFi coprocessor",
  * stage H5): the ADK's HAPPlatformMFiHWAuth on the bridge's I2C bus.
  *
- * Read and sign only (CLAUDE.md hard rules, fork owner 2026-12-21). The
+ * Read and sign only (CLAUDE.md hard rules). The
  * firmware reads the chip (versions, device ID, certificate, status),
  * writes a challenge, reads the signature, and nothing else:
  * HAPPlatformMFiHWAuthWrite() refuses every write but those of a

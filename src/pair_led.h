@@ -1,7 +1,7 @@
 #ifndef PAIR_LED_H
 #define PAIR_LED_H
 
-/* The pairing LED's phase (#19, owner spec 2026-11-17, amended 2026-11-18),
+/* The pairing LED's phase (#19),
  * a pure function of the pairing state and the time (tests/host/test_pair_led.c):
  *
  *   window open, waiting      slow flash, 500 ms on / 500 ms off

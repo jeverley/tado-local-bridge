@@ -1,6 +1,6 @@
 # Matter
 
-Status: **steps M1 to M7 are done, and it still fits.** M8, the first run on a bridge, waits for the owner. Each zone shows as a thermostat that an app can read, watch and set, each device with its readings and battery, and the hot water as a water heater with a boost. An app can also read, make, change and remove each zone's week and the hot water's. Five apps can do so at the same time, and they stay over a restart. They are added and removed on the config page. All of it runs on a computer only, and nothing was flashed. What the next steps need from the framework is there ("Steps"). With no server (`SERVER_MODE=none`) and in place of HomeKit, it lets Home Assistant and other apps run the home over the local network.
+Status: **steps M1 to M7 are done, and it still fits.** M8, the first run on a bridge, waits for jeverley. Each zone shows as a thermostat that an app can read, watch and set, each device with its readings and battery, and the hot water as a water heater with a boost. An app can also read, make, change and remove each zone's week and the hot water's. Five apps can do so at the same time, and they stay over a restart. They are added and removed on the config page. All of it runs on a computer only, and nothing was flashed. What the next steps need from the framework is there ("Steps"). With no server (`SERVER_MODE=none`) and in place of HomeKit, it lets Home Assistant and other apps run the home over the local network.
 
 Tags follow `README.md`, plus **[V build]** for a size read from a linked image and **[V host]** for something run on a computer. Sources outside the repository are listed at the end, with the version read on 24 December 2026, and cited as (S1) and so on.
 
@@ -52,7 +52,7 @@ Matter does not list humidity among a thermostat's own parts, only as something 
 | `HeatDemand` | Heat is asked for. Whether the tank takes any now, only its own thermostat knows, and the bridge is not told. The standard has no value for "not known" |
 | `BoostState` | A boost goes on over the mode, which stays as it was |
 
-**Home Assistant leaves the water heater itself out for now,** because it wants a water temperature that is not empty (S1, `water_heater.py`, `discovery.py`) **[D]**. It takes an empty one from a thermostat, so this looks like an oversight, and one line there changes it. The owner reports it there. With OpenTherm it should show once the boiler has reported a temperature **[I]**. Until then Home Assistant shows only whether a boost is on and a button that stops one, so **it cannot turn the hot water on or off** **[V host]**.
+**Home Assistant leaves the water heater itself out for now,** because it wants a water temperature that is not empty (S1, `water_heater.py`, `discovery.py`) **[D]**. It takes an empty one from a thermostat, so this looks like an oversight, and one line there changes it. jeverley reports it there. With OpenTherm it should show once the boiler has reported a temperature **[I]**. Until then Home Assistant shows only whether a boost is on and a button that stops one, so **it cannot turn the hot water on or off** **[V host]**.
 
 With that line it has the water heater, with "off", "eco" and "high demand" **[V host]**. It has nothing for the list of modes, so it cannot pick "Schedule". The hot water goes back to its schedule at the next change, after a boost, or on the config page.
 
@@ -137,8 +137,8 @@ It is there if the device that switches the hot water says that it is connected 
 ### More on boosts
 
 - **On by hand before a boost, it goes to its schedule afterwards** and not back to on. Home Assistant turns it on before each boost, and would otherwise never get it back to the schedule.
-- **A boost ends early** when somebody turns the hot water off at its device, or sets it by hand or back to its schedule in any app, on the config page or over the API. **A block of the schedule does not end it** (fork owner, 2026-12-30), and counts once the boost is over. Until then it did.
-- **A boost goes on after a restart** (fork owner, 2026-12-30), and is over at the moment that it would have been. The bridge writes it to the flash first and then turns the hot water on, within about a second ([`integration-api.md`](integration-api.md), "In the flash"). So a power cut never leaves the hot water on with no end. Its device keeps that it is on something with a duration, so the bridge also knows a boost whose end is lost, and ends it.
+- **A boost ends early** when somebody turns the hot water off at its device, or sets it by hand or back to its schedule in any app, on the config page or over the API. **A block of the schedule does not end it** (jeverley, 2026-12-30), and counts once the boost is over. Until then it did.
+- **A boost goes on after a restart** (jeverley, 2026-12-30), and is over at the moment that it would have been. The bridge writes it to the flash first and then turns the hot water on, within about a second ([`integration-api.md`](integration-api.md), "In the flash"). So a power cut never leaves the hot water on with no end. Its device keeps that it is on something with a duration, so the bridge also knows a boost whose end is lost, and ends it.
 - **The end of a boost can get lost on the radio.** The framework sends it until the device has it, or until somebody changes the hot water. A device that is out of reach is asked every hour, so the end can be that late (`integration-api.md`, "The timer").
 - **Off by hand before the boost** is off again afterwards. If that was only until the schedule's next change, and that came meanwhile, the hot water goes to its schedule.
 - **"Off" or "Schedule" picked in a boost** is its end, so it is sent again too if it gets lost. An "Off" without a boost, "Manual" and a new target are not: the framework tries for nearly four minutes, and then the app shows what the device says.
@@ -368,7 +368,7 @@ sequenceDiagram
 
 ### Recommendation
 
-**Built, by the owner's decision of 25 December 2026,** before the first run on a bridge. Editing schedules from an app is the main reason to offer Matter as well as HomeKit. It costs 4 KB of flash, and the image even takes a little less memory than before, as a table that was kept for it since M1 got smaller.
+**Built, by jeverley's decision of 25 December 2026,** before the first run on a bridge. Editing schedules from an app is the main reason to offer Matter as well as HomeKit. It costs 4 KB of flash, and the image even takes a little less memory than before, as a table that was kept for it since M1 got smaller.
 
 **Schedules on the config page stay** (`schedules.md`). They work with any app, and need no Home Assistant. Both show and change the same week.
 
@@ -393,7 +393,7 @@ flowchart LR
 
 ## What Matter asks of the framework
 
-The owner agreed to A, B and C in principle (24 December 2026). **All three are built,** and are in this branch since 25 December: `local-apps.md` has their design. What follows is what Matter asked for. C is in use since M3, A since M4 and B since M5. D was about the hot water, and is not needed.
+jeverley agreed to A, B and C in principle (24 December 2026). **All three are built,** and are in this branch since 25 December: `local-apps.md` has their design. What follows is what Matter asked for. C is in use since M3, A since M4 and B since M5. D was about the hot water, and is not needed.
 
 ### A. A place for larger records
 
@@ -566,7 +566,7 @@ Several apps at once showed more of them:
 - Multicast on the real Ethernet chip, and the radio's timing beside the cryptography.
 - An address from a router's IPv6 network. The tests used only the local one that every IPv6 device has.
 
-**The image must not be flashed.** The review of Matter is done ("Security review"), but the first run on a bridge is a step of its own, M8, and the owner decides it.
+**The image must not be flashed.** The review of Matter is done ("Security review"), but the first run on a bridge is a step of its own, M8, and jeverley decides it.
 
 ## Security review
 
@@ -607,7 +607,7 @@ Those rounds found ways around some of the fixes, and mistakes in three of them.
 - While a week is being saved the other apps wait. With a flash that never answers that is 10 seconds.
 - Saving weeks as often as the limit allows would wear out their place in the flash in about 2 years **[I]**.
 - If the power fails right after an app removed a week, the week can be there again.
-- **K1, won't be fixed** (fork owner, 2026-12-25). HomeKit's keys from an image of before 25 December 2026 (before `ea472f7`) would outlive every factory reset, as that image kept them in the framework's own record and newer ones do not look for them there. No such image ever ran on a bridge, so there are no such keys.
+- **K1, won't be fixed** (jeverley, 2026-12-25). HomeKit's keys from an image of before 25 December 2026 (before `ea472f7`) would outlive every factory reset, as that image kept them in the framework's own record and newer ones do not look for them there. No such image ever ran on a bridge, so there are no such keys.
 - 20 wrong codes close the window, so anyone on the home network can close it. The standard asks for this.
 - Whoever listens can send an app's first message again, and the bridge then sends up to 5 messages for that one.
 - A reset that the power cuts short does not go on by itself. Apps that were not erased yet are still on the page, and the button has to be held once more.
@@ -689,7 +689,7 @@ Each step ends with its tests passing and new sizes in this file.
 
 | | What is built | How it is tested |
 | :--- | :--- | :--- |
-| M1, **built** | IPv6, pairing and encrypted connections only, for one app | On a computer, against Home Assistant's Matter server and the official test tool, and measured in the bridge's image. **Then stop, and show the owner the numbers** |
+| M1, **built** | IPv6, pairing and encrypted connections only, for one app | On a computer, against Home Assistant's Matter server and the official test tool, and measured in the bridge's image. **Then stop, and show jeverley the numbers** |
 | M2, **built** | Zones: read, change, subscribe, and endpoints that are never reused | The same, with a pretend home. Zones made, renamed and removed while an app watches |
 | M3, **built** | Devices, battery, quiet devices, hot water | The same |
 | M4, **built** | Five apps with their access rules, 15 connections and subscriptions, kept over a restart | Five controllers at once, and a restart in the middle of a write |
@@ -757,7 +757,7 @@ Zones and devices are separate here ("How the home shows in Matter"), and that i
 
 **Look at it again** when 1.7 is final and an app uses one of these parts.
 
-## The owner's answers
+## jeverley's answers
 
 Q1 to Q5 are of 24 December 2026, Q6 to Q8 came after M1.
 
@@ -766,11 +766,11 @@ Q1 to Q5 are of 24 December 2026, Q6 to Q8 came after M1.
 | Q1 | Start M1? | Yes, with the network task's stack in the budget and all tables at full size. Then stop and show the numbers |
 | Q2 | Should the framework get A, B and C? | In principle yes. The framework session builds them once M1 has passed |
 | Q3 | Is hot water as a switch enough? | Yes, for now. **Then: a water heater, by the standard** (25 December 2026), with its week (26 December 2026) |
-| Q4 | Are Matter schedules built? | Yes, last. The Schedules tab on the config page is built since (25 December 2026), and the owner decided again: yes, now, before M8. Editing schedules from an app is the main reason to offer Matter as well as HomeKit |
+| Q4 | Are Matter schedules built? | Yes, last. The Schedules tab on the config page is built since (25 December 2026), and jeverley decided again: yes, now, before M8. Editing schedules from an app is the main reason to offer Matter as well as HomeKit |
 | Q5 | Is it fine to leave out group messages? | For now (see Q8) |
 | Q6 | Start M2? | Yes, tested against Home Assistant's Matter server as well as the official controller, with a zone made, renamed and removed while the app watches. Then stop and show the result |
 | Q7 | Who builds A, B and C? | The framework session, on `framework-library`, design first. They are not built on `matter` |
-| Q8 | Group messages after M1? | Not for now. They stay in the budget, and the owner decides after M6. **Then: build them, before M8** (25 December 2026) |
+| Q8 | Group messages after M1? | Not for now. They stay in the budget, and jeverley decides after M6. **Then: build them, before M8** (25 December 2026) |
 | Q9 | M6 or M7 after M5? | M7 first. M6 after it and before M8 (25 December 2026) |
 
 ## Sources

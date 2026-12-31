@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Host test: the TLVs of GET d/<IB>/config are only logged, never acted on
-# (#59, owner decision 2026-12-09). In particular 0x016a, the stock
+# (#59). In particular 0x016a, the stock
 # bridge's RF channel, must never reach the radio or its channel (CLAUDE.md
 # channel rules, docs/boards/ib01/test-bench.md). The code is built so that this is
 # structural (src/server/config_get.h "LOG ONLY"); this test pins that structure:

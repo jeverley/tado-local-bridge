@@ -2,7 +2,7 @@
 #define ANCHOR_ERR_H
 
 /* The minute summary of the CSL anchor error (S2-1, #68,
- * docs/polite-access-plan.md "Stage S2"). Every Enhanced ACK of a device
+ * docs/history/polite-access-plan.md "Stage S2"). Every Enhanced ACK of a device
  * to our Data frame refreshes its anchor; the coordinator works out how far
  * the device's sample was from where the old anchor put it (src/csl.h
  * struct csl_anchor_err) and hands it over in the transaction's report.

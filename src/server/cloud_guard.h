@@ -13,7 +13,7 @@
  * (tanoclo/ws-server/lib/proxy-manager.js:274-306). In tado mode nobody
  * stands in between, so the bridge does it:
  *
- *   1. Firmware (owner decision 3, 2026-12-10): a message whose Uri-Path is
+ *   1. Firmware (docs/decisions.md "P8.1 go-ahead"): a message whose Uri-Path is
  *      a firmware path (cloud_guard_fw_path()) gets no action. To the
  *      bridge (d/fw, fw/rq, our own b/fw, ...): no answer, nothing done;
  *      for a device: not relayed; from a device: not sent to the cloud.
@@ -24,9 +24,9 @@
  *      stage 0, docs/history/direct-cloud-plan.md) [V], and the bridge has never
  *      answered d/fw or fw/rq [V from code]; what a refusal code would make
  *      it do was never seen [I].
- *   2. Our network only (owner decision 2, 2026-12-10): in bridge/include/members.h
- *      since it applies in both server modes (owner decision 2026-12-10,
- *      relay filter); in tado mode session.c applies rule 1
+ *   2. Our network only (the same entry): in bridge/include/members.h
+ *      since it applies in both server modes (docs/decisions.md
+ *      "Relay filter in both server modes"); in tado mode session.c applies rule 1
  *      first.
  *   3. Certificate expiry: cloud_guard_expired(), for src/server/tls.c. */
 
