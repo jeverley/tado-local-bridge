@@ -1,5 +1,6 @@
 # The trial in Espressif's emulator (run.sh). For a real board take out what is marked.
 esphome:
+  min_version: 2026.12.3
   name: tado-trial
   friendly_name: tado trial
   # Emulator: ESPHome 2026.12's Ethernet does not compile for an ESP32-S3 without these.

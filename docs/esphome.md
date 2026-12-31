@@ -56,7 +56,7 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 
 ## What is missing
 
-- **The radio.** It needs a task of its own on the second core, outside ESPHome's loop. Whether it answers devices in time beside ESPHome only a real board can show. The code for sending uses mbedTLS as well, and was not built with version 4.
+- **The radio.** It needs a task of its own on the second core, outside ESPHome's loop. Whether it answers devices in time beside ESPHome only a real board can show. The radio code uses mbedTLS 3's AES and SHA-256, whose names version 4 no longer offers. Small headers in this board's folder can lead them to the chip's own AES and to PSA's hash, so that `radio/` stays as it is for the IB01 **[I]**, not built yet.
 - **`BRIDGE_SEND` is 1** in this image alone (`esphome/idf/tado_board/project_include.cmake`), as there is only the pretend valve. It has to become a choice that is off by default before a radio is added.
 - **The config page's button.** Without it the page stays locked, so zones and schedules cannot be changed there. It should be a real button on the board, as it proves that somebody is there.
 - **Zones are listed in the YAML** by their number, and a new one needs a new image. A zone that does not exist yet shows as off, with no temperature.
@@ -67,6 +67,9 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 
 ## What to know about ESPHome
 
+- **We follow its latest stable release** (jeverley, 2026-12-31), which is 2026.12.3. `min_version` in `trial.yaml` names the one that was run. ESPHome has a release every month, so somebody has to run the trial again with each **[I]**.
+- **The libraries below us are its own,** with nothing from our `vendor/` in the image **[V host]**: ESP-IDF 6.1.1, and that one's mbedTLS 4.1.1, lwIP and FreeRTOS. Our own firmware keeps its own versions.
+- **Its radio components do not fit.** `cc1101` and `sx126x` read a frame in ESPHome's main loop (`esphome/components/cc1101/cc1101.cpp`, `CC1101Component::loop()`) **[D]**, and a device wants its answer within about 1 ms ([`esp32-radio.md`](boards/esp32s3/esp32-radio.md)). So our driver has to stay, and pins and SPI would be set in our own YAML section **[I]**.
 - **It moves to a new ESP-IDF on its own schedule.** It recommends 6.1.1, and our own firmware is on 5.5.7 (`esphome/components/esp32/__init__.py`) **[D]**.
 - **Licence:** its C++ is GPLv3 and its Python MIT (its `LICENSE`) **[D]**. Our files stay MIT, and none of its code is in this repository. An image that we hand out would have to follow the GPL **[I]**.
 - **For the emulator** the trial's YAML works around two things: ESPHome's emulated Ethernet does not compile for an ESP32-S3, and the log over USB hangs there.
@@ -74,7 +77,7 @@ The longest write to the flash held up the loop for 8 ms. An emulated flash is n
 
 ## To run it
 
-Needs `esphome` 2026.12, Espressif's `qemu-system-xtensa` 9.2.2 and `libslirp0`. It takes about two minutes once the tools are there. CI does not run it.
+Needs the latest stable `esphome`, at least 2026.12.3, Espressif's `qemu-system-xtensa` 9.2.2 and `libslirp0`. It takes about two minutes once the tools are there. CI does not run it.
 
 ```sh
 esphome/test/run.sh

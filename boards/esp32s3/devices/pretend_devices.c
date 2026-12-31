@@ -9,8 +9,8 @@
 
 #include "esp_log.h"
 
-#ifndef PRETEND_DEVICES_ANSWER /* 1: the valve answers what is sent to it, for an image that sends \
-                                */
+/* 1: the valve answers what is sent to it, for an image that sends. */
+#ifndef PRETEND_DEVICES_ANSWER
 #define PRETEND_DEVICES_ANSWER 0
 #endif
 
