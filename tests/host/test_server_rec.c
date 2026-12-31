@@ -1,4 +1,4 @@
-/* Host tests for the server record (#93, radio/store.c store_srv_*): host
+/* Host tests for the server record (#93, src/server/server_records.c store_srv_*): host
  * and CA checks, payload layout, "no record" against "damaged record",
  * loading next to stock data, slot order, bit flips, a newest record that
  * is refused, records of another version, read failures, and a power cut
@@ -14,6 +14,7 @@
  * or the new one, or, for a first write, none or a damaged one (never
  * another record); nothing outside the two sectors changes; no byte is
  * programmed twice without an erase. */
+#include "server/server_records.h"
 #include "store.h"
 
 #include "flash_layout.h"

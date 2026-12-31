@@ -370,7 +370,7 @@ Flash and memory in bytes **[V build]**. The memory is as before, or 16 bytes le
 ## What this leaves
 
 - **TLS.** `tls.c` calls lwIP directly from its own task. An ESP32 runs lwIP in a task of its own, so that file needs changes there, or a small layer for the network connection.
-- **Two flash records.** `server_cfg.c` (which server) and `etag.c` read and write this bridge's own record format through `store.h`. An ESP32 needs another store behind them.
+- **Two flash records.** `server_cfg.c` (which server) and `etag.c` read and write this bridge's own record format through `src/server/server_records.h`. An ESP32 with a server needs a place for the two in its `store_layout.h` and its partition, and a store port that may write the ETag.
 - **The task.** `session.c`, `ws.c` and `tls.c` use FreeRTOS for the time. ESP-IDF has it too.
 - **The step after.** With those done the folder can become `servers/`, as in [`bridge-framework.md`](bridge-framework.md).
 

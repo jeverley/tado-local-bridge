@@ -54,7 +54,7 @@ TESTS := test_mac test_lowpan test_txgate test_csl test_relay test_link \
          test_icmp6 test_cca test_csl_psa test_cc110l_psa test_airtime_psa test_link_psa \
          test_radio_csl test_radio_csl_psa test_csl_fp test_csl_fp_psa test_radio_csl_fp \
          test_cc110l_fp_psa test_csl_nofp test_csl_nofp_psa test_radio_csl_nofp \
-         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_screen_text test_radio_rx test_network \
+         test_cc110l_nofp_psa test_server_rec test_server_cfg test_kvs test_listen test_listen_radio test_listen_sx1262 test_wifi_form test_update_esp32 test_storage_esp32 test_screen_text test_radio_rx test_network \
          test_cc110l_duty test_link_duty test_relay_duty
 
 # Protocol modules each test links.
@@ -125,7 +125,7 @@ test_identity_SRCS := store.c
 # Server record (#93): host and CA checks, the record against a flash
 # model with power cuts, bit flips and other data, as the provisioning
 # tool writes it and the boot loads it.
-test_server_rec_SRCS := store.c
+test_server_rec_SRCS := store.c server/server_records.c
 # The record's copy on the heap is freed on every path (src/server/server_cfg.h).
 test_server_cfg_SRCS := server/server_cfg.c
 # Buffers lent from the heap, over the kernel's own heap_4.c.
@@ -136,7 +136,7 @@ test_server_cfg_DEPS := shim/FreeRTOS.h
 test_server_cfg_CFLAGS := -Ishim -I$(ROOT)/vendor/lwip/src/include -DNET_SERVER_HOST='"build.example"' -DNET_SERVER_PORT=8443
 # Config ETag record (#59): the record against a flash model with power
 # cuts, and the hand-over from the net task to the radio task's writes.
-test_etag_SRCS := server/etag.c store.c
+test_etag_SRCS := server/etag.c store.c server/server_records.c
 # Device list record (#61): the record against a flash model with power
 # cuts, failures and bit flips, and the module that keeps the list (its
 # network binding, write policy and hand-over to the net task).
@@ -148,7 +148,7 @@ test_devlist_SRCS := devlist.c store.c
 # real driver under traffic, the driver's writable areas, the config ETag
 # write (#59) and the device list's write and erase (#61) through the real
 # port.
-test_mx25r_SRCS := store.c store_port.c fwupd.c fwimg.c server/etag.c devlist.c
+test_mx25r_SRCS := store.c store_port.c fwupd.c fwimg.c server/etag.c server/server_records.c devlist.c
 test_mx25r_DEPS := $(SRC)/mx25r.c
 test_mx25r_none_MAIN := test_mx25r.c
 test_mx25r_none_SRCS := $(test_mx25r_SRCS)
@@ -327,6 +327,11 @@ test_listen_sx1262_CFLAGS := -Iidf -I$(ROOT)/boards/esp32s3/variants -I$(ROOT)/b
 test_listen_sx1262_TX := 0
 test_update_esp32_DEPS := $(ROOT)/boards/esp32s3/main/update.c $(ROOT)/boards/esp32s3/main/update.h
 test_update_esp32_CFLAGS := -Iidf -I$(ROOT)/boards/esp32s3/main -DBOARD_ID='"heltec_v4"'
+# The radio's records on the ESP32-S3: its own store_layout.h comes before the IB01's.
+S3_RADIO := $(ROOT)/boards/esp32s3/devices/radio
+test_storage_esp32_SRCS := store.c
+test_storage_esp32_DEPS := $(S3_RADIO)/storage.c $(S3_RADIO)/store_layout.h
+test_storage_esp32_CFLAGS := -iquote $(S3_RADIO) -Iidf
 test_wifi_form_SRCS := ../boards/esp32s3/main/wifi_form.c
 test_wifi_form_CFLAGS := -I$(ROOT)/boards/esp32s3/main
 test_screen_text_SRCS := ../boards/esp32s3/main/screen_text.c
@@ -473,7 +478,7 @@ $(OUT)/test_ws_send: test_ws_send.c test.h $(SRC)/server/ws.c $(SRC)/server/ws.h
 SESSION_SRCS := $(call code,server/session.c server/session_req.c server/report.c \
     server/config_get.c server/bridge_cmd.c server/cloud_guard.c \
     server/joiner_report.c server/pair_request.c board/core.c devices.c board/image_report.c \
-    pair_found.c pair_remote.c relay.c lowpan.c mac.c store.c) \
+    pair_found.c pair_remote.c relay.c lowpan.c mac.c store.c server/server_records.c) \
     $(addprefix $(FW)/core/,coap.c relay.c manage.c members.c uplink_hold.c)
 $(SESSION_TESTS): $(OUT)/test_session_%: test_session.c test.h $(SESSION_SRCS) shim/FreeRTOS.h shim/task.h $(OUT)/platform_util.o | $(OUT)
 	$(BUILD) $(filter-out -std=% -Wconversion -Wno-sign-conversion -Wundef -Wshadow,$(CFLAGS)) -std=gnu11 -Ishim \

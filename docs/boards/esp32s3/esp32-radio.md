@@ -103,7 +103,7 @@ From freedo's measurements, for this board only:
 | `devices.c` | 146 | Shared: what the radio gives the framework |
 | `radio_flash.c`, `spi1.c`, `timebase.c` | | The IB01's alone. This board has its own in `boards/esp32s3/devices/radio/`: `bus.c` (SPI), `cc1101.c` (its signal pins), `storage.c`, `support.c` (clock, log, watchdog) and `start.c`, about 500 lines |
 
-**One copy, used where it is.** The files are in `radio/` since 2026-12-31, and both boards build them there. A copy would mean fixing every fault twice. `board.h` and `flash_layout.h`, which some of them read, are still the IB01's in `src/`.
+**One copy, used where it is.** The files are in `radio/` since 2026-12-31, and both boards build them there. A copy would mean fixing every fault twice. From a board they take two headers, which each board has under the same name: `radio_pins.h` (the radio's pins and interrupts) and `store_layout.h` (where the records are). The rest that a board provides is declared in `radio/`: the store's port (`store.h`), the pairing light (`pair_led.h`) and the work in flash (`radio_internal.h`). `tests/host/check_layers.sh` refuses any other header of a board.
 
 **The CC1101 is the CC110L's larger relative.** The registers and commands we use are the same (`boards/ib01/datasheets/cc110l-vs-cc1101.md`), and freedo talks to tado devices with one. Three things need checking against the CC1101's datasheet:
 

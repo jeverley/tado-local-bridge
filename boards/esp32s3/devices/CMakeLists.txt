@@ -2,8 +2,7 @@
 # the project's configuration. The radio's code itself is shared with the IB01,
 # in radio/ and common/.
 set(root ${CMAKE_CURRENT_LIST_DIR}/../../..)
-# src/, the IB01's, is last: for board.h and flash_layout.h, which the radio's code reads.
-set(code ${root}/radio ${root}/common ${root}/src)
+set(code ${root}/radio ${root}/common)
 set(listener ${CMAKE_CURRENT_LIST_DIR}/../listener)
 set(listener_srcs ${listener}/listener.c ${listener}/listen_queue.c ${listener}/core/listen.c
     ${listener}/core/log_ring.c)
@@ -25,7 +24,7 @@ if(CONFIG_BRIDGE_DEVICES_CC1101 OR CONFIG_BRIDGE_DEVICES_PRETEND_CHIP)
     else()
         list(APPEND srcs radio/pretend_chip.c radio/pretend_network.c)
     endif()
-    # This board's radio_pins.h, so its folder before the shared ones. Of the framework's own
+    # This board's radio_pins.h and store_layout.h are in radio/ here. Of the framework's own
     # headers the shared code uses two.
     set(dirs radio shim ${listener} ${listener}/core ${code} ${root}/bridge ${root}/bridge/core)
     if(CONFIG_BRIDGE_DEVICES_PRETEND_CHIP)

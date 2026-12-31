@@ -14,6 +14,7 @@
 #include "mac.h"
 #include "network.h"
 #include "pair.h"
+#include "pair_led.h"
 #include "pair_remote.h"
 #include "phy.h"
 #include "rng.h"
@@ -28,8 +29,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-
-#include "board.h"
 
 /* --- Pairing: the beacon answer (#19) -------------------------------------------
  * A joiner's Beacon Request has just been taken (radio_frame()) and its
@@ -94,7 +93,7 @@ void beacon_answer(uint32_t fall_us, bool own_end) {
     if (!b) {
         return;
     }
-    board_led(LED_PAIRING, false);
+    radio_pairing_light(false);
     uint32_t mark = radio_rx_mark();
     uint32_t el   = timebase_us() - fall_us;
     bool     busy = false;

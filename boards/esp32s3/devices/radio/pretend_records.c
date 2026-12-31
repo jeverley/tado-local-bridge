@@ -1,21 +1,17 @@
 /* On the computer, for test_emulator.sh: the radio's partition with the identity
  * and the network of the pretend home, written by the shared radio/store.c.
  *   pretend_records <file> */
-#include "flash_layout.h"
 #include "pretend_home.h"
 #include "store.h"
+#include "store_layout.h"
 
 #include <stdio.h>
 #include <string.h>
 
-/* As storage.c lays it out. */
-static uint8_t image[8u * FLASH_SECTOR];
+static uint8_t image[STORE_AT_END];
 
 static uint8_t *at(uint32_t addr, size_t n) {
-    return addr >= FLASH_ID_A && n <= FLASH_RECORDS_END - FLASH_ID_A
-                   && addr <= FLASH_RECORDS_END - n
-               ? image + (addr - FLASH_ID_A)
-               : NULL;
+    return addr < sizeof image && n <= sizeof image - addr ? image + addr : NULL;
 }
 bool store_port_read(uint32_t addr, uint8_t *dst, size_t n) {
     const uint8_t *p = at(addr, n);
@@ -32,9 +28,9 @@ bool store_port_program(uint32_t addr, const uint8_t *src, size_t n) {
     return p != NULL;
 }
 bool store_port_erase(uint32_t addr) {
-    uint8_t *p = at(addr, FLASH_SECTOR);
+    uint8_t *p = at(addr, STORE_SECTOR);
     if (p != NULL) {
-        memset(p, 0xFF, FLASH_SECTOR);
+        memset(p, 0xFF, STORE_SECTOR);
     }
     return p != NULL;
 }

@@ -125,8 +125,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "board.h"
-
 TaskHandle_t radio_self;
 bool         flash_ready;   /* flash_boot() succeeded: the records may be read and written */
 bool         radio_running; /* bring-up done, the task loop runs */
@@ -850,7 +848,7 @@ void radio_task_run(void) {
 #if SERVER_MODE_NONE
         lit = lit || (!open && config_page_light_is_on(t));
 #endif
-        board_led(LED_PAIRING, lit);
+        radio_pairing_light(lit);
         /* Their log lines wait for a quiet moment, as everything that logs
          * in this loop: an exchange starts on a frame of a joiner, and the
          * next frame's Enhanced ACK must not wait behind the log mutex. */

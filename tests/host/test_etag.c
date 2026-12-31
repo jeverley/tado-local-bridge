@@ -1,4 +1,4 @@
-/* Host tests for the config ETag record (#59): radio/store.c store_etag_*()
+/* Host tests for the config ETag record (#59): src/server/server_records.c store_etag_*()
  * against a NOR flash model with power cuts, failing programs and erases,
  * and src/server/etag.c, the hand-over between the net task and the radio task
  * with its write gap. Checked: the record's bytes; nothing is written when
@@ -288,8 +288,8 @@ static void test_save_wear(void) {
     fm.rnd = 2;
     flash_fresh();
     reboot();
-    uint32_t seq = 0;
-    uint64_t sum = outside_sum();
+    uint32_t seq   = 0;
+    uint64_t sum   = outside_sum();
     bool     wrote = true, found;
     unsigned ops   = fm.programs + fm.erases;
     CHECK(save(&NONE, &wrote, &seq)); /* clear on a blank flash */

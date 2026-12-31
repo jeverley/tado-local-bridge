@@ -74,7 +74,7 @@ Without B, C and F, the other four steps save 2,416 bytes and give nothing up.
 | Addresses out of anchors and queues | about 1,030 more (inferred) | Joining devices and broadcasts have no number, and this is the riskiest radio code |
 | `heard`, `bridge/model/device.c:25`, joined with C's times | about 256 more (inferred) | The two treat removed devices differently. Look again after C |
 | `seen`, `told` and the offsets | small | Already by number |
-| The list refuses an address without tado's prefix (`radio/store.c:700`) | none | No device is lost by this in B and C. The radio layer puts that prefix on every sender's address (`radio/mac.c:260`) |
+| The list refuses an address without tado's prefix (`radio/store.c`) | none | No device is lost by this in B and C. The radio layer puts that prefix on every sender's address (`radio/mac.c:260`) |
 
 **Who uses what.** The radio task alone writes and reads the anchors, queues, z/extui state, relay peers and its member table. It alone writes the list, which the net task also reads. The net task alone uses its member table and `device_list`.
 

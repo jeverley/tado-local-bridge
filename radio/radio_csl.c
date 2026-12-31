@@ -8,6 +8,7 @@
 #include "csl.h"
 #include "link.h"
 #include "log.h"
+#include "pair_led.h"
 #include "rng.h"
 #include "timebase.h"
 #include "txgate.h"
@@ -19,8 +20,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#include "board.h"
 
 /* --- The coordinator's radio (radio/csl.h "Port") ------------------------------- */
 uint64_t csl_port_now(void) {
@@ -119,7 +118,7 @@ bool send_frame(const uint8_t *frame,
     cca_next = false;
     if (r == RADIO_TX_OK) {
         if (mark) {
-            board_led(LED_PAIRING, true);
+            radio_pairing_light(true);
         }
         if (stx_us) {
             *stx_us = timebase_us();

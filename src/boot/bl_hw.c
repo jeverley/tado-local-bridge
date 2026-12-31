@@ -45,6 +45,8 @@
 #define PB_FLASH_CS 9u
 #define PA_USED     ((1u << PA_RADIO_CS) | (1u << PA_SCK) | (1u << PA_MISO) | (1u << PA_MOSI))
 #define PB_USED     ((1u << PB_LED) | (1u << PB_FLASH_CS))
+_Static_assert(STORE_SECTOR == FLASH_SECTOR && STORE_PAGE == FLASH_PAGE,
+               "the store's sector and page are the flash's");
 _Static_assert((PA_USED & ((1u << 13) | (1u << 14))) == 0, "never touch PA13/PA14 (SWD)");
 _Static_assert((PB_USED & ((1u << 6) | (1u << 7))) == 0, "never touch PB6/PB7 (HomeKit I2C)");
 

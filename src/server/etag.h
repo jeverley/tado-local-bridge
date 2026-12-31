@@ -6,7 +6,7 @@
  * which the bridge sends back with its next GET so the server can answer
  * 2.03 Valid, as the stock bridge does with its attribute 0x015a
  * (docs/boards/ib01/design.md "Implementation: config ETag record (#59)"). The record
- * format and the power-cut rules are the store's (radio/store.h "Config ETag
+ * format and the power-cut rules are the store's (src/server/server_records.h "Config ETag
  * record"); this module hands the value between the net task, which runs
  * the GET, and the radio task, which owns SPI1 and so the flash.
  *
@@ -30,14 +30,14 @@
  * radio/store.h, the ETag area through etag_port_area(), no logging (the
  * radio task logs the results, src/radio_flash.c). */
 
-#include "store.h"
+#include "server/server_records.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
 /* At most one write per this long (see "Wear" above). Losing a value not
  * yet written costs one full config transfer at most, never a wrong
- * config (radio/store.h). */
+ * config (src/server/server_records.h). */
 #define ETAG_WRITE_GAP_MS 600000u
 
 /* --- Port ------------------------------------------------------------------- */

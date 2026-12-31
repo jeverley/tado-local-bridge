@@ -2,6 +2,7 @@
 #include "server_cfg.h"
 
 #include "log.h"
+#include "server/server_records.h"
 #include "server_mode.h"
 #include "store.h"
 
