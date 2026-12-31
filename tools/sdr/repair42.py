@@ -18,7 +18,7 @@ is the sample the bridge's anchor predicted.
 
 The spare's CSL grid is taken from the CSL phase of each of its Enhanced
 ACKs: sample = ACK end - phase x 320 us, modulo the 1 s period, the rule of
-csl_anchor_store() (src/csl.c). Each train and each spare frame is then given
+csl_anchor_store() (radio/csl.c). Each train and each spare frame is then given
 as an offset to the nearest sample of the grid from the d/pair ACK.
 
 Timing resolution: frame times are demod.py sync fits at 600 kS/s (1.667 us

@@ -32,7 +32,7 @@ obj() {
     [[ -f $c ]] || c="$ROOT/src/server/$1.c"
     [[ $1 == coap ]] && c="$ROOT/bridge/core/coap.c"
     [[ $1 == members ]] && c="$ROOT/bridge/core/members.c"
-    "$CC" -std=c11 -O1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -c -I"$ROOT/src" -I"$ROOT/bridge/include" -I"$ROOT/src/boot" \
+    "$CC" -std=c11 -O1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -c -I"$ROOT/src" -I"$ROOT/radio" -I"$ROOT/common" -I"$ROOT/bridge/include" -I"$ROOT/src/boot" \
         -I"$ROOT/tests/host" \
         -I"$ROOT/vendor/mbedtls/include" -DMBEDTLS_CONFIG_FILE='"mbedtls_host_config.h"' \
         -DRADIO_TX_ALLOWED=1 -DRADIO_NET_CHANNEL=26 \
@@ -71,7 +71,7 @@ for m in coap joiner_report pair_request members; do
 done
 
 # 2. Who includes config_get.h.
-inc=$(grep -rlE '#include "(server/)?config_get\.h"' "$ROOT"/src 2>/dev/null \
+inc=$(grep -rlE '#include "(server/)?config_get\.h"' "$ROOT"/src "$ROOT"/radio "$ROOT"/common 2>/dev/null \
     | sed "s|$ROOT/||" | sort | tr '\n' ' ')
 if [[ $inc == "src/server/config_get.c src/server/report.h src/server/session.c " ]]; then
     ok
@@ -79,7 +79,7 @@ else
     bad "config_get.h is included by: $inc(want src/server/config_get.c src/server/report.h src/server/session.c)"
 fi
 # report.h is the way in: who includes it.
-inc=$(grep -rlE '#include "(server/)?report\.h"' "$ROOT"/src | sed "s|$ROOT/||" | sort | tr '\n' ' ')
+inc=$(grep -rlE '#include "(server/)?report\.h"' "$ROOT"/src "$ROOT"/radio "$ROOT"/common | sed "s|$ROOT/||" | sort | tr '\n' ' ')
 if [[ $inc == "src/server/report.c src/server/session.c " ]]; then
     ok
 else

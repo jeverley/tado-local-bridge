@@ -281,7 +281,7 @@ def ch16_acks_downlinks():
         if d["dst"] in BR_ADDR and id(d) not in acked:
             unacked_up.append(d)
     # our own-seq frames (data, bcast, wake-ups of our trains carry the frame's seq):
-    # the seq starts at random after a boot (src/csl.c seq_seed_*), then steps +1..+20
+    # the seq starts at random after a boot (radio/csl.c seq_seed_*), then steps +1..+20
     own = [r for r in ok16 if r["src"] in BR_ADDR and r["type"] in ("data", "bcast")]
     jumps = set()
     for p_, r in zip(own, own[1:]):

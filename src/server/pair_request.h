@@ -4,10 +4,10 @@
 /* The server's remote pairing trigger (#40;
  * docs/history/open-questions-v0.1.0.md row 28a): tanoclo's CON POST
  * d/I/IB0000FT0100<digits>/pair opens the pairing window the pair button
- * opens (#19, src/pair.h), or with duration 0 closes it. Hardware
+ * opens (#19, radio/pair.h), or with duration 0 closes it. Hardware
  * independent: the request's checks, the CoAP code of each outcome and the
  * duplicate cache (tests/host/test_pair_request.c). src/server/session.c
- * answers the request; what the radio makes of it is in src/pair_remote.h.
+ * answers the request; what the radio makes of it is in radio/pair_remote.h.
  *
  * The request, from tanoclo's pushDevicePair() (tanoclo/ws-server/lib/
  * commands/device.js:341-388), sent through internalPushViabridge() to the
@@ -35,7 +35,7 @@
 /* The path segment before the serial digits (device.js:383). */
 #define PAIR_REQUEST_PREFIX  "IB0000FT0100"
 #define PAIR_REQUEST_TAG_DUR 0x01u
-/* The longest serial: the identity record's (STORE_ID_SERIAL_MAX, src/store.h;
+/* The longest serial: the identity record's (STORE_ID_SERIAL_MAX, radio/store.h;
  * src/server/session.c checks that they agree). */
 #define PAIR_REQUEST_SERIAL_MAX  16u
 #define PAIR_REQUEST_SEGMENT_MAX (sizeof PAIR_REQUEST_PREFIX - 1u + PAIR_REQUEST_SERIAL_MAX)
@@ -43,7 +43,7 @@
 /* The bridge's own path segment: PAIR_REQUEST_PREFIX followed by serial
  * without a leading "IB", as tanoclo builds it for the pair request
  * (device.js:383) and the stock bridge for its joiner report,
- * d/I/<segment>/pair/found (P8.2 capture B, #55; src/pair_found.h). Writes
+ * d/I/<segment>/pair/found (P8.2 capture B, #55; radio/pair_found.h). Writes
  * it to out (no NUL) and returns its length; 0 for an empty serial or one
  * longer than PAIR_REQUEST_SERIAL_MAX. */
 size_t pair_request_segment(const char *serial, char out[PAIR_REQUEST_SEGMENT_MAX]);

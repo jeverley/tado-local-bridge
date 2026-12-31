@@ -1,5 +1,5 @@
 /* Host tests for the application's side of an update (#24, src/fwupd.c),
- * with the real image and boot-state formats (src/fwimg.c, src/store.c)
+ * with the real image and boot-state formats (src/fwimg.c, radio/store.c)
  * and the real bootloader decisions (src/boot/bootctl.c) on the same flash
  * models, so that an update runs end to end: receive, save, PENDING,
  * install, TESTING, confirm or roll back.

@@ -3,7 +3,7 @@
 
 /* The joiner report (#41; docs/history/open-questions-v0.1.0.md
  * row 28a): after a device has taken the network key (the target's 2.04
- * to d/pair, LINK_RX_PAIRED, src/pair.h), the bridge tells the server with
+ * to d/pair, LINK_RX_PAIRED, radio/pair.h), the bridge tells the server with
  * CON POST d/I/IB0000FT0100<digits>/pair/found, the stock bridge's URI
  * (P8.2 capture B, #55; #59), so that the device gets its `devices` row
  * without manual work. As stock since #59:
@@ -39,7 +39,7 @@
  * creates the row.
  *
  * The address is the one the device's uplinks carry in the frame header
- * (src/relay.c, relay_uplink(): link-local, from the 2.04's own source),
+ * (radio/relay.c, relay_uplink(): link-local, from the 2.04's own source),
  * which is the one tanoclo keys the device by.
  *
  * Not kept across a restart: the queue is RAM only, as the window and its

@@ -5,7 +5,7 @@
  * (#93)"): host, port and the trust anchor of its certificate.
  *
  * Tanoclo mode (the default build): from the server record in external
- * flash (src/store.h, written by tools/server/provision.sh over SWD), read
+ * flash (radio/store.h, written by tools/server/provision.sh over SWD), read
  * once at boot by the radio task (it owns SPI1), then fixed. Precedence:
  *   - a valid record: its host, port and CA (DER); the build values are
  *     not used, a CA built in included;

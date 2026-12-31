@@ -7,7 +7,7 @@ for channel 16, every CRC-OK frame that is not a wake-up, plus one line per
 wake-up train: UTC, sender and receiver ROLE (bridge, spare, other; no
 address is printed), type, MAC seq, length, the Enhanced ACK's CSL phase,
 gaps between frames, and for our broadcasts the clear low 16 bits of the
-frame counter (mac_build_broadcast(), src/mac.c:268). For each Data frame
+frame counter (mac_build_broadcast(), radio/mac.c:268). For each Data frame
 of ours it says whether an Enhanced ACK with the same seq from its
 destination follows within 20 ms, and compares the clear parts of the
 frames (header bytes, length) without printing them.

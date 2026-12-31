@@ -3,7 +3,7 @@
 # includes only what is in bridge/include, the status page only the
 # interface, the core never uses the parts above it, and the model never uses
 # the coordinator. That the framework needs nothing of the firmware shows when
-# it builds without src/ (Makefile, framework-neutral).
+# it builds without the firmware (Makefile, framework-neutral).
 #   ./check_layers.sh [repository]
 root="${1:-$(dirname "$0")/../..}"
 fail=0
@@ -15,7 +15,9 @@ refuse() {
 }
 inside='(model|messaging|coordinator|storage)/|bridge_(internal|crc32)\.h'
 coordinator='coordinator/'
-refuse "the firmware may use only bridge/include" "$root/src" "$inside|bridge/"
+for folder in src radio common; do
+    refuse "the firmware may use only bridge/include" "$root/$folder" "$inside|bridge/"
+done
 refuse "the status page may use only bridge/include" "$root/bridge/status" "$inside|config"
 refuse "the config page may use only bridge/include" "$root/bridge/config" "$inside"
 for part in model messaging storage; do
@@ -39,8 +41,8 @@ found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*(el)?if.*(BRIDGE
     "$root/bridge" "$root/src/server")
 [ -z "$found" ] || { echo "check_layers: a part may not ask which others are built:"; echo "$found"; fail=1; }
 # Every message to a device passes the core's check that it is one of the home's.
-found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/src" \
-    | grep -vE '/bridge/(core/relay\.c|include/board_interface\.h):|/src/board/devices\.c:')
+found=$(grep -rn --include='*.[ch]' 'board_message_send(' "$root/bridge" "$root/src" "$root/radio" "$root/common" \
+    | grep -vE '/bridge/(core/relay\.c|include/board_interface\.h):|/radio/devices\.c:')
 [ -z "$found" ] || { echo "check_layers: only bridge/core may send to a device:"; echo "$found"; fail=1; }
 # The server's connection (src/server) reaches the bridge through the
 # framework's interfaces alone: not its radio, update task or board.
@@ -48,15 +50,15 @@ board='(board_interface|radio(_[a-z]+)?|link|csl(_[a-z]+)?|cc110l|mac|lowpan|txg
 found=$(grep -rnE --include='*.[ch]' "^[[:space:]]*#[[:space:]]*include[[:space:]]*\"($board)" "$root/src/server")
 [ -z "$found" ] || { echo "check_layers: src/server may use the bridge only through the framework:"
     echo "$found"; fail=1; }
-# The radio task's shared files know no chip (src/radio_chip.h): no register, buffer or pin.
-# What may be sent is the same for every chip, so its rules know none either (src/txrules.h).
+# The radio task's shared files know no chip (radio/radio_chip.h): no register, buffer or pin.
+# What may be sent is the same for every chip, so its rules know none either (radio/txrules.h).
 chip='radio_gdo|gdo0_|cc110l|sx126[12]|(^|[^A-Z_])CC_[A-Z]'
 shared='radio.c radio_rx.c radio_csl.c radio_pair.c radio_chip.h radio_internal.h network.c txrules.c txrules.h txgate.c txgate.h psa.h'
 for f in $shared; do
-    [ -f "$root/src/$f" ] || { echo "check_layers: no src/$f"; fail=1; }
+    [ -f "$root/radio/$f" ] || { echo "check_layers: no radio/$f"; fail=1; }
 done
 # shellcheck disable=SC2086
-found=$(cd "$root/src" && grep -n '' $shared | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(/\*|\*( |/|$)|//)' \
+found=$(cd "$root/radio" && grep -n '' $shared | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(/\*|\*( |/|$)|//)' \
     | grep -E "$chip")
 [ -z "$found" ] || { echo "check_layers: the radio's shared files may not know the chip:"
     echo "$found"; fail=1; }

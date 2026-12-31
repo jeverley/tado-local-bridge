@@ -78,7 +78,7 @@ want() { # <log> <text>
     grep -qF -- "$2" "$out/$1" || { echo "test_emulator: $1 has no \"$2\""; fail=1; }
 }
 
-src=$here/../../src
+root=$here/../..
 crypto=$here/../../vendor/mbedtls
 # The radio's partition with the records of a made-up home.
 records() { # <name>
@@ -86,8 +86,8 @@ records() { # <name>
     offset=$(sed -n 's/^radio,.* \(0x[0-9a-f]*\), *0x8000$/\1/p' "$here/partitions.csv")
     cc -std=gnu11 -Wall -Wextra -Werror -DRADIO_TX_ALLOWED=0 -DRADIO_NET_CHANNEL=26 \
         -DMBEDTLS_CONFIG_FILE='"mbedtls_host_config.h"' \
-        -I"$src" -I"$crypto/include" -I"$here/../../tests/host" \
-        "$here/devices/radio/pretend_records.c" "$src/store.c" "$crypto/library/platform_util.c" \
+        -I"$root/radio" -I"$root/common" -I"$root/src" -I"$crypto/include" -I"$here/../../tests/host" \
+        "$here/devices/radio/pretend_records.c" "$root/radio/store.c" "$crypto/library/platform_util.c" \
         -o "$out/pretend_records" \
         && "$out/pretend_records" "$out/records.bin" \
         && dd if="$out/records.bin" of="$out/$1.flash.bin" bs=4096 seek=$((offset / 4096)) \

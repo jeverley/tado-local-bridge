@@ -1,4 +1,4 @@
-/* Host tests for src/freqoff.c (#11): the mean in Hz, the exact limit, the
+/* Host tests for radio/freqoff.c (#11): the mean in Hz, the exact limit, the
  * window carried over quiet minutes, and the warning's lines. */
 #include "freqoff.h"
 
@@ -176,7 +176,7 @@ static void test_guards(void) {
     struct freqoff        s;
     struct freqoff_report r;
     freqoff_init(&s);
-    /* Not a FREQEST value (src/radio_chip.h RADIO_FE_NONE is 0x7FFF): not counted. */
+    /* Not a FREQEST value (radio/radio_chip.h RADIO_FE_NONE is 0x7FFF): not counted. */
     freqoff_add(&s, 0x7FFF);
     freqoff_add(&s, 128);
     freqoff_add(&s, -129);

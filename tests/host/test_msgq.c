@@ -1,4 +1,4 @@
-/* The message queue (src/msgq.h) with its writer and its reader running at the
+/* The message queue (radio/msgq.h) with its writer and its reader running at the
  * same time, as on a processor with two cores. Built with the thread sanitizer,
  * which reports any byte that one side may use before the other has published
  * it, also on a computer where that would never show. */

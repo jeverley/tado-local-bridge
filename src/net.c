@@ -153,7 +153,7 @@ static const char *mac_str(char *b, size_t sz, const uint8_t *m) {
 }
 
 /* Before lwip_init(): the radio task reads the identity record at boot (it
- * owns SPI1, src/identity.h); wait for its verdict, with the watchdog
+ * owns SPI1, radio/identity.h); wait for its verdict, with the watchdog
  * check-in, then take the record's MAC or the placeholder, once. The radio
  * task publishes the verdict right after flash_boot() (src/radio_flash.c), and a
  * radio task that never gets there misses its own watchdog check-in.
@@ -168,7 +168,7 @@ static void mac_choose(void) {
     mac_from_identity         = id != NULL && id->has_mac;
     memcpy(mac_addr, mac_from_identity ? id->mac : mac_placeholder, sizeof mac_addr);
     if (mac_from_identity) {
-        /* A device address: not logged, like the EUI-64 (src/identity.c). */
+        /* A device address: not logged, like the EUI-64 (radio/identity.c). */
         LOG("eth: MAC from the identity record (version 2 or 3)");
     } else {
         char m[18];
@@ -352,7 +352,7 @@ static void log_address(void) {
         ipaddr_ntoa(dns_getserver(0)),
         (unsigned long)(d ? d->offered_t0_lease : 0u));
     /* The Router Advertisement on the radio side carries the gateway and
-     * the DNS server (src/link.h). Both in network byte order. */
+     * the DNS server (radio/link.h). Both in network byte order. */
     link_set_router(ip4_addr_get_u32(netif_ip4_gw(&eth)),
                     ip4_addr_get_u32(ip_2_ip4(dns_getserver(0))));
 }
@@ -383,7 +383,7 @@ static void address_check(void) {
 }
 
 /* --- Counters -------------------------------------------------------------- */
-/* The minute report, spread over the minute (src/minute_slots.h;
+/* The minute report, spread over the minute (radio/minute_slots.h;
  * the 1 KB RTT buffer drops a burst): three steps, 4 s apart.
  * minute_begin() takes the minute's counters and clears them, so the 60 s
  * figures cover one minute however late a step is written; totals, the link

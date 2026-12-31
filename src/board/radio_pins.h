@@ -1,5 +1,5 @@
 /* What the radio task needs of the IB01's processor beside the SPI bus
- * (src/spi1.h) and the clock (src/timebase.h): the radio's two signal pins,
+ * (radio/spi1.h) and the clock (common/timebase.h): the radio's two signal pins,
  * their interrupts and a critical section that holds them off. Each board that
  * runs the radio code has a header of this name with these functions. Always
  * inline here, as the interrupts use them on the way to an Enhanced ACK. */
@@ -20,7 +20,7 @@
 
 #define RADIO_PINS_INLINE __attribute__((always_inline)) static inline
 
-/* The names of src/radio_cc110l_rx.c's two handlers: GDO0, both edges, and GDO2,
+/* The names of radio/radio_cc110l_rx.c's two handlers: GDO0, both edges, and GDO2,
  * rising edge. Here the vector table's. Both run at one priority, so neither
  * interrupts the other. */
 #define RADIO_GDO0_ISR exti0_isr

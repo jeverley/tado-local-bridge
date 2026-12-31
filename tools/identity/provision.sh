@@ -2,7 +2,7 @@
 # Write the bridge's identity record over SWD: serial, EUI-64, the original
 # Ethernet MAC and the auth/token credential from the backup of the internal
 # flash, into the identity sectors of the external flash (0x100000,
-# 0x101000), by the firmware's own record rules (src/store.c).
+# 0x101000), by the firmware's own record rules (radio/store.c).
 #
 #   tools/identity/provision.sh <workdir> --backup <internal.bin> [--yes]
 #   tools/identity/provision.sh <workdir> --serial IB0123456789 --eui64 "00 1b c5 .." [--cred-file <file>] [--mac-file <file>] [--yes]

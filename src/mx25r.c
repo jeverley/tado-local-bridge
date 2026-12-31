@@ -45,7 +45,7 @@
  * address, takes 68 x 8 SCK periods: 91 us at 6 MHz (src/spi1.c). A frame
  * that starts while one runs has its sync word at least 8 bytes (1.28 ms)
  * and its CRC-OK edge, which fires the Enhanced ACK, at least 12 bytes
- * (1.92 ms) after its first preamble bit (src/cc110l.c airtime: 4
+ * (1.92 ms) after its first preamble bit (radio/cc110l.c airtime: 4
  * preamble, 4 sync, length, CRC 2), so a transaction started on a quiet
  * radio is over long before either edge [I]. */
 _Static_assert((4u + MX25R_XFER_MAX) * 8u * 1000u / 6000u < 1280u,

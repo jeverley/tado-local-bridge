@@ -1,4 +1,4 @@
-/* What the shared radio code (src/) calls of its board, beside the bus and the
+/* What the shared radio code (radio/) calls of its board, beside the bus and the
  * pins: the clock, the log, random numbers, the watchdog and a light. */
 #include "support.h"
 #include "board.h"

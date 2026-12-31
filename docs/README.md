@@ -19,7 +19,7 @@ Each subject has one home. Every other note links to it and does not repeat its 
 | What nobody knows yet | [`open-questions.md`](open-questions.md) |
 | Decisions | [`decisions.md`](decisions.md). A replaced one moves to [`decisions-history.md`](decisions-history.md) and says by what |
 
-**History, and no rules for today:** all of `docs/history/`, and `decisions-history.md`.
+**History, and no rules for today:** all of `docs/history/`, and `decisions-history.md`. They name files as they were then: the code now in `radio/` and `common/` was in `src/` until 2026-12-31.
 
 ## Source repos
 

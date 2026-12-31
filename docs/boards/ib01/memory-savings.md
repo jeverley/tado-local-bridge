@@ -18,7 +18,7 @@ About 4,300 bytes of fixed memory can be saved in each image (measured), with no
 
 All measured. For one image with a server and Matter, expect about 4,300 more as well (inferred, that image was not built).
 
-**The two member tables.** The second is there because two tasks use the set. It needs neither a lock nor a new owner. The device list (`src/devlist.c`) already has one writer, the radio task, and the net task already reads it safely through its sequence counter. Both tables can go, and both tasks can ask the list instead.
+**The two member tables.** The second is there because two tasks use the set. It needs neither a lock nor a new owner. The device list (`radio/devlist.c`) already has one writer, the radio task, and the net task already reads it safely through its sequence counter. Both tables can go, and both tasks can ask the list instead.
 
 ### 2. Savings, largest first
 
@@ -26,13 +26,13 @@ Bytes saved in the server image. No step uses any heap. "Same" under ACK path me
 
 | | What | Where | Fixed memory | Flash | Risk | ACK path |
 |---|---|---|---:|---:|---|---|
-| A | z/extui: keep token, message IDs and answer times in 8 shared places, not for all 64 devices | `src/extui.c:214` | 864 | +384 | Low | Same |
-| B | Radio task's member table: ask the device list | `src/link.c:235` | 824 | -56 | Medium, see 3 | Differs with HomeKit |
+| A | z/extui: keep token, message IDs and answer times in 8 shared places, not for all 64 devices | `radio/extui.c:214` | 864 | +384 | Low | Same |
+| B | Radio task's member table: ask the device list | `radio/link.c:235` | 824 | -56 | Medium, see 3 | Differs with HomeKit |
 | C | Net task's member table: ask the device list, keep only when each neighbour was last heard | `bridge/core/relay.c:27`, `bridge/core/members.c` | 568 (HomeKit 560, Matter 840) | +56 (Matter -388) | Medium, see 3 | Differs with HomeKit |
-| D | Anchors: work the sample time out from the refresh and phase, and move the drift in. 36 to 28 bytes each | `src/csl.c:139`, `:170` | 520 | -128 | Medium, wake timing | Same |
-| E | Queues: drop `used`, and keep 32 bits of the time to wait for. 24 to 16 bytes each | `src/csl.c:124` | 520 | +64 | Medium, transmit timing | Same |
-| F | z/extui: refer to a device by its list number, not its address. Needs B | `src/extui.c:214` | 520 | -64 | Low once B is in | Differs with HomeKit |
-| G | Relay peers: drop a second time stamp and pack the flags. 32 to 24 bytes each | `src/relay.h:84` | 512 | 0 | Low | Same |
+| D | Anchors: work the sample time out from the refresh and phase, and move the drift in. 36 to 28 bytes each | `radio/csl.c:139`, `:170` | 520 | -128 | Medium, wake timing | Same |
+| E | Queues: drop `used`, and keep 32 bits of the time to wait for. 24 to 16 bytes each | `radio/csl.c:124` | 520 | +64 | Medium, transmit timing | Same |
+| F | z/extui: refer to a device by its list number, not its address. Needs B | `radio/extui.c:214` | 520 | -64 | Low once B is in | Differs with HomeKit |
+| G | Relay peers: drop a second time stamp and pack the flags. 32 to 24 bytes each | `radio/relay.h:84` | 512 | 0 | Low | Same |
 
 **How sure this is.** The totals above are of the finished branch. The sizes below are from the copy, each step on top of the ones before it (F came last there), and differ from the totals by a few bytes. All host tests pass on the seven steps together, with the checks below. The anchor and queue tests pass unchanged, with new ones for the clocks. Tests were changed for a new struct size (G), for the new interface (C), for the behaviour in 3, and because test devices now have to be on the list. Nothing ran on a bridge. Each step was broken on purpose when it was built, and its tests failed.
 
@@ -49,7 +49,7 @@ Bytes saved in the server image. No step uses any heap. "Same" under ACK path me
 - **F:** every use of a z/extui entry compares the marker, and so does a pass every 100 ms. An entry of another device is dropped.
 - **C:** every pass of the net task, at least every 50 ms when nothing holds it up, drops a neighbour whose place has changed hands. The same check covers a new network, where the list starts empty.
 - **Limit:** the marker has two states, so two changes between two passes would look like none. Each change needs a device to pair, which takes seconds.
-- **Test:** a new one runs the real list, radio, z/extui and neighbour code together. It fills all 64 places, removes a device with a request to it waiting, pairs another, and then reuses one place twice. Taking out a check that decides something makes a test fail. A few in `src/extui.c` repeat what another one catches.
+- **Test:** a new one runs the real list, radio, z/extui and neighbour code together. It fills all 64 places, removes a device with a request to it waiting, pairs another, and then reuses one place twice. Taking out a check that decides something makes a test fail. A few in `radio/extui.c` repeat what another one catches.
 
 **ACK path with HomeKit.** From B on, the compiler lays out `exti1_isr` differently: 222 instructions, not 224. Its source is untouched, but this needs `fw-reviewer` and a timing run on the bench.
 
@@ -68,13 +68,13 @@ Without B, C and F, the other four steps save 2,416 bytes and give nothing up.
 
 | What | Bytes | Why |
 |---|---:|---|
-| `list`, `src/devlist.c:14` | 1,100 | The one true list, in the same form as its flash record. The net task needs the serials (512) and cannot read flash |
+| `list`, `radio/devlist.c:14` | 1,100 | The one true list, in the same form as its flash record. The net task needs the serials (512) and cannot read flash |
 | `device_list`, `bridge/model/device.c:20` | 768 | 12 bytes a device, already by number, no address in it |
 | Relay peers by list number | about 512 more (inferred) | A device's first message comes before it has a number, so a repeat of it would pass as new |
 | Addresses out of anchors and queues | about 1,030 more (inferred) | Joining devices and broadcasts have no number, and this is the riskiest radio code |
 | `heard`, `bridge/model/device.c:25`, joined with C's times | about 256 more (inferred) | The two treat removed devices differently. Look again after C |
 | `seen`, `told` and the offsets | small | Already by number |
-| The list refuses an address without tado's prefix (`src/store.c:700`) | none | No device is lost by this in B and C. The radio layer puts that prefix on every sender's address (`src/mac.c:260`) |
+| The list refuses an address without tado's prefix (`radio/store.c:700`) | none | No device is lost by this in B and C. The radio layer puts that prefix on every sender's address (`radio/mac.c:260`) |
 
 **Who uses what.** The radio task alone writes and reads the anchors, queues, z/extui state, relay peers and its member table. It alone writes the list, which the net task also reads. The net task alone uses its member table and `device_list`.
 

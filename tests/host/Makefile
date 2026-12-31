@@ -5,17 +5,22 @@
 CC      ?= gcc
 ROOT    := ../..
 SRC     := $(ROOT)/src
+# The firmware's folders. $(call code,mac.c board/core.c) gives each file with its
+# folder, so that a test names it alone; one that is in none counts as missing from src/.
+CODE     := $(ROOT)/radio $(ROOT)/common $(SRC)
+CODE_INC := $(addprefix -I,$(CODE))
+code      = $(foreach f,$1,$(firstword $(wildcard $(addsuffix /$f,$(CODE))) $(SRC)/$f))
 # The bridge framework, and all that the firmware sees of it.
 FW      := $(ROOT)/bridge
 FW_INC  := -I$(FW)/include
 MBEDTLS := $(ROOT)/vendor/mbedtls
-# The radio access mode (cmake option RADIO_PSA, src/psa.h): every program
+# The radio access mode (cmake option RADIO_PSA, radio/psa.h): every program
 # is compiled with RADIO_PSA from the command line (default 1, polite
 # spectrum access; `make test RADIO_PSA=0`
 # from the repository root runs them all as a 1 % duty cycle build), in its
 # own output directory. The channel-26 programs are always built with 0.
 RADIO_PSA ?= 1
-# Frame Pending follow-ups (cmake option RADIO_FP_COALESCE, #76, src/csl.h):
+# Frame Pending follow-ups (cmake option RADIO_FP_COALESCE, #76, radio/csl.h):
 # every program is compiled with it (default 1, as the firmware;
 # `make test RADIO_FP_COALESCE=0` from the repository
 # root runs them all without), in its own output directory; the
@@ -26,7 +31,7 @@ OUT     := $(ROOT)/build/host-tests$(if $(filter 1,$(RADIO_PSA)),-psa)$(if $(fil
 
 CFLAGS := -std=c11 -O1 -g -Wall -Wextra -Werror -Wundef -Wshadow -Wconversion \
           -Wno-sign-conversion -fsanitize=address,undefined -fno-sanitize-recover=all \
-          -I$(SRC) -I$(SRC)/boot $(FW_INC) -I$(FW) -I. -I$(MBEDTLS)/include \
+          $(CODE_INC) -I$(SRC)/boot $(FW_INC) -I$(FW) -I. -I$(MBEDTLS)/include \
           -DMBEDTLS_CONFIG_FILE='"mbedtls_host_config.h"'
 # mbedTLS is third-party code: built without our warning set.
 MBEDTLS_CFLAGS := -std=c11 -O1 -g -fsanitize=address,undefined -I. -I$(MBEDTLS)/include \
@@ -73,7 +78,7 @@ test_pair_SRCS := pair.c mac.c ccm.c
 test_coap_SRCS := ../bridge/core/coap.c server/bridge_cmd.c
 # With no server (SERVER_MODE=none): what a device gets for each request,
 # and the time.
-test_coordinator_SRCS := ../bridge/coordinator/request.c ../bridge/coordinator/utc_clock.c board/coord_sntp.c ../bridge/core/coap.c
+test_coordinator_SRCS := ../bridge/coordinator/request.c ../bridge/coordinator/utc_clock.c coord_sntp.c ../bridge/core/coap.c
 # The hand-over of a request for the pairing window to the radio task (#40),
 # and the queue of the devices that have just paired from it (#41).
 test_pair_remote_SRCS := pair_remote.c
@@ -168,16 +173,16 @@ test_button_SRCS := button.c
 test_pair_led_SRCS := pair_led.c
 # Frequency offset of our network's frames and the drift warning (#11).
 test_freqoff_SRCS := freqoff.c
-# The rolling one-hour airtime budget (src/airtime.h).
+# The rolling one-hour airtime budget (radio/airtime.h).
 test_airtime_SRCS := airtime.c
 # The radio driver's transmit functions against a simulated chip
-# (cc110l_model.h cc110l_chip.h). Both programs include src/cc110l.c themselves:
+# (cc110l_model.h cc110l_chip.h). Both programs include radio/cc110l.c themselves:
 # test_cc110l as the default firmware builds it, transmitter on;
 # test_cc110l_off as a receive-only build (RADIO_TX_ALLOWED=0) does.
 test_cc110l_SRCS := txgate.c mac.c ccm.c airtime.c cca.c
-test_cc110l_DEPS := $(SRC)/cc110l.c $(SRC)/txrules.c cc110l_model.h cc110l_chip.h
+test_cc110l_DEPS := $(ROOT)/radio/cc110l.c $(ROOT)/radio/txrules.c cc110l_model.h cc110l_chip.h
 test_cc110l_off_SRCS := txgate.c mac.c ccm.c airtime.c cca.c
-test_cc110l_off_DEPS := $(SRC)/cc110l.c $(SRC)/txrules.c cc110l_model.h cc110l_chip.h
+test_cc110l_off_DEPS := $(ROOT)/radio/cc110l.c $(ROOT)/radio/txrules.c cc110l_model.h cc110l_chip.h
 
 # The firmware's transmitter switch (cmake option RADIO_TX_ALLOWED, default
 # ON): every program and the sources it links are compiled with the value
@@ -194,8 +199,8 @@ test_link_MODEL := 1
 test_slots_SRCS  := $(test_link_SRCS) devlist.c store.c ../bridge/core/members.c
 test_slots_DEPS  := test_link.c
 test_slots_MODEL := 1
-# Polite spectrum access (stage S4, #78-#85, src/psa.h): the listen's
-# verdict from RSSI samples against a pulsed carrier (src/cca.h), and the
+# Polite spectrum access (stage S4, #78-#85, radio/psa.h): the listen's
+# verdict from RSSI samples against a pulsed carrier (radio/cca.h), and the
 # programs whose code differs by access mode once more as a RADIO_PSA=1
 # build compiles them (test_<name>_PSA), so that `make test RADIO_PSA=0`
 # covers both modes; `make test` (RADIO_PSA=1) runs every program in PSA mode.
@@ -213,7 +218,7 @@ test_airtime_psa_PSA := 1
 test_link_psa_MAIN := test_link.c
 test_link_psa_SRCS := $(test_link_SRCS)
 test_link_psa_PSA := 1
-# The coordinator's port as the firmware builds it (#90): src/radio_csl.c
+# The coordinator's port as the firmware builds it (#90): radio/radio_csl.c
 # with the coordinator, against a model of the driver (drv_model.h) and the
 # stand-ins of shim/ for the kernel and the pins.
 # Its C is built for the target without -Wconversion (cmake/CMakeLists.txt
@@ -227,11 +232,11 @@ test_radio_csl_psa_DEPS := $(test_radio_csl_DEPS)
 test_radio_csl_psa_CFLAGS := $(test_radio_csl_CFLAGS)
 test_radio_csl_psa_PSA := 1
 # The receiver as the firmware builds it, with the real driver on the
-# simulated chip; the program includes src/cc110l.c.
+# simulated chip; the program includes radio/cc110l.c.
 test_radio_rx_SRCS := radio_rx.c radio_cc110l_rx.c txgate.c mac.c ccm.c airtime.c cca.c
-test_radio_rx_DEPS := $(SRC)/cc110l.c $(SRC)/txrules.c cc110l_model.h cc110l_chip.h shim/FreeRTOS.h shim/task.h shim/radio_pins.h
+test_radio_rx_DEPS := $(ROOT)/radio/cc110l.c $(ROOT)/radio/txrules.c cc110l_model.h cc110l_chip.h shim/FreeRTOS.h shim/task.h shim/radio_pins.h
 test_radio_rx_CFLAGS := -Ishim -Wno-conversion -Wno-unused-parameter
-# Frame Pending coalescing (#76, src/csl.h): the coordinator's tests once
+# Frame Pending coalescing (#76, radio/csl.h): the coordinator's tests once
 # more as a RADIO_FP_COALESCE=1 build compiles them, in both access modes,
 # and the port with it.
 test_csl_fp_MAIN := test_csl.c
@@ -248,7 +253,7 @@ test_radio_csl_fp_DEPS := $(test_radio_csl_DEPS)
 test_radio_csl_fp_CFLAGS := $(test_radio_csl_CFLAGS)
 test_radio_csl_fp_FP := 1
 # The driver with it, in a PSA build: the follow-up's dialogue reading
-# (src/radio_chip.h radio_tx_followup()).
+# (radio/radio_chip.h radio_tx_followup()).
 test_cc110l_fp_psa_MAIN := test_cc110l.c
 test_cc110l_fp_psa_SRCS := $(test_cc110l_SRCS)
 test_cc110l_fp_psa_DEPS := $(test_cc110l_DEPS)
@@ -355,7 +360,7 @@ FRAMEWORK_NEUTRAL := bridge_network.c command.c bridge.c bridge_configure.c \
     $(addprefix coordinator/,manual.c request.c schedule.c time_zone.c utc_clock.c zone_config.c) \
     status/status_page.c $(addprefix config/,config_access.c config_change.c config_edit.c config_json.c config_lock.c config_page.c config_schedule.c config_state.c config_status.c)
 FRAMEWORK_HDRS := $(wildcard $(FW)/*.h $(FW)/include/*.h $(FW)/*/*.h)
-$(OUT)/framework-neutral.stamp: $(addprefix $(FW)/,$(FRAMEWORK_NEUTRAL)) $(FRAMEWORK_HDRS) $(wildcard $(SRC)/*.[ch] $(SRC)/*/*.[ch]) check_layers.sh check_parts.sh | $(OUT)
+$(OUT)/framework-neutral.stamp: $(addprefix $(FW)/,$(FRAMEWORK_NEUTRAL)) $(FRAMEWORK_HDRS) $(wildcard $(addsuffix /*.[ch],$(CODE)) $(SRC)/*/*.[ch]) check_layers.sh check_parts.sh | $(OUT)
 	./check_layers.sh $(ROOT)
 	./check_parts.sh $(OUT)/parts $(ROOT)
 	for f in $(FRAMEWORK_NEUTRAL); do \
@@ -442,7 +447,7 @@ TLS_MBEDTLS := $(shell sed -n '/^set(MBEDTLS_SRCS/,/^)/s|.*/library/\(.*\)\.c$$|
                  $(ROOT)/cmake/CMakeLists.txt) ssl_tls12_server
 TLS_OBJS    := $(addprefix $(OUT)/tls/,$(addsuffix .o,$(TLS_MBEDTLS)))
 TLS_MBEDTLS_CFLAGS := -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all \
-          -I. -I$(SRC) $(FW_INC) -I$(MBEDTLS)/include -DMBEDTLS_CONFIG_FILE='"mbedtls_tls_config.h"'
+          -I. $(CODE_INC) $(FW_INC) -I$(MBEDTLS)/include -DMBEDTLS_CONFIG_FILE='"mbedtls_tls_config.h"'
 $(OUT)/tls:
 	mkdir -p $@
 $(OUT)/tls/%.o: $(MBEDTLS)/library/%.c mbedtls_tls_config.h $(SRC)/tado_mbedtls_config.h | $(OUT)/tls
@@ -465,9 +470,9 @@ $(OUT)/test_ws_send: test_ws_send.c test.h $(SRC)/server/ws.c $(SRC)/server/ws.h
 # The session as a whole, src/server/session.c with all of its own code, over a
 # scripted server and a pretend radio: for tanoclo and tado's cloud, each with
 # the framework (_1) and without it (_0).
-SESSION_SRCS := $(addprefix $(SRC)/,server/session.c server/session_req.c server/report.c \
+SESSION_SRCS := $(call code,server/session.c server/session_req.c server/report.c \
     server/config_get.c server/bridge_cmd.c server/cloud_guard.c \
-    server/joiner_report.c server/pair_request.c board/core.c board/devices.c board/image_report.c \
+    server/joiner_report.c server/pair_request.c board/core.c devices.c board/image_report.c \
     pair_found.c pair_remote.c relay.c lowpan.c mac.c store.c) \
     $(addprefix $(FW)/core/,coap.c relay.c manage.c members.c uplink_hold.c)
 $(SESSION_TESTS): $(OUT)/test_session_%: test_session.c test.h $(SESSION_SRCS) shim/FreeRTOS.h shim/task.h $(OUT)/platform_util.o | $(OUT)
@@ -590,13 +595,13 @@ $(OUT)/test_web_tcp: test_web_tcp.c test.h $(SRC)/web/web_tcp.c $(FW)/include/st
 	$(BUILD) -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize=alignment -Wall -Wextra -Werror \
 	    -Wno-unused-parameter -Wno-address -DHOMEKIT=0 -DMATTER=0 -DBRIDGE_MODEL=1 -DSTATUS_PAGE=1 -DMEMP_NUM_TCP_PCB=4 \
 	    -DSERVER_MODE_NONE=0 -DSERVER_MODE_TADO=1 \
-	    -I. -I$(SRC) $(FW_INC) -I$(LWIP)/include $< $(SRC)/web/web_tcp.c $(WEB_LWIP) -o $@
+	    -I. $(CODE_INC) $(FW_INC) -I$(LWIP)/include $< $(SRC)/web/web_tcp.c $(WEB_LWIP) -o $@
 # The same port with the config page in the image.
 $(OUT)/test_config_tcp: test_web_tcp.c page_stubs.h test.h $(SRC)/web/web_tcp.c $(CONFIG_SRCS) $(PAGE_GZ) $(SRC)/lwipopts.h | $(OUT)
 	$(BUILD) -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize=alignment -Wall -Wextra -Werror \
 	    -Wno-unused-parameter -Wno-address -DHOMEKIT=0 -DMATTER=0 -DBRIDGE_MODEL=1 -DSTATUS_PAGE=0 \
 	    -DMEMP_NUM_TCP_PCB=4 -DSERVER_MODE_NONE=1 -DSERVER_MODE_TADO=0 -DBRIDGE_COORDINATOR=1 \
-	    -I. -I$(SRC) $(FW_INC) -I$(FW) -I$(OUT) -I$(LWIP)/include $< $(SRC)/web/web_tcp.c \
+	    -I. $(CODE_INC) $(FW_INC) -I$(FW) -I$(OUT) -I$(LWIP)/include $< $(SRC)/web/web_tcp.c \
 	    $(FW)/config/config_html.S $(FW)/config/config_lock.c $(FW)/config/config_page.c $(WEB_LWIP) -o $@
 
 # Frames from the Ethernet chip to lwIP (src/net_rx.c), with 4 and with 6 receive
@@ -606,11 +611,11 @@ $(OUT)/test_net_rx_4 $(OUT)/test_net_rx_6: $(OUT)/test_net_rx_%: test_net_rx.c t
 	$(BUILD) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=alignment -Wall -Wextra -Werror \
 	    -Wno-unused-parameter -Wno-address -DHOMEKIT=0 -DMATTER=0 -DBRIDGE_MODEL=1 -DSTATUS_PAGE=0 -DBUFFERS=$* \
 	    -DSERVER_MODE_NONE=0 -DSERVER_MODE_TADO=0 $(NET_RX) \
-	    -I. -Inet_rx -I$(SRC) -I$(LWIP)/include $< $(SRC)/net_rx.c $(WEB_LWIP) -o $@
+	    -I. -Inet_rx $(CODE_INC) -I$(LWIP)/include $< $(SRC)/net_rx.c $(WEB_LWIP) -o $@
 
 # An update from the config page (bridge/config/config_page.c) with the real update logic, and the
 # bootloader and flash models of test_fwupd.c, which it includes.
-PAGE_UPDATE_SRCS := $(addprefix $(SRC)/,fwupd.c store.c fwimg.c boot/bootctl.c ../bridge/core/coap.c \
+PAGE_UPDATE_SRCS := $(call code,fwupd.c store.c fwimg.c boot/bootctl.c ../bridge/core/coap.c \
     ../bridge/core/manage.c ../bridge/config/config_page.c ../bridge/config/config_lock.c)
 $(OUT)/test_page_update: test_page_update.c page_stubs.h test_fwupd.c test.h $(PAGE_UPDATE_SRCS) $(PAGE_GZ) $(FRAMEWORK_HDRS) $(TLS_OBJS) | $(OUT)
 	$(BUILD) $(TLS_MBEDTLS_CFLAGS) -std=gnu11 -DRADIO_NET_CHANNEL=26 -DRADIO_TX_ALLOWED=1 \
@@ -632,7 +637,7 @@ HK_ADK_SRCS := PAL/HAPAssert.c PAL/HAPBase+Crypto.c PAL/HAPBase+Double.c PAL/HAP
                PAL/Mock/HAPPlatformAbort.c PAL/Mock/HAPPlatformClock.c PAL/Mock/HAPPlatformLog.c \
                PAL/Mock/HAPPlatformRandomNumber.c PAL/Mock/HAPPlatformTimer.c
 HK_CFLAGS   := -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all \
-               -DHAP_TESTING -DHAP_LOG_LEVEL=0 -DBRIDGE_MODEL=1 -DBRIDGE_PROTOCOL_KVS=1 -DSTATUS_PAGE=1 -I. $(FW_INC) -I$(SRC) -I$(SRC)/homekit -I$(MBEDTLS)/include \
+               -DHAP_TESTING -DHAP_LOG_LEVEL=0 -DBRIDGE_MODEL=1 -DBRIDGE_PROTOCOL_KVS=1 -DSTATUS_PAGE=1 -I. $(FW_INC) $(CODE_INC) -I$(SRC)/homekit -I$(MBEDTLS)/include \
                -I$(HK_ADK) -I$(HK_ADK)/HAP -I$(HK_ADK)/PAL -I$(HK_ADK)/PAL/Mock \
                -I$(HK_ADK)/PAL/Crypto/MbedTLS -I$(HK_ADK)/External/HTTP \
                -I$(HK_ADK)/External/JSON -I$(HK_ADK)/External/Base64 \
@@ -689,7 +694,7 @@ $(HK_SEND_TESTS): $(OUT)/test_hk_send_%: test_hk_send.c test_hk_accessories.c te
 # controllers: matter/build.sh, and matter/measure.sh for stack and heap.
 MATTER_MBEDTLS := $(sort $(TLS_MBEDTLS) ccm hkdf pkcs5)
 MATTER_CFLAGS  := -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DMATTER=1 \
-                  -DBRIDGE_COORDINATOR=1 -DBRIDGE_SEND=1 $(FW_INC) -I$(FW) -I. -I$(SRC) -I$(ROOT)/matter -I$(ROOT)/matter/include -I$(MBEDTLS)/include \
+                  -DBRIDGE_COORDINATOR=1 -DBRIDGE_SEND=1 $(FW_INC) -I$(FW) -I. $(CODE_INC) -I$(ROOT)/matter -I$(ROOT)/matter/include -I$(MBEDTLS)/include \
                   -DMBEDTLS_CONFIG_FILE='"tado_mbedtls_config.h"'
 $(OUT)/matter:
 	mkdir -p $@
@@ -730,7 +735,7 @@ $(OUT)/test_hk_tcp: test_hk_tcp.c test.h $(SRC)/homekit/hk_tcp.c $(SRC)/homekit/
 	$(BUILD) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize=alignment -Wall -Wextra -Werror \
 	    -Wno-unused-parameter -Wno-address -DHOMEKIT=1 -DMATTER=0 -DHK_IP_SESSIONS=2u -DBRIDGE_MODEL=1 -DSTATUS_PAGE=1 \
 	    -DSERVER_MODE_NONE=0 -DSERVER_MODE_TADO=1 -DHAP_LOG_LEVEL=0 -ffunction-sections -Wl,--gc-sections \
-	    -I. $(FW_INC) -I$(SRC) -I$(SRC)/homekit -isystem $(HK_ADK)/PAL -isystem $(HK_ADK)/HAP -I$(LWIP)/include \
+	    -I. $(FW_INC) $(CODE_INC) -I$(SRC)/homekit -isystem $(HK_ADK)/PAL -isystem $(HK_ADK)/HAP -I$(LWIP)/include \
 	    $< $(HK_ADK)/PAL/HAPAssert.c $(WEB_LWIP) -o $@
 
 # The MFi coprocessor (src/homekit/hk_mfi.h): the probe and the
@@ -764,11 +769,11 @@ $(OUT)/test_hk_events: test_hk_events.c test.h $(HK_ACC_SRCS) $(HK_PATCHED)/.sta
 
 # The queue between two tasks that run at once: the thread sanitizer, which
 # excludes the address one.
-$(OUT)/test_msgq: test_msgq.c test.h $(SRC)/msgq.c $(SRC)/msgq.h | $(OUT)
-	$(BUILD) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -pthread -I. -I$(SRC) $< $(SRC)/msgq.c -o $@
+$(OUT)/test_msgq: test_msgq.c test.h $(ROOT)/radio/msgq.c $(ROOT)/radio/msgq.h | $(OUT)
+	$(BUILD) -std=gnu11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -pthread -I. $(CODE_INC) $< $(ROOT)/radio/msgq.c -o $@
 
 .SECONDEXPANSION:
-$(OUT)/test_%: $$(or $$(test_$$*_MAIN),test_$$*.c) test.h Makefile $$(addprefix $(SRC)/,$$(test_$$*_SRCS)) $$(test_$$*_DEPS) $(AES_OBJS) | $(OUT)
+$(OUT)/test_%: $$(or $$(test_$$*_MAIN),test_$$*.c) test.h Makefile $$(call code,$$(test_$$*_SRCS)) $$(test_$$*_DEPS) $(AES_OBJS) | $(OUT)
 	$(BUILD) $(CFLAGS) $(test_$*_CFLAGS) -DRADIO_TX_ALLOWED=$(if $(test_$*_TX),$(test_$*_TX),1) \
 	    -DRADIO_NET_CHANNEL=26 \
 	    -DSERVER_MODE_TADO=$(or $(test_$*_MODE),0) -DSERVER_MODE_NONE=$(or $(test_$*_NONE),0) \
@@ -777,13 +782,14 @@ $(OUT)/test_%: $$(or $$(test_$$*_MAIN),test_$$*.c) test.h Makefile $$(addprefix 
 	    -DRADIO_PSA=$(or $(test_$*_PSA),$(RADIO_PSA)) \
 	    -DRADIO_FP_COALESCE=$(or $(test_$*_FP),$(RADIO_FP_COALESCE)) \
 	    -DTEST_NAME='"test_$*"' \
-	    $< $(addprefix $(SRC)/,$(test_$*_SRCS)) $(AES_OBJS) -lm -o $@
+	    $< $(call code,$(test_$*_SRCS)) $(AES_OBJS) -lm -o $@
 
 # The headers of each program, as its last build noted them. A program without the
-# note is built again, as is one whose header is gone.
+# note is built again, as is one whose header or source is gone or has moved.
 $(foreach p,$(PROGRAMS),$(if $(wildcard $p.d),,$(eval $p: again)))
 .PHONY: again
 again:
 $(PROGRAMS): Makefile
 %.h: ;
+$(ROOT)/%.c: ;
 -include $(wildcard $(OUT)/*.d)

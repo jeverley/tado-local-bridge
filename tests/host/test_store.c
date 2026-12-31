@@ -1,4 +1,4 @@
-/* Host tests for src/store.c (#37): slotted network record and counter log
+/* Host tests for radio/store.c (#37): slotted network record and counter log
  * against a NOR flash model that cuts the power at chosen program and erase
  * steps. Checked after every cut and reboot: a record is either the old or
  * the new one, never anything else; the counter never goes below a counter
@@ -348,7 +348,7 @@ static void test_record_basic(void) {
 }
 
 /* A network may be on any channel that our limits on time on air are made for
- * (src/txgate.h), whatever channel the image gives a new one. */
+ * (radio/txgate.h), whatever channel the image gives a new one. */
 #define REFUSED_CH 28u
 
 static void test_record_policy(void) {

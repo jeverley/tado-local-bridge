@@ -437,7 +437,7 @@ static void device_sends(const uint8_t ipv6[16], uint16_t mid, const char *path)
     up.len[(up.first + up.n) % 64u] = HDR + n;
     up.n++;
 }
-/* A device pairs, and asks to sign in at once. The report first, as src/link.c. */
+/* A device pairs, and asks to sign in at once. The report first, as radio/link.c. */
 static void device_joins(const uint8_t ipv6[16], uint16_t mid) {
     CHECK_EQ(pair_found_post(ipv6, KEY), PAIR_FOUND_QUEUED);
     device_sends(ipv6, mid, "auth/key");

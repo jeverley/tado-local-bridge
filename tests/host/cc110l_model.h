@@ -1,6 +1,6 @@
 /* A small CC110L behind the SPI1 functions, for the host tests of the radio
  * driver's transmit guard (#17). Included once by a test program, after
- * src/cc110l.c itself, so that the driver under test is the real one and
+ * radio/cc110l.c itself, so that the driver under test is the real one and
  * only the bus below it is simulated. The chip itself is in
  * cc110l_chip.h; here are the bus, the clock, the log and the panic. */
 #ifndef CC110L_MODEL_H

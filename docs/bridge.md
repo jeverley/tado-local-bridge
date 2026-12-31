@@ -59,7 +59,7 @@ A protocol may use the zones, the devices, or both. They could also be sent on t
 
 Where the zones and schedules are decided is a separate choice, `SERVER_MODE` ("Build options"): tado's cloud, tanoclo, or the bridge itself with `none`. The framework is the same in each.
 
-Files, in `bridge/`, with its headers for others in `bridge/include/`. The files marked "bridge" are the firmware's own, in `src/`:
+Files, in `bridge/`, with its headers for others in `bridge/include/`. The files marked "bridge" are the firmware's own, in `src/` unless they say otherwise:
 
 | File | What it is | Depends on |
 | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `core/` | In every image: the relay, the home's devices, a new device's held messages, managing the bridge (`bridge-interfaces.md`) | `board_interface.h` |
 | `core/coap.c` | The CoAP codec, which the firmware's own messages use too | The C library |
 | `command.c` | What becomes of a command and of the schedules' writes, by `BRIDGE_SEND` and the server mode | The model; with no server the coordinator |
-| Bridge: `board/core.c`, `board/devices.c`, `board/model.c`, `board/storage.c` | This board's side of `board_interface.h`: what the core needs; the lock, serials and random bytes; the storage at `FLASH_LOCAL_BEGIN`, `FLASH_SCHEDULES_BEGIN` and `FLASH_PROTOCOL_BEGIN` | FreeRTOS, `src/link.h`, `src/devlist.h`, `src/mx25r.h`, `src/store.h` |
+| Bridge: `board/core.c`, `radio/devices.c`, `board/model.c`, `board/storage.c` | This board's side of `board_interface.h`: what the core needs; the lock, serials and random bytes; the storage at `FLASH_LOCAL_BEGIN`, `FLASH_SCHEDULES_BEGIN` and `FLASH_PROTOCOL_BEGIN` | FreeRTOS, `radio/link.h`, `radio/devlist.h`, `src/mx25r.h`, `radio/store.h` |
 | `model/device.h`, `.c` | The devices: readings, battery, serial and name, with a change bit per value ("Zones and devices") | The C library, `device_slot` |
 | `model/zone.h`, `.c` | The zones and the hot water: target, mode, what a zone shows of its devices, the layout and its hash | `device` |
 | `messaging/exchange.h`, `.c` | Reads the relayed messages into the model, and sends commands as `z/s?lid=N` pushes until they are answered ("Beside a server") | The model, `coap` |
@@ -87,18 +87,18 @@ Files, in `bridge/`, with its headers for others in `bridge/include/`. The files
 | `storage/schedule_store.h`, `.c` | The zones' weekly schedules, a record each (`schedules.md`) | `flash_pair` |
 | `bridge_protocol_storage.h`, `storage/flash_wipe.h`, `.c` | Erasing what a local protocol kept, for the factory reset of every image (`local-apps.md`) | The port's storage |
 | `bridge_records.h`, `storage/records.h`, `.c` | A local protocol's own records, with `BRIDGE_RECORDS=1` (`local-apps.md`) | `flash_pair` |
-| Bridge: `board/coord_port.c`, `board/coord_sntp.c` | With no server: what stands in for the session, and the time server | FreeRTOS, lwIP |
+| Bridge: `board/coord_port.c`, `common/coord_sntp.c` | With no server: what stands in for the session, and the time server | FreeRTOS, lwIP |
 
 The status page is `bridge/status/status_page.c`, its text, and `src/web/web_tcp.c`, port 80 on this board (`coordinator.md`, "Logs and the status page"). It is a read-only diagnostic, not a way to control the home, and reads through the same interface. With no server the config page is on that port instead, `bridge/config/` ([`config-page.md`](config-page.md)).
 
-The core (`src/net.c`, `src/server/session.c`, `src/radio.c`, `src/radio_flash.c`, the reset button) calls the model under `BRIDGE_MODEL`, and the status page under `STATUS_PAGE`. The host tests check that the portable files build with the C library and `bridge/` alone, with no FreeRTOS or libopencm3 on the include path (`tests/host/Makefile`, `framework-neutral`), and run them as a whole on a board of plain RAM (`test_bridge.c`) **[V host]**.
+The core (`src/net.c`, `src/server/session.c`, `radio/radio.c`, `src/radio_flash.c`, the reset button) calls the model under `BRIDGE_MODEL`, and the status page under `STATUS_PAGE`. The host tests check that the portable files build with the C library and `bridge/` alone, with no FreeRTOS or libopencm3 on the include path (`tests/host/Makefile`, `framework-neutral`), and run them as a whole on a board of plain RAM (`test_bridge.c`) **[V host]**.
 
 A local protocol provides the calls in `src/local_protocol.h`, in place of `no_protocol.c`, and uses `bridge.h`. A new board implements `board_interface.h` and calls `bridge_network.h`.
 
 ## Zones and devices
 
 - **One copy of each value.** The model keeps each device's temperature, humidity, battery and valve, each zone's name, setpoint, mode and heating (any valve open), and the hot water's state. A protocol reads the model, and each change sets a bit for it to take, so a value cannot go stale behind a copy. A command sets the zone's value at once and goes out through a port; the next report confirms or corrects it.
-- **64 devices and 16 zones.** Devices are kept by the device list's slot (`src/devlist.h`), as many as it holds. A device keeps its slot while others come and go, and a slot that goes to another device changes its generation (`design.md`, "Record v2"), so a protocol can give each device an ID that stays.
+- **64 devices and 16 zones.** Devices are kept by the device list's slot (`radio/devlist.h`), as many as it holds. A device keeps its slot while others come and go, and a slot that goes to another device changes its generation (`design.md`, "Record v2"), so a protocol can give each device an ID that stays.
 - **A zone's values come from its owner first**, the device that measures for the zone and that tado's cloud reports too. Its temperature falls back to the owner's `4060`, then to the first member with a reading, while no owner is known. Each device's own readings and demand stay with the device.
 - **Names.** A device is named as stock names it once its serial is known, "tado", its model and its tado serial. Until then it shows its zone and kind ("Zone 3 valve 2"). The serial is learned from the device's own `d/<serial>/...` uplinks and kept with the device list (`design.md`, "Record v3").
 - **Battery level from the voltage** (jeverley, 2026-12-21, after freedo). Each device reports its battery in mV, tag `0162` of its `d/<serial>/sen` uplink (`freedo/tado/tlv.go:274`, `tanoclo/docs/coap_tlv.md:273`) **[D]**. The level is linear per cell from 1100 mV (0 %) to 1500 mV (100 %), 2 AA cells in a valve and 3 AAA in the wall thermostat and the sensor, as freedo rates it (`freedo/tado/config.go:298-343`) **[D]**: a valve reads 0 % at 2200 mV, the wall thermostat at 3300 mV. The highest reading of this 3 h period and the last counts, because a valve dips 87 to 142 mV for minutes (`freedo/tado/battery.go:5-8`); a device not heard keeps its level. The low mark turns on at 0 % and off only 50 mV a cell higher, and also while a valve reports a low voltage under motor load (fault word `01a3` state code 13 or 5, kept through code 7; `freedo/docs/PROTOCOL.md:2185-2222`) **[D]**. Before the first reading the level is 100 %. The levels are freedo's choice from its captures, not tado's **[I]**; two bytes a device (`bridge/model/device.h`, "Battery"; host test `test_model`) **[V host]**.
@@ -134,7 +134,7 @@ Open until tried on the air, on tanoclo first: whether the owner takes a `lid=` 
   - what was learned for running with no server (key 2, 528 bytes), loaded only with the layout.
 
   With the kinds, after a restart the hot water's owner stays out of the zones and the hot water has its zone before the cloud's next write. The zones' blocks and owners are not kept: a block from before a restart may be stale, and a push must restate the zone as it is. The owner's next report or the cloud's next write brings both again, and until then a command is refused. All three entries are new storage and need a `fw-reviewer` verdict. With no server, key 3 holds the zones set up here (`coordinator.md`, "What is kept"; 773 bytes at most), key 4 the time zone and key 5 the zone controllers (376 bytes at most). The framework's store holds 2560 B, 67 more than all of it at its fullest. A local protocol has its own, of 1728 B. In an image with HomeKit beside a server the framework's holds 1664 B, as HomeKit leaves no more RAM there.
-- A slot that went to another device (`src/devlist.h`) is cleared in the model at the next pass, before any message of the new device is read, as is the slot of a device that was removed. It then owns no zone either, so no command for the old one's zone reaches the new one.
+- A slot that went to another device (`radio/devlist.h`) is cleared in the model at the next pass, before any message of the new device is read, as is the slot of a device that was removed. It then owns no zone either, so no command for the old one's zone reaches the new one.
 
 ## Schedules
 

@@ -1,5 +1,5 @@
 /* The new devices as the framework gives them to the server's connection: the
- * real queue (src/pair_found.c) behind bridge_server.h, for the tests of what
+ * real queue (radio/pair_found.c) behind bridge_server.h, for the tests of what
  * uses it. */
 #include "bridge_server.h"
 #include "pair_found.h"

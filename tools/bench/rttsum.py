@@ -3,7 +3,7 @@
 
 Reads lines "<unix time> <text>" and reports, over a time range:
 
-  * CSL anchor error (S2-1, #68; src/anchor_err.c): from the lines
+  * CSL anchor error (S2-1, #68; radio/anchor_err.c): from the lines
       csl: 60 s anchor err us (new N, no stamp N, not kept N): s<slot> n<count> min/med/max age <s> base <us>; ...
       csl: 60 s anchor err us, more: ...
     per slot: minutes seen, samples, min of the minute minima, median of the
@@ -11,7 +11,7 @@ Reads lines "<unix time> <text>" and reports, over a time range:
     medians, not of all samples), max of the minute maxima, max 'base' (with
     its time) and the oldest anchor age; plus the header counters summed and
     "+N slots not shown" counts.
-  * Transmit airtime by kind (src/txkind.c): the two lines
+  * Transmit airtime by kind (radio/txkind.c): the two lines
       tx: 60 s by kind (count ms): srv req N ms, ...
       tx: 60 s by kind: RA per N ms, ...; retries N ms; total N ms
     summed per UTC hour (bucket of the line's host time; each line covers the

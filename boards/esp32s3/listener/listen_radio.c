@@ -1,11 +1,11 @@
 /* The listener's receiver on a CC1101 (listener.h). It uses the shared driver and its set-up, on
  * another channel, and none of the code that answers, pairs or wakes devices: that is the radio's
- * task (src/radio.c), which is not started. Nothing here calls a function that sends.
+ * task (radio/radio.c), which is not started. Nothing here calls a function that sends.
  *
  * The interrupts stay off, as nothing has a deadline: the chip's buffer holds 10 ms, and this task
  * looks each ms.
  *
- * One wrong bit on the wires can make "send" of a command that is allowed (src/radio.c, "TX-state
+ * One wrong bit on the wires can make "send" of a command that is allowed (radio/radio.c, "TX-state
  * watch"). So tx_watch(), which stops the chip and restarts the board then, follows every use of
  * the chip at once, and the power is set to the lowest there is. */
 #include "listener.h"
@@ -99,7 +99,7 @@ static void flush(void) {
 }
 
 /* What the chip has. Never its last byte while a frame still arrives: one that is read as the next
- * is written comes twice (cc110l.txt:2593-2597; as rx_pump(), src/radio_cc110l_rx.c). */
+ * is written comes twice (cc110l.txt:2593-2597; as rx_pump(), radio/radio_cc110l_rx.c). */
 static void take(void) {
     if (in.got != 0 && listen_radio_ms() - in.since_ms > STALE_MS) {
         listen_radio_lost_add();

@@ -24,7 +24,7 @@ static void addr(uint8_t a[16], uint8_t last) {
     a[15] = last;
 }
 
-/* As src/devlist.c: another device in a slot flips its generation. */
+/* As radio/devlist.c: another device in a slot flips its generation. */
 static void put(unsigned slot, uint8_t last) {
     uint8_t a[16];
     addr(a, last);

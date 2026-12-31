@@ -1,4 +1,4 @@
-/* Host tests for src/lowpan.c (#17) against datagrams, fragments and a
+/* Host tests for radio/lowpan.c (#17) against datagrams, fragments and a
  * Router Advertisement built and parsed by freedo's Go code. */
 #include "lowpan.h"
 #include "mac.h"

@@ -330,8 +330,8 @@ The rules are as before.
 
 | Before | Now |
 | :--- | :--- |
-| `src/pair_found.[ch]` holds the radio's queue of new devices, and the report's message, answer, repeats and second copies | The queue stayed. The rest is in `src/server/joiner_report.[ch]` |
-| `src/pair_remote.[ch]` holds the request to the radio, and the server's message, its checks and its copies | The request stayed. The rest is in `src/server/pair_request.[ch]` |
+| `radio/pair_found.[ch]` holds the radio's queue of new devices, and the report's message, answer, repeats and second copies | The queue stayed. The rest is in `src/server/joiner_report.[ch]` |
+| `radio/pair_remote.[ch]` holds the request to the radio, and the server's message, its checks and its copies | The request stayed. The rest is in `src/server/pair_request.[ch]` |
 | The table of the home's devices was in `session.c`, and again in `src/board/coord_port.c` for no server | Once, in `bridge/core/relay.c`, for every image |
 | Sending to a device, and reading the device list at boot were written twice, in the same two files | Once, beside that table. Since 2026-12-27 nothing is read at boot: `members_has()` asks the board's list each time. Only the core may send, so nothing goes to a device that is not the home's |
 | The default image relayed by itself, and an image with the framework through it | One relay, `bridge/core/relay.c` |

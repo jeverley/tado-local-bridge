@@ -1,5 +1,5 @@
 /* The radio's task, and the bridge's task's side of it that is not shared with
- * the IB01 (src/board/devices.c). */
+ * the IB01 (radio/devices.c). */
 #include "board_interface.h"
 #include "bridge_network.h"
 #include "devices.h"

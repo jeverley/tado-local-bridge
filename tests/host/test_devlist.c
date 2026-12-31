@@ -1,6 +1,6 @@
-/* Host tests for the device list record (#61): src/store.c
+/* Host tests for the device list record (#61): radio/store.c
  * store_devlist_*() against a NOR flash model with power cuts, failing
- * programs and erases, and bit flips, and src/devlist.c, the list in RAM,
+ * programs and erases, and bit flips, and radio/devlist.c, the list in RAM,
  * its binding to the network, its write policy and the hand-over to the
  * net task. Checked: the record's bytes; nothing is written when a boot
  * would already load the list; after a cut at any step a boot loads the
@@ -232,7 +232,7 @@ static bool same(const struct store_devlist *a, const struct store_devlist *b) {
 
 static const struct store_devlist NONE = {{0}, 0, {0}, {{0}}, {0}, {{0}}};
 
-/* store_devlist_save() as src/devlist.c runs it: in its area. */
+/* store_devlist_save() as radio/devlist.c runs it: in its area. */
 static bool save(const struct store_devlist *l, bool *wrote, uint32_t *seq) {
     devlist_port_area(true);
     bool ok = store_devlist_save(l, l->n, wrote, seq);
@@ -407,7 +407,7 @@ static void test_save_wear(void) {
     CHECK(save(&e1, &wrote, &seq) && !wrote);
     CHECK_EQ(fm.programs + fm.erases, ops);
     /* Empty for the network the newest record lists devices of: written
-     * (src/devlist.c never asks for it, but a boot must load what was
+     * (radio/devlist.c never asks for it, but a boot must load what was
      * asked). */
     struct store_devlist e2 = mk(2, 0, 0);
     CHECK(save(&e2, &wrote, &seq) && wrote && seq == 4);

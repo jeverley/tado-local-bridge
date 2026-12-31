@@ -1,4 +1,4 @@
-/* The listener's receiver on an SX1262 (listener.h, src/sx1262.h). The chip hands over whole
+/* The listener's receiver on an SX1262 (listener.h, radio/sx1262.h). The chip hands over whole
  * frames, and has no way to send.
  *
  * It also measures what docs/boards/esp32s3/sx1262.md, "Steps", asks for before anything may send:
@@ -34,7 +34,7 @@ static uint32_t begun_us;
 #define HEAD_BYTES  16u /* what an answer needs of a frame */
 #define FALL_DB     10  /* the signal is gone once it reads so much less */
 #define FALL_MAX_US 500u
-#define LISTEN_US   240u /* before an answer, as the IB01 (ACK_CCA_LISTEN_US, src/cc110l.c) */
+#define LISTEN_US   240u /* before an answer, as the IB01 (ACK_CCA_LISTEN_US, radio/cc110l.c) */
 
 static struct {
     unsigned frames, damaged, strong, strong_damaged, timed, stayed;

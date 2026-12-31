@@ -62,7 +62,7 @@ void HAPPlatformLogCapture(const HAPLogObject *log,
 }
 
 void HAPPlatformRandomNumberFill(void *bytes, size_t numBytes) {
-    rng_bytes(bytes, numBytes); /* never weak: panics instead (src/rng.h) */
+    rng_bytes(bytes, numBytes); /* never weak: panics instead (common/rng.h) */
 }
 
 /* --- Key-value store ------------------------------------------------------------------ */

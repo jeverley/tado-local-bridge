@@ -1,11 +1,11 @@
-/* Host tests of the coordinator's port, src/radio_csl.c (#90), with the
- * chip's waiting for a sent frame, src/radio_cc110l_tx.c, compiled as
+/* Host tests of the coordinator's port, radio/radio_csl.c (#90), with the
+ * chip's waiting for a sent frame, radio/radio_cc110l_tx.c, compiled as
  * the firmware builds them, against a model of the driver (the rules of
- * src/cc110l.c for frames of ours, tests/host/drv_model.h) and a virtual
+ * radio/cc110l.c for frames of ours, tests/host/drv_model.h) and a virtual
  * clock that moves on at every read, as the bridge's does. The PSA Toff
  * livelock of 2026-12-16 (bench cea6704, fixed in 5b066f3) was in this
  * file, which no host test compiled: the coordinator's tests run on a stub
- * port. Here the real port answers the real coordinator (src/csl.c).
+ * port. Here the real port answers the real coordinator (radio/csl.c).
  *   - csl_port_tx_free_at(): 0 once Toff is over, however the clock runs;
  *     else the end of Toff.
  *   - csl_port_send(): each refusal of the driver ends the frame with the
@@ -222,7 +222,7 @@ bool cc110l_read_status_stable(uint8_t addr, uint8_t *val) {
         if (rssi_fail) {
             return false;
         }
-        /* RSSI_dBm = signed / 2 - 74 (src/cca.h): -50 dBm busy, -100 quiet. */
+        /* RSSI_dBm = signed / 2 - 74 (radio/cca.h): -50 dBm busy, -100 quiet. */
         *val = (uint8_t)(int8_t)(rssi_busy ? 2 * (-50 + 74) : 2 * (-100 + 74));
         return true;
     }
@@ -258,7 +258,7 @@ enum txgate_verdict txrules_verdict(void) {
     return TXGATE_OK;
 }
 
-/* The task's wait for a tick (src/radio_csl.c tx_wait_tick()): until the
+/* The task's wait for a tick (radio/radio_csl.c tx_wait_tick()): until the
  * frame on the air ends, at most a tick of 1 ms. */
 BaseType_t
 xTaskNotifyWait(uint32_t clear_on_entry, uint32_t clear_on_exit, uint32_t *bits, TickType_t ticks) {
@@ -308,7 +308,7 @@ static size_t wake_frame(uint8_t *w) {
 }
 
 /* --- csl_port_tx_free_at() ---------------------------------------------------------- */
-/* src/csl.h contract: 0 when a transmission may start now, whatever the
+/* radio/csl.h contract: 0 when a transmission may start now, whatever the
  * clock did since the coordinator read it; else an absolute time no
  * earlier than the end of Toff. With the port of before 5b066f3 (now64()
  * plus the time left) the first check fails: it answered a time after the

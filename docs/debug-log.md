@@ -99,10 +99,10 @@ The state is: listening or not, the key (none, wrapped, found, or found and in u
 
 | | |
 | :--- | :--- |
-| No code that answers | What answers, pairs and wakes devices is the radio's task (`src/radio.c`). In its place runs a small receiver (`listener/listen_radio.c`), which calls nothing that sends |
-| Transmitter | `RADIO_TX_ALLOWED=0` in every image of this board: the driver then has no way to turn it on (`src/cc110l.c`), and the start code refuses any other build (`devices/radio/start.c`) **[D]** |
-| Channel | The receiver is tuned to `BRIDGE_LISTEN_CHANNEL`, 26 by default. The listener has no network, and without one the shared rules refuse to send on any channel (`src/txgate.h`), also in an image that may send one day **[D]** |
-| A wrong bit on the wires | One can turn an allowed command into "send" (`src/radio.c`, "TX-state watch") **[D]**. The chip is looked at after every use, and at least every 0.1 s: a wrong "send" ends within 10 ms on the simulated chip (`tests/host/test_listen_radio.c`), and the board restarts. Without PSRAM the time of a write to the flash comes on top, if one falls into it: with 100 ms, within 110 ms. The power is set to the lowest, -30 dBm |
+| No code that answers | What answers, pairs and wakes devices is the radio's task (`radio/radio.c`). In its place runs a small receiver (`listener/listen_radio.c`), which calls nothing that sends |
+| Transmitter | `RADIO_TX_ALLOWED=0` in every image of this board: the driver then has no way to turn it on (`radio/cc110l.c`), and the start code refuses any other build (`devices/radio/start.c`) **[D]** |
+| Channel | The receiver is tuned to `BRIDGE_LISTEN_CHANNEL`, 26 by default. The listener has no network, and without one the shared rules refuse to send on any channel (`radio/txgate.h`), also in an image that may send one day **[D]** |
+| A wrong bit on the wires | One can turn an allowed command into "send" (`radio/radio.c`, "TX-state watch") **[D]**. The chip is looked at after every use, and at least every 0.1 s: a wrong "send" ends within 10 ms on the simulated chip (`tests/host/test_listen_radio.c`), and the board restarts. Without PSRAM the time of a write to the flash comes on top, if one falls into it: with 100 ms, within 110 ms. The power is set to the lowest, -30 dBm |
 | Before a real board | A `fw-reviewer` verdict, as for every image that is near a live tado network |
 
 **With an SX1262** it is another receiver (`listener/listen_sx1262.c`) and another way of the same: [`sx1262.md`](boards/esp32s3/sx1262.md), "The listening image".
@@ -125,7 +125,7 @@ The board learns it by listening, and nobody sees it:
 | A device that still knows the network is not sent the key readably | `freedo/docs/PROTOCOL.md`, "Pairing" **[D]**. So it most likely has to be reset first **[I]** |
 | What the valve loses: its room, offset or schedule | **Not known.** Never do it with the thermostat or receiver that switches the boiler |
 
-- **It is kept in the board's settings storage** (NVS), so a restart does not lose it. It is not put with this firmware's own network (`src/store.h`), so that no other image on this board can take the home's network for its own.
+- **It is kept in the board's settings storage** (NVS), so a restart does not lose it. It is not put with this firmware's own network (`radio/store.h`), so that no other image on this board can take the home's network for its own.
 - **It is learned only while there is none,** so a neighbour's pairing cannot replace it. "Delete network key" on the Log tab removes it from use, but old flash contents can stay. **Erase the flash over USB before the board is given away.**
 - **Only messages that open with it are logged,** so a neighbour's are not.
 - **If this does not work,** the key has to come from the bridge itself, with a debug probe. That is not part of this design.
@@ -210,7 +210,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | From a device to the bridge | The core, `bridge_uplink_poll()` | All pass here **[D]** |
 | From the bridge or a server to a device | The core, `core_message_send()` | All pass here but the radio code's own few, such as pairing **[D]** |
-| **From one device to another,** which the bridge passes on | The radio code, `zone_forward()` in `src/link.c` | **The framework never sees them** **[D]** |
+| **From one device to another,** which the bridge passes on | The radio code, `zone_forward()` in `radio/link.c` | **The framework never sees them** **[D]** |
 
 Pairing shows as an event. The third row matters most for a receiver, as a zone's heat demand can reach its Zone Controller that way (`zone-controller-flows.md`). So the board interface needs a queue for copies of them. The radio task puts one in after the answer has gone out, and never waits: if the queue is full, it counts a loss.
 

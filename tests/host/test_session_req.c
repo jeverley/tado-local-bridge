@@ -18,7 +18,7 @@ static const uint8_t tok[SESSION_REQ_TOKEN_LEN]    = {0xA1, 0xA2, 0xA3, 0xA4};
 static const uint8_t sess[SESSION_REQ_SESSION_LEN] = {
     0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58};
 
-/* src/store.c is linked for store_id_valid(); no flash here. */
+/* radio/store.c is linked for store_id_valid(); no flash here. */
 bool store_port_read(uint32_t addr, uint8_t *dst, size_t n) {
     (void)addr;
     (void)dst;

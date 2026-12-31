@@ -1,9 +1,9 @@
-/* Host tests for src/icmp6.c (#88): a Neighbor Solicitation for one of the
+/* Host tests for radio/icmp6.c (#88): a Neighbor Solicitation for one of the
  * bridge's addresses gets the Neighbor Advertisement the commercial bridge
  * sends (the bytes of freedo tado/icmp_test.go
  * TestNeighborSolicitationAnswered), an Echo Request the Echo Reply
  * (TestEchoRequestAnswered); everything else gets nothing. The checksums
- * are worked out here independently of src/lowpan.c. */
+ * are worked out here independently of radio/lowpan.c. */
 #include "icmp6.h"
 #include "lowpan.h"
 

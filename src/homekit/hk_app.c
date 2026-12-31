@@ -138,7 +138,7 @@ static void zones_now(uint16_t *l, uint16_t *g) {
 
 /* The device slots HomeKit would show now, and their generations. A device
  * that was removed is not shown; it keeps its slot, and its aid,
- * should it pair again (src/devlist.h). */
+ * should it pair again (radio/devlist.h). */
 static void shown_now(uint64_t *l, uint64_t *g) {
     *l = *g = 0;
     for (uint8_t d = 0; d < BRIDGE_DEVICES_MAX; d++) {

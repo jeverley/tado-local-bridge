@@ -9,7 +9,7 @@
  *
  * The login (docs/server-api.md "Stock bridge behaviour (P8.2 capture,
  * [V])", #59):
- *   - With a credential in the identity record (version 3, src/store.h):
+ *   - With a credential in the identity record (version 3, radio/store.h):
  *     as the stock bridge, only POST auth/token, payload TLV 0x0260 (the
  *     serial) then TLV 0x0007 (the credential, 16 bytes); then GET time.
  *   - Without one (version 1 or 2): POST auth/key, then POST auth/token,

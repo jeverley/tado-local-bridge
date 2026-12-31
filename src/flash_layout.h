@@ -9,7 +9,7 @@
  * outside the area its caller selected (mx25r_area()); the store runs in
  * the records area (the ETag write alone in the ETag area, src/server/etag.c, the
  * device list's writes and erase alone in the device list area,
- * src/devlist.c), the update in the slots or the boot state, so none can
+ * radio/devlist.c), the update in the slots or the boot state, so none can
  * reach another's sectors. The identity sectors, the server record
  * sectors (0x10C000-0x10DFFF, #93) and 0x152000-0x1FFFFF lie in no area
  * and are never written by the firmware (#21, #93). The bridge

@@ -571,7 +571,7 @@ proc phase_check {} {
 # The frame counter log, sectors 0x104000 and 0x105000 (src/flash_layout.h;
 # docs/boards/ib01/design.md "Counter log"): 8-byte entries, reserved_until (u32,
 # little-endian) then its bitwise inverse; an entry is valid if the two
-# match (src/store.c ctr_scan()). If the bridge's highest valid entry is
+# match (radio/store.c ctr_scan()). If the bridge's highest valid entry is
 # above the backup's (R_CTR), restoring would rewind the counter under the
 # same network key: refused unless R_REWIND. Read through the stub, pulled
 # over SWD twice and compared; the values are never printed.

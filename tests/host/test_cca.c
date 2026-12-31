@@ -1,4 +1,4 @@
-/* Host tests for the listen's verdict from RSSI samples, src/cca.c (stage
+/* Host tests for the listen's verdict from RSSI samples, radio/cca.c (stage
  * S4, #78, #83; docs/radio-runtime.md G1, G6). The channel is a model
  * of the CC110L's RSSI register: every T2 = 59.7 us it takes the mean power
  * of the last 59.7 us (TI DN505 SWRA114D Equation 8 with our registers;
@@ -20,7 +20,7 @@
 #define ON_DBM    (-60.0)
 #define OFF_DBM   (-100.0)
 #define THR_DBM   PSA_CCA_BUSY_DBM
-#define LISTEN_US 3968u /* src/csl.h CSL_LBT_LISTEN_US */
+#define LISTEN_US 3968u /* radio/csl.h CSL_LBT_LISTEN_US */
 
 static uint32_t rnd_state = 0x13579bdfu;
 
@@ -92,9 +92,9 @@ listen(const struct carrier *c, uint32_t t0, uint32_t len_us, uint32_t gap_min, 
 
 /* The plan's case (G1): on 1.2 ms of every 1.32 ms; the listen is busy
  * whatever the phase, for the coordinator's listen (samples 40-50 us
- * apart, src/radio_csl.c LBT_SAMPLE_US plus a read) and for the listen
+ * apart, radio/radio_csl.c LBT_SAMPLE_US plus a read) and for the listen
  * before the Enhanced ACK (240 us, samples 5-8 us apart,
- * src/cc110l.c ack_listen_from_isr()). */
+ * radio/cc110l.c ack_listen_from_isr()). */
 static void test_pulsed_carrier(void) {
     struct carrier c = {.period_us = 1320.0, .off_us = 120.0, .on_dbm = ON_DBM, .off_dbm = OFF_DBM};
     unsigned       busy = 0, n = 0;
@@ -198,12 +198,12 @@ static void test_min_listen(void) {
     /* A gap still wins over a short listen: no sample at all. */
     cca_begin(&k, 0u, THR_DBM);
     CHECK_EQ(cca_verdict(&k, 0u), CCA_BUSY_GAP);
-    /* Every planned listen is longer (src/csl.h, src/cc110l.c, src/pair.h). */
+    /* Every planned listen is longer (radio/csl.h, radio/cc110l.c, radio/pair.h). */
     CHECK(LISTEN_US >= 10u * CCA_MIN_US);
     CHECK(PAIR_BEACON_TX_AT_US - PAIR_BEACON_CCA_SETTLE_US >= 10u * CCA_MIN_US);
 }
 
-/* The coordinator's listen as src/radio_csl.c runs it: csl_port_listen_begin()
+/* The coordinator's listen as radio/radio_csl.c runs it: csl_port_listen_begin()
  * (the first sample), lbt_listen_spin() for the hint csl_step() returned
  * (a sample every LBT_SAMPLE_US 40 us plus a read of about 8 us), then
  * csl_port_listen_busy() (one more sample, the verdict) about step_us later.
@@ -244,7 +244,7 @@ static void test_coordinator_late(void) {
     }
 }
 
-/* The PSA build's beacon spin (src/radio_pair.c beacon_answer()), entered
+/* The PSA build's beacon spin (radio/radio_pair.c beacon_answer()), entered
  * entry_us after the request's end: from PAIR_BEACON_CCA_SETTLE_US a sample
  * every PAIR_BEACON_SAMPLE_US plus a read of about 8 us, up to
  * PAIR_BEACON_TX_AT_US, then the last sample and the verdict. *verdict_el:

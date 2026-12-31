@@ -1,6 +1,6 @@
 /* Host tests for bridge/core/uplink_hold.c (#62 review L-a, L-b): a joiner's
  * uplinks held until its joiner report's first copy has gone, with the
- * real report queue and copy order (src/pair_found.c) and a model of the
+ * real report queue and copy order (radio/pair_found.c) and a model of the
  * net task's found_poll() (src/server/session.c): one copy at a time, a first
  * copy ahead of a second copy in flight (that one done, never a third
  * copy) or not sent yet (set aside, sent later), the server answering
@@ -22,7 +22,7 @@ static const uint8_t ip_j3[16]  = {0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0x02, 0x1b, 0xc
 static const uint8_t ip_d[16]   = {0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0x02, 0x1b, 0xc5, 0, 9, 9, 9, 9};
 static const uint8_t netkey[16] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
 
-/* --- The radio task's uplink queue (a FIFO, as src/msgq.c) -------------- */
+/* --- The radio task's uplink queue (a FIFO, as radio/msgq.c) -------------- */
 #define QN 32u
 static struct {
     struct board_uplink u[QN];

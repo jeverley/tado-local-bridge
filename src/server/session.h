@@ -13,7 +13,7 @@
  * (docs/server-api.md "Bridge sends"), with reconnect and backoff. Drives
  * the cloud LED: off without a connection, 2 Hz while connecting and
  * authenticating, on once authenticated with the time set. Once ready it also relays between
- * the server and the radio task's queues (src/link.h): frames for a device
+ * the server and the radio task's queues (radio/link.h): frames for a device
  * address go to the radio, uplinks from devices to the server. Net task only. */
 
 /* Call on every net-task pass. net_up: link, DHCP address and the server's

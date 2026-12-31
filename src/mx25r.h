@@ -19,7 +19,7 @@
  * Flash work while frames arrive (#22). The CC110L and this chip share
  * SPI1, and the Enhanced ACK depends on the radio task reading a Data
  * frame's header out of the RX FIFO while the frame is still arriving
- * (src/radio_rx.c, radio_ack_consider()). So the driver never holds the radio up:
+ * (radio/radio_rx.c, radio_ack_consider()). So the driver never holds the radio up:
  *   - no bus transaction starts while mx25r_port_radio_busy() (a frame
  *     arriving, or a frame of ours on the air): the driver serves the
  *     radio instead (gate); after MX25R_GATE_MAX_US of continuous busy it
@@ -34,8 +34,8 @@
 #define MX25R_JEDEC_ID 0xC22815u /* C2 28 15, mx25r1635f.txt:1123-1125 */
 
 /* Longest wait for a quiet radio before a bus transaction: longer than the
- * radio's own stale-frame limit (RX_STALE_US, 60 ms, src/radio_cc110l_rx.c) plus an
- * Enhanced ACK on the air (8.5 ms with its margin, src/cc110l.c). */
+ * radio's own stale-frame limit (RX_STALE_US, 60 ms, radio/radio_cc110l_rx.c) plus an
+ * Enhanced ACK on the air (8.5 ms with its margin, radio/cc110l.c). */
 #define MX25R_GATE_MAX_US 100000u
 
 /* --- Radio port (src/radio_flash.c; a simulated radio in tests/host) ------- */
@@ -60,11 +60,11 @@ struct mx25r_stats {
 const struct mx25r_stats *mx25r_stats(void);
 
 /* Writable areas (#24). One is selected at a time; the default, and the
- * one the store (src/store.c) runs in, is the records area. The update's
+ * one the store (radio/store.c) runs in, is the records area. The update's
  * flash work (src/fwupd.h, run by the radio task) selects the slots or the
  * boot state for one operation and then the records again; the config
  * ETag write (#59, src/server/etag.c) selects the ETag area for one write, and
- * the device list's write or erase (#61, src/devlist.c) the device list
+ * the device list's write or erase (#61, radio/devlist.c) the device list
  * area for one of them, and then the records again. The factory
  * reset selects the protocol area to clear it. The identity and server
  * records are in no area. */

@@ -1,7 +1,7 @@
 /* Host test for bridge/core/manage.c: two callers at once, for the pairing
  * window and for an update. Each gets its own outcome and nobody else's,
  * whoever asks, leaves or falls silent. The board is a model with room for one
- * request and one block, as src/pair_remote.c and src/fwupd_task.c have. */
+ * request and one block, as radio/pair_remote.c and src/fwupd_task.c have. */
 #include "board_interface.h"
 #include "bridge_manage.h"
 #include "test.h"

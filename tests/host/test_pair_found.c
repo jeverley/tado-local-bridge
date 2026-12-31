@@ -1,4 +1,4 @@
-/* Host tests for src/pair_found.c: the queue of devices that have just paired
+/* Host tests for radio/pair_found.c: the queue of devices that have just paired
  * (#41, #62), from the radio task to the net task. Addresses and the key are
  * made up. */
 #include "pair_found.h"

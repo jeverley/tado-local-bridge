@@ -5,7 +5,7 @@
 #include "screen.h"
 #include "settings.h"
 
-#include "../../../src/button.h"
+#include "button.h"
 
 #include "driver/gpio.h"
 #include "sdkconfig.h"

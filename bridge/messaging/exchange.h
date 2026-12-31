@@ -169,7 +169,7 @@ bool exchange_reply_receive(const uint8_t  ipv6[16],
 
 /* --- What the devices push to the bridge ---------------------------------------
  * Each device of a zone also pushes every change to the bridge itself
- * (src/zone.h), which only acknowledges it: PUT z/s?lid=<N>, the zone's
+ * (radio/zone.h), which only acknowledges it: PUT z/s?lid=<N>, the zone's
  * whole block, and PUT z/p?lid=<N>, its temperature (4060) and demand
  * (40a0). They are read here, from the zone's owner alone: another
  * device's can be an older block it still holds (PROTOCOL.md:1473-1479).

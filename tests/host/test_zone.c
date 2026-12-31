@@ -1,4 +1,4 @@
-/* Host tests for src/zone.c and lowpan_build_udp_ctx0() (#65): the answer
+/* Host tests for radio/zone.c and lowpan_build_udp_ctx0() (#65): the answer
  * to a device's context-0 push, byte for byte against freedo's
  * BuildContextAck (a captured stock answer and the generated vectors), the
  * decision which datagrams get it, the Message ID, token and port echo,
@@ -420,7 +420,7 @@ static size_t first_hop(uint8_t       *out,
     return i + n;
 }
 
-/* inspect + target + build, as src/link.c does. */
+/* inspect + target + build, as radio/link.c does. */
 static size_t relay(const uint8_t   *dg,
                     size_t           dl,
                     const uint8_t   *src,

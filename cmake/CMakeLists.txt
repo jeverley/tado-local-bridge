@@ -87,10 +87,10 @@ endif()
 ################################################################################
 # Radio transmitter (docs/decisions.md,
 # "Transmitter on"): ON by default, so the committed build transmits on its
-# network's channel, within the transmit gate (src/txgate.h), the airtime budget and
-# the PATABLE cap (src/cc110l.c). OFF builds a receive-only image: the
+# network's channel, within the transmit gate (radio/txgate.h), the airtime budget and
+# the PATABLE cap (radio/cc110l.c). OFF builds a receive-only image: the
 # transmit functions refuse and STX, SFTX and the TX FIFO panic. Passed to
-# every source as RADIO_TX_ALLOWED=1 or 0; src/cc110l.h stops a build
+# every source as RADIO_TX_ALLOWED=1 or 0; radio/cc110l.h stops a build
 # without it. From the top-level Makefile: `make RADIO_TX_ALLOWED=0`.
 option(RADIO_TX_ALLOWED "Build the radio transmitter in; OFF for a receive-only image" ON)
 string(TOUPPER "${RADIO_TX_ALLOWED}" tx_allowed)
@@ -105,11 +105,11 @@ else()
 endif()
 
 ################################################################################
-# The channel of a new network (src/txgate.h): 26 by default, as tado's own
+# The channel of a new network (radio/txgate.h): 26 by default, as tado's own
 # bridge uses. A bridge that has a network
 # receives and transmits on that network's channel, the one in its record, whatever
 # is set here. 10 to 27: the channels that the bridge's limits on time on air are
-# made for. Checked again in src/txgate.h. From the top-level Makefile:
+# made for. Checked again in radio/txgate.h. From the top-level Makefile:
 # `make RADIO_NET_CHANNEL=n`. Before project(), so a refused value stops the
 # configure at once.
 set(RADIO_NET_CHANNEL 26 CACHE STRING "Channel of a new network, 10-27")
@@ -119,7 +119,7 @@ endif()
 message("Radio: a new network is on channel ${RADIO_NET_CHANNEL}; one the bridge has keeps its own")
 
 ################################################################################
-# Radio access mode (stage S4, #80; docs/radio-runtime.md "Polite spectrum access", src/psa.h):
+# Radio access mode (stage S4, #80; docs/radio-runtime.md "Polite spectrum access", radio/psa.h):
 # ON builds polite spectrum access, 90 s per hour with Toff 100 ms, Ton 1 s,
 # trains charged by span and a listen before the Enhanced ACK; OFF keeps the
 # 1 % duty cycle, 30 s per hour. ON by default (docs/decisions.md
@@ -143,7 +143,7 @@ endif()
 
 ################################################################################
 # Frame Pending follow-ups (#76, stage S3-5; docs/history/frame-pending-trial.md,
-# docs/history/polite-access-plan.md C4, src/csl.h): ON sends a device's next queued
+# docs/history/polite-access-plan.md C4, radio/csl.h): ON sends a device's next queued
 # frame right after its Enhanced ACK to a frame with Frame Pending, without a
 # wake-up train; OFF sends every frame behind a train. ON by default.
 # Passed to every application source as RADIO_FP_COALESCE=0 or 1.
@@ -501,33 +501,33 @@ add_executable(${BINARY}
     ../src/board.c
     ../src/watchdog.c
     ../src/app.c
-    ../src/button.c
-    ../src/pair_led.c
+    ../common/button.c
+    ../radio/pair_led.c
     ../src/hooks.c
     ../src/faults.c
     ../src/timebase.c
     ../src/spi1.c
-    ../src/cc110l.c
-    ../src/txrules.c
-    ../src/airtime.c
-    ../src/cca.c
+    ../radio/cc110l.c
+    ../radio/txrules.c
+    ../radio/airtime.c
+    ../radio/cca.c
     ../src/mx25r.c
-    ../src/store.c
+    ../radio/store.c
     ../src/store_port.c
-    ../src/identity.c
+    ../radio/identity.c
     ../src/server/server_cfg.c
     ../src/server/etag.c
-    ../src/devlist.c
-    ../src/network.c
-    ../src/radio.c
-    ../src/radio_bringup.c
-    ../src/radio_cc110l_rx.c
-    ../src/radio_cc110l_tx.c
-    ../src/radio_csl.c
-    ../src/radio_devlist.c
+    ../radio/devlist.c
+    ../radio/network.c
+    ../radio/radio.c
+    ../radio/radio_bringup.c
+    ../radio/radio_cc110l_rx.c
+    ../radio/radio_cc110l_tx.c
+    ../radio/radio_csl.c
+    ../radio/radio_devlist.c
     ../src/radio_flash.c
-    ../src/radio_pair.c
-    ../src/radio_rx.c
+    ../radio/radio_pair.c
+    ../radio/radio_rx.c
     ../src/enc28j60.c
     ../src/net.c
     ../src/net_rx.c
@@ -541,24 +541,24 @@ add_executable(${BINARY}
     ../bridge/core/relay.c
     ../bridge/core/manage.c
     ../src/board/core.c
-    ../src/board/devices.c
+    ../radio/devices.c
     ../src/board/image_report.c
-    ../src/ccm.c
-    ../src/mac.c
-    ../src/lowpan.c
-    ../src/txgate.c
-    ../src/csl.c
-    ../src/anchor_err.c
-    ../src/msgq.c
-    ../src/relay.c
-    ../src/link.c
-    ../src/icmp6.c
-    ../src/txkind.c
-    ../src/zone.c
-    ../src/extui.c
-    ../src/pair.c
-    ../src/pair_remote.c
-    ../src/pair_found.c
+    ../radio/ccm.c
+    ../radio/mac.c
+    ../radio/lowpan.c
+    ../radio/txgate.c
+    ../radio/csl.c
+    ../radio/anchor_err.c
+    ../radio/msgq.c
+    ../radio/relay.c
+    ../radio/link.c
+    ../radio/icmp6.c
+    ../radio/txkind.c
+    ../radio/zone.c
+    ../radio/extui.c
+    ../radio/pair.c
+    ../radio/pair_remote.c
+    ../radio/pair_found.c
     ../src/image_desc.c
     ../src/build_id.c
     ../src/fwimg.c
@@ -566,7 +566,7 @@ add_executable(${BINARY}
     ../src/fwupd_task.c
     ../src/heap_borrow.c
     ../src/handoff.c
-    ../src/freqoff.c
+    ../radio/freqoff.c
     ${FREERTOS_DIR}/tasks.c
     ${FREERTOS_DIR}/queue.c
     ${FREERTOS_DIR}/list.c
@@ -586,7 +586,7 @@ if(SERVER_MODE_NONE_DEF)
         ../bridge/storage/flash_pair.c
         ../bridge/storage/schedule_store.c
         ../bridge/coordinator/utc_clock.c
-        ../src/board/coord_sntp.c
+        ../common/coord_sntp.c
         ../src/board/coord_port.c
     )
     if(BRIDGE_RECORDS)
@@ -802,6 +802,8 @@ target_include_directories(${BINARY} PRIVATE
     ${OPENCM3_DIR}/include
     ../src
     ../src/board
+    ../radio
+    ../common
     ../bridge/include # all that the firmware sees of it
     ${FREERTOS_DIR}/include
     ${FREERTOS_DIR}/portable/GCC/ARM_CM4F
@@ -886,7 +888,7 @@ add_executable(${BOOT}
     ../src/boot/bl_hw.c
     ../src/boot/bootctl.c
     ../src/fwimg.c
-    ../src/store.c
+    ../radio/store.c
     ${MBEDTLS_DIR}/library/sha256.c
     ${MBEDTLS_DIR}/library/platform_util.c
 )
@@ -894,9 +896,11 @@ target_include_directories(${BOOT} PRIVATE
     ${OPENCM3_DIR}/include
     ../src/boot
     ../src
+    ../radio
+    ../common
     ${MBEDTLS_DIR}/include
 )
-# src/store.c includes src/txgate.h, which needs the channel; the bootloader
+# radio/store.c includes radio/txgate.h, which needs the channel; the bootloader
 # links nothing that uses it (the network record is the application's), so
 # its image is the same for every channel.
 target_compile_definitions(${BOOT} PRIVATE

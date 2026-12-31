@@ -1,4 +1,4 @@
-/* Host tests for src/relay.c and src/msgq.c (#17): the WebSocket frame, the
+/* Host tests for radio/relay.c and radio/msgq.c (#17): the WebSocket frame, the
  * uplink path (duplicates, reassembly, what is and is not relayed) and the
  * downlink path through the CSL coordinator, read back as a device would.
  */
@@ -64,7 +64,7 @@ uint64_t csl_port_tx_free_at(void) {
     return drv_free_at(&drv, now_us);
 }
 #if RADIO_PSA && RADIO_FP_COALESCE
-/* The Frame Pending follow-up's Toff (src/csl.h csl_port_fp_free_at(),
+/* The Frame Pending follow-up's Toff (radio/csl.h csl_port_fp_free_at(),
  * built by default since 2026-12-19, #76): this model does not track the
  * dialogue (drv_task_frame() is not called here), so a follow-up waits out
  * Toff as every other frame. The dialogue reading itself: test_csl.c,

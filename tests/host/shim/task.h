@@ -1,4 +1,4 @@
-/* Host stand-in for task.h (#90): the calls src/radio_csl.c, src/radio_rx.c and
+/* Host stand-in for task.h (#90): the calls radio/radio_csl.c, radio/radio_rx.c and
  * src/server/tls.c make. The test program defines those it uses (its virtual clock). */
 #ifndef HOST_SHIM_TASK_H
 #define HOST_SHIM_TASK_H

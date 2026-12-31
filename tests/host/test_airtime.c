@@ -1,4 +1,4 @@
-/* Host tests for the rolling airtime limit, src/airtime.c (#17). The
+/* Host tests for the rolling airtime limit, radio/airtime.c (#17). The
  * property that matters: whatever the pattern of frames and pauses, the
  * airtime accepted in ANY 3600 s window never exceeds the budget. Checked
  * against a reference that keeps every accepted charge with a 64-bit
@@ -101,7 +101,7 @@ static void test_rolling(void) {
     CHECK_EQ(airtime_used_us(&a, t), AIRTIME_BUDGET_US - per);
     CHECK(airtime_charge(&a, t, per));
     CHECK(!airtime_charge(&a, t, 1u));
-    /* The budget by mode (src/airtime.h, #80). */
+    /* The budget by mode (radio/airtime.h, #80). */
     CHECK_EQ(AIRTIME_BUDGET_US, RADIO_PSA ? 90000000u : 30000000u);
     CHECK_EQ(AIRTIME_ADMIT_HIGH_US, RADIO_PSA ? 84000000u : 27000000u);
     CHECK_EQ(AIRTIME_ADMIT_LOW_US, RADIO_PSA ? 75000000u : 24000000u);

@@ -1,5 +1,5 @@
 /* On the computer, for test_emulator.sh: the radio's partition with the identity
- * and the network of the pretend home, written by the shared src/store.c.
+ * and the network of the pretend home, written by the shared radio/store.c.
  *   pretend_records <file> */
 #include "flash_layout.h"
 #include "pretend_home.h"
