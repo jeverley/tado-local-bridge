@@ -290,7 +290,7 @@ flowchart TD
   C --> R["5. The other devices"]
 ```
 
-- **One message a second, and no other wait between devices** (jeverley, 2026-12-31). The second keeps the order and does not fill the radio's queue, which holds 64 messages (`CSL_JOB_POOL`, `radio/csl.h`).
+- **One message a second, and no other wait between devices** (jeverley, 2026-12-31). The second keeps the order. In a large home the radio's queue, which holds 64 frames (`CSL_JOB_POOL`, `radio/csl.h`), can still fill, and messages then wait.
 - **None waits for another to answer.** If the new measuring device is out of reach, 3 to 5 are told all the same, and it is told once it is back.
 - **Steps that a change does not need fall away.**
 - **1 is first,** as it could otherwise keep the last call for heat of what it lost.
@@ -313,7 +313,8 @@ flowchart TD
 - **A new measuring device that is out of reach leaves the zone with none** until it is back or the owner chooses another. The zone's values stand still, and its valves go on by their own sensors after 30 minutes (`:1829-1836`) **[D]**, from code alone. The controller can keep the zone's last demand meanwhile **[I]**.
 - **The controller can be told twice at a change of the measuring device,** as it is told a second or two after the new one and may read first. Its zones then pause twice.
 - **A program that changes something every few seconds** has one device told every 30 s, and can keep the last ones of the order, and those to be told again, waiting for as long as it goes on.
-- **The time on air was not worked out.** A zone's devices now read within seconds of each other, each some hundred bytes. The limits of the radio stay, so in a large home some can come later.
+- **About 50 or more devices that must read just after a restart** use up the hour's time on air, as the bridge knows no device's wake time then and each first message takes about 1 s. In a model of the radio with `radio/csl.c`, 11 of 50 had read after 15 minutes, and 40 of 40. With wake times known, 60 took about 3 minutes **[V host]**. The model leaves out collisions, so real times are longer. The rest follow within hours, as each looks by itself every hour **[I]**. With `RADIO_PSA=0`, not the default, it begins at about 20 devices.
+- **In a big change some devices are told again while they still read,** as that can take more than a minute. A valve may then home its motor once more **[I]**.
 - **Not known:** what a device that does not measure answers to a controller that subscribes, and how a wireless sensor takes the role over, as the capture had two valves.
 
 ### Each zone's controller
