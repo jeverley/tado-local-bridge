@@ -32,13 +32,13 @@ done
 # Matter's stack knows no board, no operating system and not the network's code
 # (docs/matter.md), so that another board can use it as it is. Of the framework it
 # uses bridge.h, and bridge_apps.h for its place on the config page. matter_bridge.c
-# and matter_lwip.c beside it connect it to the framework and to lwIP.
+# and matter_net.c beside it connect it to the framework and to lwIP.
 found=$(grep -rnE --include='mt*.[ch]' --include='matter.h' --include='matter_port.h' \
     '^[[:space:]]*#[[:space:]]*include' "$root/protocols/matter" \
     | grep -vE '"(matter(_port)?|bridge(_apps)?|mt(_[a-z]+)?|mbedtls/[a-z0-9_]+)\.h"|<(std(bool|def|int)|string)\.h>')
 [ -z "$found" ] || { echo "check_layers: Matter's stack may use only mbedTLS, matter_port.h, bridge.h and bridge_apps.h:"; echo "$found"; fail=1; }
 found=$(grep -nE '^[[:space:]]*#[[:space:]]*include' "$root"/protocols/matter/matter_*.[ch] /dev/null \
-    | grep -vE '"(matter(_port|_lwip)?|board_system|bridge(_protocol|_records)?|lwip/[a-z0-9_]+)\.h"|<(std(bool|def|int|io)|string)\.h>')
+    | grep -vE '"(matter(_port|_net)?|board_system|bridge(_protocol|_records)?|lwip/[a-z0-9_]+)\.h"|<(std(bool|def|int|io)|string)\.h>')
 [ -z "$found" ] || { echo "check_layers: Matter may use only the framework and lwIP:"; echo "$found"; fail=1; }
 # Of a board, a protocol uses only what the machine offers (board_system.h).
 refuse "a protocol may use a board only through board_system.h" "$root/protocols" 'board_interface\.h'

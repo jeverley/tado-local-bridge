@@ -781,7 +781,7 @@ if(MATTER)
         ../protocols/matter/mt_water.c
         ../protocols/matter/mt_week.c
         ../protocols/matter/matter_bridge.c
-        ../protocols/matter/matter_lwip.c
+        ../protocols/matter/matter_net.c
         ${MATTER_MBEDTLS_SRCS}
         ${LWIP_DIR}/src/core/ipv6/ethip6.c
         ${LWIP_DIR}/src/core/ipv6/icmp6.c
