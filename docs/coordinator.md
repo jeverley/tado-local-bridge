@@ -265,7 +265,7 @@ Built and host-tested 2026-12-22 for **valves, wireless sensors and the wall the
 - **Each zone needs exactly one measuring device** (role bit 3). With none, the valves fall back to their own sensors, and no device moves the role by itself (`:1680-1685`, `:1819-1832`) **[D]**. The bridge chooses again when that device leaves.
 - **The device that measures stays the one that does** until it leaves or the owner chooses another. The cloud keeps it too when another device joins (`:1692-1695`) **[D]**. When it leaves, a wireless sensor takes over here, else a wall thermostat, else the first device. That is our choice, after freedo (`:1714-1722`), which calls the part about the sensor and the thermostat an inference. What the cloud does then was never captured (`:1709-1710`). A wireless sensor that joins is only a member, and its readings do nothing for the zone until it is chosen.
 - **Who gets a document:** every device of an edited zone from then on, its controller, and a device with none that is in a zone. All others keep hearing "unchanged".
-- **Telling them:** a valve gets a `PUT d/config` with its whole document and its tag (`015a`), as the cloud writes it (`:1700-1706`). The others take a document only as the answer to their own read, so they get an empty one, which makes them read (`:1748-1760`) **[D]**. One device a minute, as each valve homes its motor, and 5 times at most. Another order is proposed ("The order in which devices are told"). After that its own hourly look finds the change. Which have read it is saved once nobody is left to tell, so a dead valve does not have the others told again after a restart. So an edit of a zone with four valves takes about four minutes.
+- **Telling them:** a valve gets a `PUT d/config` with its whole document and its tag (`015a`), as the cloud writes it (`:1700-1706`). The others take a document only as the answer to their own read, so they get an empty one, which makes them read (`:1748-1760`) **[D]**. One device a minute, as each valve homes its motor, and 5 times at most. After that its own hourly look finds the change. Which have read it is saved once nobody is left to tell, so a dead valve does not have the others told again after a restart. So an edit of a zone with four valves takes about four minutes.
 - **In between** a moved device still reports as its old zone's. Those reports do not move it back in the model.
 - **A new zone** starts on at 20 °C. A device that has just read its documents gets its zone's state from the bridge, until it reports for that zone.
 - **Block sizes:** a wireless sensor asks for 128 bytes at a time but is served 64, and counts its blocks in those (`:2640-2662`) **[D]**. All others get 128.
@@ -275,53 +275,6 @@ Built and host-tested 2026-12-22 for **valves, wireless sensors and the wall the
 - **Who calls them:** the config page and the API, through the configure part of the framework's interface (`bridge/include/bridge.h`).
 
 The documents follow freedo's builders, and the host test compares them with its captured documents: a valve's whole, and the fields and their order for a zone with a boiler and for the hot water. The thermostat's follows its code and the captured records. A zone with no wall thermostat was never captured from the cloud, but homes run freedo's **[D]**.
-
-### The order in which devices are told
-
-**Proposed 2026-12-31, not agreed and not built.** Asked for by jeverley the same day. Line numbers here are those of freedo's `docs/PROTOCOL.md` at `41de06e`, which is newer than the one cited elsewhere in this note.
-
-**Today** the controllers are told first, then the others in the order of the device list, one a minute (`zone_config_poll()`, `ZONE_CONFIG_TELL_MS`). A controller waits for a zone's new measuring device only if something is missing for that one (`needs()`).
-
-**What is known:**
-
-- **tado's cloud does not wait a minute.** At a change of the measuring device it wrote to both valves of the zone, 1.1 s and 6.7 s after the request. The new one gave the zone its own temperature after 91 s (`:1707-1716`) **[D]**. freedo sends each changed document at once too (`:1773-1776`). Its minute is for a new UTC offset, which goes to every valve of the home (`:758-763`) **[D]**. Ours probably comes from there **[I]**.
-- **A controller asks the device that its document names,** and takes the zone's demand from that one's notifications alone (`:66-74`) **[D]**. An answer that is no notification puts the zone in its fallback, and it asks again about every 2 minutes (`:118-122`) **[D]**.
-- **While a device reads its documents it can refuse** with 5.03 what others send it (`:1713-1714`) **[D]**.
-- **A new document costs the controller a pause in every zone it heats,** as it drops all its subscriptions and makes them again, one after the other (`:106-108`, `:130-132`) **[D]**. In one home six took 30 s (`:91-93`) **[D]**.
-- **With no device that measures,** the zone's values stand still until the valves fall back on their own after 30 minutes (`:1829-1836`) **[D]**, from code alone.
-- **With two that measure,** both feed the zone. In the capture the old one repeated an old state, and the new one took it as a change by hand (`:1625-1627`) **[D]**.
-
-**So today's order is wrong for a new measuring device [I]:** the controller asks it minutes before it knows that it measures. The new order:
-
-```mermaid
-flowchart TD
-  E["The owner changes something"] --> W["Wait until nothing was changed for 10 s, 30 s at most"]
-  W --> L["1. A controller that loses a zone"]
-  W --> N["2. The new measuring device"]
-  N -->|"has read"| O["3. The old measuring device"]
-  O -->|"5 s later"| C["4. The zone's controller, once for all its zones"]
-  C -->|"5 s later"| R["5. Other thermostats and sensors, 5 s apart"]
-  R --> V["6. Other valves, one a minute"]
-  N -.->|"does not read"| S["Steps 3 to 6 wait.<br/>The old one goes on measuring"]
-```
-
-- **1 waits for nothing,** as it could otherwise keep the zone's last call for heat.
-- **2 before 3,** so that the zone is never without one that measures. Both measure for some seconds, as with tado's cloud.
-- **3 before 4** only by seconds, so that the controller's old source does not go on beside the new one.
-- **6 can be slow:** the new device sends its measures to every valve, and nothing was found by which a valve checks the sender (`:1425-1426`) **[I]**. A turn of a dial on a valve that has not read yet still goes to the old device, which should pass it on **[I]**.
-- **With no new measuring device** the steps for it fall away. A device without an answer is told again after a minute, 5 times at most, as today.
-- **If the old one has left the zone,** 2 goes on alone, and the controller follows once it has read or after its 5 tries.
-- **After a restart** it goes on where it was: who has yet to read, and which device measured before, are in the record already. Its format does not change.
-
-**To decide:**
-
-1. **If the new device does not read:** 3 to 6 wait with no limit (recommended), or go on after an hour. Waiting keeps the zone heated by the old one, but holds back all other changes for that controller too. Choosing the old device again ends it. Going on would have the controller ask a device that is silent.
-2. **The gap between the other valves:** a minute as today (recommended), or some seconds, as the cloud does. Each valve homes once either way, so a shorter gap costs no battery. It costs more time on air at once, which was not worked out, and a wrong document would reach all valves before anybody sees it.
-3. **The wait of 10 s at the start** (recommended), or none, as today. Without the slow gap, two changes made one after the other would home a valve twice.
-
-**Not known:** what a device that does not measure answers to a controller that subscribes, how a wireless sensor takes the role over, as the capture had two valves, and all of it with this bridge on real devices.
-
-**Tests:** each step's order on the host, a new device that never reads, the old one chosen again, a restart between any two steps, a change of two zones with one controller, and a zone that goes to another controller. As this changes what is sent, one `fw-reviewer` review before the merge.
 
 ### Each zone's controller
 
