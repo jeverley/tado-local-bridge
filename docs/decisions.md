@@ -6,7 +6,6 @@ A decision names who took it: jeverley, whose project this is, or Achim, who is 
 
 ## Project and working rules
 
-- Code is no decision log (jeverley, 2026-12-31): comments give the reason, and who decided what and when is here. Names are out of the code; stage and issue numbers and "was before" follow later. `CLAUDE.md`, "Docs conventions".
 - Decisions name the person, jeverley or Achim (jeverley, 2026-12-31), in place of "fork owner" and "owner", in the notes. "The owner" is left for whoever has the bridge at home, and in the rules of `CLAUDE.md`, also where a note repeats them, for who runs the project, so that they hold for anyone.
 - A repository of its own, jeverley/tado-local-bridge (jeverley, 2026-12-31), with the whole history. The fork jeverley/tado-bridge-firmware stays, as leaving the fork network would remove its pull requests, and those to the original project have their branches there.
 - A standalone project (jeverley, 2026-12-31): the IB01 is one board among several. We no longer merge from the original project, aavdiere/tado-bridge-firmware, nor keep branches for it: a useful fix is ported by hand. Its code stays in the tree as ordinary source, with its history and copyright, as most of it is changed here; it is not fetched when building. The notes of one board are in `docs/boards/`, and finished plans and records in `docs/history/`. It replaces "A project of its own" (2026-12-27) in `decisions-history.md`.

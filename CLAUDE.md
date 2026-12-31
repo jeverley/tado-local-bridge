@@ -74,7 +74,7 @@ Three levels (jeverley, 2026-12-31). CI does the full round, so a branch may be 
 
 - One Markdown file per topic, listed in `docs/README.md`: in `docs/`, or in `docs/boards/<board>/` if it is about one board. A finished plan or record goes to `docs/history/`, with a **History** note at its top. Names are unique, so a note may name another without its folder.
 - Cite every claim about hardware, tado's protocol or another project with a path and line number. For our own code name the file and function, as line numbers go stale (jeverley, 2026-12-31). Tag claims **[V]** measured on hardware, **[D]** documented, **[I]** our inference.
-- **Comments in the code give the reason, not who decided it, when, or what it was before** (jeverley, 2026-12-31). Keep limits, sources, and where the code only looks wrong a pointer such as `docs/decisions.md` "PSA on by default".
+- **Comments say why, not who or when.** History belongs in git and `docs/decisions.md`.
 - Change the docs in the same commit as the code, including the target drawing in `docs/bridge-interfaces.md` when the design changes. Draw diagrams in Mermaid.
 - **A change that a user would notice** also goes into `CHANGELOG.md`, under `Unreleased`, on the same branch: what it does for them, what they have to do, and how far it is tested. Not refactoring, tests, CI or notes. Correct an entry that a later change makes wrong.
 - Record conflicts between sources instead of silently picking one.
