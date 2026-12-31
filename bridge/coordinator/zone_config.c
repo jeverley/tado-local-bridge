@@ -95,10 +95,15 @@ static uint32_t to_follow[CONTROLLERS]; /* and those a controller still has to r
 #define HOT_BIT ((uint32_t)1 << BRIDGE_ZONES_MAX)
 static uint64_t served; /* devices reading ours: a later block is ours too */
 static uint64_t fresh;  /* told their zone, and it has not run yet: they need its state */
-static uint8_t  told[BRIDGE_DEVICES_MAX];
-static uint32_t tell_ms;
+static uint8_t  told[BRIDGE_DEVICES_MAX]; /* how often, or one of these two after the last time */
+#define TOLD_SILENT (ZONE_CONFIG_TELL_MAX + 1u) /* it was not heard: again once it is */
+#define TOLD_LEFT   (ZONE_CONFIG_TELL_MAX + 2u) /* its own hourly look */
+static uint16_t told_s[BRIDGE_DEVICES_MAX];     /* when, in s and cut short: of use once told */
+static uint32_t losing;  /* controllers that have not read that they lose a zone or the hot water */
 static uint32_t look_ms; /* the last look for one to tell */
-static bool     tell_timed, looked, dirty;
+static uint32_t first_ms, last_ms; /* the first and the last change since devices were told */
+static bool     looked, dirty;
+static bool     changed, gathering;
 static uint8_t  tell_next;
 
 /* The home's wall thermostats and wireless receivers: those that control the heating are its
@@ -308,6 +313,7 @@ static void slots_check(void) {
             slot_clear(i);
             for (uint8_t c = 0; tell_it && c < CONTROLLERS; c++) {
                 if (c == had || (had == LINK_AUTO && controls(c))) {
+                    losing |= (uint32_t)1 << c;
                     controller_tell(c);
                 }
             }
@@ -457,6 +463,7 @@ static void begin(void) {
         const bool is_new = c == CONTROLLERS;
         if (is_new && is_relay(i) && (c = place_free()) < CONTROLLERS) {
             memset(&controllers[c], 0, sizeof controllers[c]);
+            losing &= ~((uint32_t)1 << c);
             memcpy(controllers[c].iid, iid, sizeof iid);
             controllers[c].at = BRIDGE_DEVICE_NONE;
         }
@@ -1281,7 +1288,7 @@ static void due_add(uint8_t dev) {
     due |= bit(dev);
     own_read &= ~bit(dev);
     told[dev] = 0;
-    dirty     = true;
+    dirty = changed = true;
 }
 
 static void forget_measuring(uint8_t dev) {
@@ -1317,10 +1324,20 @@ static void read_done(uint8_t dev, uint8_t what) {
     }
     if (c == CONTROLLERS || to_follow[c] == 0) {
         const size_t slot = slot_of(bridge_device_get(dev)->zone);
+        uint8_t      link = CONTROLLERS;
         if (slot < BRIDGE_ZONES_MAX && bridge_zone_slot_get(slot)->measuring == dev) {
+            link = unread >> slot & 1u ? zone_link(slot) : CONTROLLERS;
             unread &= (uint16_t) ~(1u << slot);
         }
         due &= ~bit(dev);
+        if (place_of(dev) < CONTROLLERS) { /* also one that controls no more */
+            losing &= ~((uint32_t)1 << place_of(dev));
+        }
+        const uint8_t asks = link < CONTROLLERS ? controller_dev(link) : BRIDGE_DEVICE_NONE;
+        if (asks != BRIDGE_DEVICE_NONE && asks != dev && (ours & bit(asks)) && !(due & bit(asks))) {
+            /* It read first, and so asked this one before that knew that it measures. */
+            controller_tell(link);
+        }
         told[dev]   = 0;
         due_unsaved = true;
     }
@@ -1568,6 +1585,7 @@ static void controller_edited(uint8_t c) {
 static void others_let_go(size_t slot, uint8_t want, uint8_t had) {
     for (uint8_t c = 0; c < CONTROLLERS; c++) {
         if (c != want && holds(c, slot, had)) {
+            losing |= (uint32_t)1 << c;
             controller_tell(c);
         }
     }
@@ -1622,6 +1640,7 @@ static void edited(uint8_t zone) {
     }
     if (c < CONTROLLERS) {
         take(slot, c);
+        losing |= members(zone) == 0 ? (uint32_t)1 << c : 0u;
         controller_edited(c);
     }
     placed_tell();
@@ -2168,6 +2187,7 @@ enum zone_config_rc zone_config_controls_set(uint8_t dev, bool is) {
         hot_water_leaves();
     }
     controllers[c].flags = (uint8_t)((flags & ~SET_CONTROLS) | SET_MEASURES | NO_HOT | OWED);
+    losing |= (uint32_t)1 << c;
     untold |= (uint16_t)(slot < BRIDGE_ZONES_MAX ? 1u << slot : 0u); /* its zone's tells it */
     if (question == c) {
         question_after(c);
@@ -2293,6 +2313,7 @@ enum zone_config_rc zone_config_hot_water_set(uint8_t dev) {
     }
     if (was < CONTROLLERS) {
         controllers[was].flags |= NO_HOT;
+        losing |= (uint32_t)1 << was;
         controller_edited(was);
     }
     if (c < CONTROLLERS) {
@@ -2654,8 +2675,9 @@ void zone_config_boot(void) {
     question_unsaved = false;
     memset(slot_zone, 0, sizeof slot_zone);
     memset(told, 0, sizeof told);
-    tell_timed = looked = dirty = due_unsaved = refused = false;
-    tell_next                                           = 0;
+    looked = dirty = due_unsaved = refused = changed = gathering = false;
+    tell_next                                                    = 0;
+    losing                                                       = 0;
     /* All of it, or nothing. */
     if (!controllers_load() || !saved_get(ZONE_CONFIG_KEY, &len) || !saved_is_good(len)) {
         memset(controllers, ID_NOT_SET, sizeof controllers);
@@ -2851,6 +2873,7 @@ static void controller_drop(uint8_t c, bool by_owner) {
         link_set[i] = link_set[i] == c ? LINK_NONE : link_set[i];
     }
     memset(&controllers[c], ID_NOT_SET, sizeof controllers[c]);
+    losing &= ~((uint32_t)1 << c);
     if (left != 0 || question == c) { /* else what was answered before would be asked again */
         question_after(c);
     }
@@ -2941,6 +2964,76 @@ static void look_for_controllers(void) {
     }
 }
 
+/* The order in which devices are told: docs/coordinator.md has the reasons. None waits for another
+ * to read. */
+enum {
+    TURN_LOSES, /* a controller: else it keeps the last call for heat of what it lost */
+    TURN_NEW,   /* a zone's new measuring device */
+    TURN_OLD,   /* the one before, so that two measure for a moment only */
+    TURN_CONTROLLER,
+    TURN_OTHER,
+    TURN_AGAIN, /* and those that were told before, in the same order */
+    TURNS = 2 * TURN_AGAIN
+};
+static bool measures_new(uint8_t dev, size_t slot) {
+    return slot < BRIDGE_ZONES_MAX && (unread >> slot & 1u)
+           && bridge_zone_slot_get(slot)->measuring == dev;
+}
+
+static bool measured_before(uint8_t dev) {
+    for (size_t i = 0; i < BRIDGE_ZONES_MAX; i++) {
+        const struct bridge_zone *r = bridge_zone_slot_get(i);
+        if (knows[i] == dev && r->used && r->measuring != dev) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static uint8_t turn_of(uint8_t dev) {
+    const uint8_t c    = place_of(dev); /* also one that controls no more */
+    const size_t  slot = slot_of(bridge_device_get(dev)->zone);
+    const uint8_t turn = c < CONTROLLERS && (losing >> c & 1u) ? TURN_LOSES
+                         : measures_new(dev, slot)             ? TURN_NEW
+                         : measured_before(dev)                ? TURN_OLD
+                         : controller_of(dev) < CONTROLLERS    ? TURN_CONTROLLER
+                                                               : TURN_OTHER;
+    /* Many that do not answer must not keep the others waiting. */
+    return (uint8_t)(told[dev] == 0 ? turn : TURN_AGAIN + turn);
+}
+
+static bool told_a_while_ago(uint8_t dev, uint32_t now_ms) {
+    return (uint16_t)(now_ms / 1000u - told_s[dev]) >= ZONE_CONFIG_TELL_MS / 1000u;
+}
+
+/* One that was not heard all the time it was told is told again once it is, but not more often: it
+ * may be heard and never hear us. One that answers but does not read is left to its own hourly
+ * look, or a valve could home its motor again and again. */
+static void look_for_return(uint8_t dev, uint32_t now_ms) {
+    uint32_t   ago_s = 0;
+    const bool heard = bridge_device_heard_get(dev, &ago_s)
+                       && ago_s < ZONE_CONFIG_TELL_MAX * (ZONE_CONFIG_TELL_MS / 1000u);
+    if (told[dev] == ZONE_CONFIG_TELL_MAX && told_a_while_ago(dev, now_ms)) {
+        told[dev] = heard ? TOLD_LEFT : TOLD_SILENT;
+    } else if (told[dev] == TOLD_SILENT && heard) {
+        told[dev] = ZONE_CONFIG_TELL_MAX - ZONE_CONFIG_TELL_BACK;
+    } else if (told[dev] == TOLD_LEFT && bridge_device_get(dev)->reach == BRIDGE_REACH_QUIET) {
+        told[dev] = TOLD_SILENT;
+    }
+}
+
+/* The owner may not be done: two changes one after the other would home a valve twice. */
+static bool is_gathering(uint32_t now_ms) {
+    if (changed) {
+        first_ms = gathering ? first_ms : now_ms;
+        last_ms  = now_ms;
+    }
+    gathering = (gathering || changed) && now_ms - last_ms < ZONE_CONFIG_GATHER_MS
+                && now_ms - first_ms < ZONE_CONFIG_GATHER_MAX_MS;
+    changed = false;
+    return gathering;
+}
+
 void zone_config_poll(uint32_t now_ms) {
     if (snapshot_is_checked()) { /* with no network nobody is there, but nobody left */
         begin();
@@ -2962,31 +3055,36 @@ void zone_config_poll(uint32_t now_ms) {
     if (due == 0 && due_unsaved) {
         save(now_ms);
     }
-    if (due == 0 || (tell_timed && now_ms - tell_ms < ZONE_CONFIG_TELL_MS)
-        || (looked && now_ms - look_ms < 1000u)) {
+    if (is_gathering(now_ms) || due == 0 || (looked && now_ms - look_ms < 1000u)) {
         return;
     }
-    looked  = true;
-    look_ms = now_ms;
-    /* The controllers first: a zone that one no longer heats must not leave it with the
-     * zone's last call for heat. */
-    for (uint8_t c = CONTROLLERS; c-- > 0;) {
-        const uint8_t dev = controller_dev(c);
-        if (dev != BRIDGE_DEVICE_NONE && (due & bit(dev)) && told[dev] == 0 && waits(dev) == 0) {
-            tell_next = dev;
-        }
-    }
+    looked       = true;
+    look_ms      = now_ms;
+    uint8_t next = BRIDGE_DEVICE_NONE, best = TURNS;
+    bool    left = false;
     for (unsigned i = 0; i < BRIDGE_DEVICES_MAX; i++) {
-        uint8_t dev = (uint8_t)((tell_next + i) % BRIDGE_DEVICES_MAX);
-        if (!(due & bit(dev)) || told[dev] >= ZONE_CONFIG_TELL_MAX || waits(dev) != 0) {
+        const uint8_t dev = (uint8_t)((tell_next + i) % BRIDGE_DEVICES_MAX);
+        if (!(due & bit(dev)) || waits(dev) != 0) {
             continue;
         }
-        tell_timed = true;
-        tell_ms    = now_ms;
-        tell_next  = (uint8_t)((dev + 1u) % BRIDGE_DEVICES_MAX);
-        if (tell(dev)) {
-            told[dev]++;
+        look_for_return(dev, now_ms);
+        left            = left || told[dev] <= ZONE_CONFIG_TELL_MAX;
+        const bool soon = told[dev] != 0 && !told_a_while_ago(dev, now_ms);
+        if (told[dev] < ZONE_CONFIG_TELL_MAX && !soon && turn_of(dev) < best) {
+            next = dev;
+            best = turn_of(dev);
         }
+    }
+    if (next != BRIDGE_DEVICE_NONE) {
+        told_s[next] = (uint16_t)(now_ms / 1000u);
+        tell_next    = (uint8_t)((next + 1u) % BRIDGE_DEVICES_MAX);
+        if (tell(next)) {
+            told[next]++;
+            looked = false; /* the next one in the next pass; else the queue is full: in a second */
+        }
+        return;
+    }
+    if (left) {
         return;
     }
     if (due_unsaved) { /* nobody is left to tell: the others may stay silent for good */

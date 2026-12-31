@@ -74,7 +74,7 @@ From freedo's reading of the firmware (`:532-590`) **[D]**: a device with `02b3`
 
 - The bridge makes the document from the stored week each time, 128 bytes at a time, with a tag to tell whether it changed. Days that are the same are sent once.
 - After an edit or a clock change each device of the zone gets the `POST`.
-- `02b3`=1 and `02b2`=0 go into the documents the bridge already makes for zones set up here. A device that kept tado's document needs a new one: a command of its own, refused under the rules zone edits have, one valve a minute.
+- `02b3`=1 and `02b2`=0 go into the documents the bridge already makes for zones set up here. A device that kept tado's document needs a new one: a command of its own, refused under the rules zone edits have.
 - Hot water never gets a copy: devices run the week for heating zones only (`6020`=1).
 - While the bridge is off, a clock change is missed until it is back: the devices are an hour out.
 

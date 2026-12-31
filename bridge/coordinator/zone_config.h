@@ -18,7 +18,9 @@
  *
  * Adopted devices keep the documents they hold until an edit touches their
  * zone; every device of a zone that was edited then gets this file's. Such
- * a valve homes its motor once, so they are told one a minute; each also
+ * a valve homes its motor once, so changes made together are told together. A
+ * zone's new measuring device comes before all that depend on it
+ * (docs/coordinator.md, "The order in which devices are told"). Each device also
  * looks by itself every hour.
  *
  * An edit that is valid is always taken and saved. A new document first empties
@@ -175,8 +177,12 @@ void zone_config_boot(void);
  * device that is not in it has left the network: tells the next device that its
  * documents have changed, makes the zones of devices that have paired, and keeps an edit over a
  * restart. */
-#define ZONE_CONFIG_TELL_MS  60000u
-#define ZONE_CONFIG_TELL_MAX 5u /* then its own hourly look */
+#define ZONE_CONFIG_GATHER_MS     10000u /* with no more changes, before the first is told */
+#define ZONE_CONFIG_GATHER_MAX_MS 30000u /* however many more there are */
+#define ZONE_CONFIG_TELL_MS       60000u /* before the same one is told again */
+/* Then its own hourly look, or when it is heard again if it was silent. */
+#define ZONE_CONFIG_TELL_MAX  5u
+#define ZONE_CONFIG_TELL_BACK 2u /* so often then */
 void zone_config_poll(uint32_t now_ms);
 
 /* Devices still to read their new documents, a bit per slot. */
