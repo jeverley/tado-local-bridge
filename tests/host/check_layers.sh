@@ -51,6 +51,11 @@ found=$(cd "$root" && grep -rHoE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*i
             || [ -z "$(find boards -name "$(basename "$name")" -not -path "*/shim/*")" ] || echo "$file: $name"
     done)
 [ -z "$found" ] || { echo "check_layers: a protocol may not name a board's file:"; echo "$found"; fail=1; }
+# ... nor an operating system's: the clock, the lock, memory and waking the loop are in
+# board_system.h too.
+refuse "a protocol may not use the operating system" "$root/protocols" '(FreeRTOS|task|queue|semphr|timers|event_groups)\.h'
+# HomeKit asks the framework for its devices, not the radio's list.
+refuse "HomeKit may not use the radio" "$root/protocols/homekit" '(devlist|link|radio(_[a-z]+)?|store)\.h'
 # What an image has is chosen by which files are built (cmake/CMakeLists.txt),
 # so the framework and the server's connection never ask.
 found=$(grep -rnE --include='*.[ch]' '^[[:space:]]*#[[:space:]]*(el)?if.*(BRIDGE_MODEL|STATUS_PAGE([^_]|$))' \

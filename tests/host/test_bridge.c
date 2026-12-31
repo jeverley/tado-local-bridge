@@ -1180,8 +1180,18 @@ static void test_power_cut(void) {
     CHECK(bridge_device_get(3)->zone == 5 && bridge_device_is_present(3));
     CHECK_EQ(lines("no longer in their slot"), 0);
 
+    /* What a protocol keys to the slot. It sees a device that left, and a new one before it speaks. */
+    struct bridge_device_slot s;
+    CHECK(bridge_device_slot_get(3, &s) && !s.removed && !s.gen);
+    CHECK_MEM(s.iid, list[3].d.iid, 8);
+    list[3].d.removed = true;
+    CHECK(bridge_device_slot_get(3, &s) && s.removed);
+    list[3].d.removed = false;
+    CHECK(!bridge_device_slot_get(50, &s) && !bridge_device_slot_get(64, &s));
+
     /* It has not spoken since, and its slot goes to another. */
     device(3, 1, true);
+    CHECK(bridge_device_slot_get(3, &s) && s.gen && s.iid[6] == 1);
     CHECK(!device_slot_iid_get(3, iid) && device_slot_find(list[3].d.iid) == -1);
     bridge_poll(ms);
     CHECK(device_slot_find(list[3].d.iid) == 3 && bridge_device_get(3)->zone == 0);

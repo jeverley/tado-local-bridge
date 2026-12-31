@@ -53,6 +53,9 @@ void board_light_set(bool on) {
 void board_log_write(const char *line) {
     ESP_LOGI("bridge", "%s", line);
 }
+uint32_t board_ms_get(void) {
+    return (uint32_t)(esp_timer_get_time() / 1000);
+}
 /* The loop gives a protocol its turn every few milliseconds anyway (main.c). */
 void board_wake(void) {}
 

@@ -8,23 +8,25 @@
 
 #include "HAPPlatform.h"
 
+#include "board_system.h"
+
 #include "test.h"
 
 static uint32_t now_ms;
 static unsigned locks, wakes;
 
-uint32_t hk_runloop_port_ms(void) {
+uint32_t board_ms_get(void) {
     return now_ms;
 }
-void hk_runloop_port_lock(void) {
+void board_lock(void) {
     CHECK_EQ(locks, 0);
     locks++;
 }
-void hk_runloop_port_unlock(void) {
+void board_unlock(void) {
     CHECK_EQ(locks, 1);
     locks--;
 }
-void hk_runloop_port_wake(void) {
+void board_wake(void) {
     wakes++;
 }
 

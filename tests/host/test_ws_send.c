@@ -5,7 +5,7 @@
 
 #include "test.h"
 
-TickType_t xTaskGetTickCount(void) {
+uint32_t board_ms_get(void) {
     return 0;
 }
 void log_printf(const char *fmt, ...) {

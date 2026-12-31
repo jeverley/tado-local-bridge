@@ -10,13 +10,13 @@
  *
  * HAPPlatformRunLoopScheduleCallback() may be called from any task (the
  * radio task's zone values, later stages), so the callback queue is
- * guarded by hk_runloop_port_lock(). Timers are the net task's alone.
+ * guarded by board_lock(). Timers are the net task's alone.
  *
  * HAPPlatformRunLoopRun() and HAPPlatformRunLoopStop() are for a platform
  * where HomeKit owns its thread; neither is called here.
  *
- * Hardware independent (tests/host/test_hk_runloop.c): time through
- * hk_runloop_port_ms(), the lock through hk_runloop_port_lock(). */
+ * Hardware independent (tests/host/test_hk_runloop.c): the time, the
+ * lock and the wake-up are the board's (bridge/include/board_system.h). */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -27,14 +27,6 @@
 /* Callbacks queued at once, and the largest context each may carry. */
 #define HK_CALLBACKS    8u
 #define HK_CALLBACK_CTX 32u
-
-/* --- Port ------------------------------------------------------------------- */
-/* Milliseconds since boot, wrapping at 2^32 (the FreeRTOS tick at 1 kHz). */
-uint32_t hk_runloop_port_ms(void);
-void     hk_runloop_port_lock(void);
-void     hk_runloop_port_unlock(void);
-/* Wake the net task: a callback was queued from another task. */
-void hk_runloop_port_wake(void);
 
 /* --- Net task ------------------------------------------------------------------- */
 /* Fires the due timers (in deadline order, registration order on equal

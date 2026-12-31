@@ -11,11 +11,9 @@
 #include "HAPAccessorySetup.h"
 #include "HAPCrypto.h"
 
+#include "board_system.h"
 #include "log.h"
 #include "rng.h"
-
-#include "FreeRTOS.h"
-#include "task.h"
 
 #include <string.h>
 
@@ -75,10 +73,6 @@ HAPPlatformKeyValueStoreRef hk_pal_kvs(void) {
     return &kvs;
 }
 
-static uint32_t now_ms(void) {
-    return (uint32_t)xTaskGetTickCount();
-}
-
 HAPError HAPPlatformKeyValueStoreGet(HAPPlatformKeyValueStoreRef    s,
                                      HAPPlatformKeyValueStoreDomain domain,
                                      HAPPlatformKeyValueStoreKey    key,
@@ -103,7 +97,7 @@ HAPError HAPPlatformKeyValueStoreSet(HAPPlatformKeyValueStoreRef    s,
                                      const void                    *bytes,
                                      size_t                         numBytes) {
     HAPPrecondition(s == &kvs);
-    if (!bridge_kvs_set(domain, key, bytes, numBytes, now_ms())) {
+    if (!bridge_kvs_set(domain, key, bytes, numBytes, board_ms_get())) {
         LOG("homekit: store full or not ready: %u bytes for %02x/%02x refused",
             (unsigned)numBytes,
             (unsigned)domain,
@@ -117,7 +111,7 @@ HAPError HAPPlatformKeyValueStoreRemove(HAPPlatformKeyValueStoreRef    s,
                                         HAPPlatformKeyValueStoreDomain domain,
                                         HAPPlatformKeyValueStoreKey    key) {
     HAPPrecondition(s == &kvs);
-    return bridge_kvs_remove(domain, key, now_ms()) ? kHAPError_None : kHAPError_Unknown;
+    return bridge_kvs_remove(domain, key, board_ms_get()) ? kHAPError_None : kHAPError_Unknown;
 }
 
 struct each {
@@ -149,7 +143,7 @@ HAPError HAPPlatformKeyValueStoreEnumerate(HAPPlatformKeyValueStoreRef          
 HAPError HAPPlatformKeyValueStorePurgeDomain(HAPPlatformKeyValueStoreRef    s,
                                              HAPPlatformKeyValueStoreDomain domain) {
     HAPPrecondition(s == &kvs);
-    return bridge_kvs_purge(domain, now_ms()) ? kHAPError_None : kHAPError_Unknown;
+    return bridge_kvs_purge(domain, board_ms_get()) ? kHAPError_None : kHAPError_Unknown;
 }
 
 /* --- Accessory setup ---------------------------------------------------------------- */
@@ -192,7 +186,7 @@ __attribute__((noinline)) static bool boot_info(bool make) {
         return load(KEY_INFO, &info, sizeof info);
     }
     make_info(&info);
-    return bridge_kvs_set(DOMAIN_SETUP, KEY_INFO, &info, sizeof info, now_ms());
+    return bridge_kvs_set(DOMAIN_SETUP, KEY_INFO, &info, sizeof info, board_ms_get());
 }
 
 HAPPlatformAccessorySetupRef hk_pal_setup_boot(void) {
@@ -208,7 +202,7 @@ HAPPlatformAccessorySetupRef hk_pal_setup_boot(void) {
          * salt and verifier (docs/homekit.md "Setup code and QR code"). */
         HAPAccessorySetupGenerateRandomSetupCode(&setup.code);
         HAPAccessorySetupGenerateRandomSetupID(&setup.id);
-        uint32_t t = now_ms();
+        uint32_t t = board_ms_get();
         if (!boot_info(true)
             || !bridge_kvs_set(DOMAIN_SETUP, KEY_CODE, &setup.code, sizeof setup.code, t)
             || !bridge_kvs_set(DOMAIN_SETUP, KEY_ID, &setup.id, sizeof setup.id, t)) {

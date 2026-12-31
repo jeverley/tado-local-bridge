@@ -44,8 +44,8 @@ bool command_send(uint8_t zone, enum bridge_command what, int32_t value) {
     return true;
 }
 
-bool hk_device_db_port_serial(uint8_t dev, char *buf, size_t n) {
-    snprintf(buf, n, "%02X", (unsigned)dev);
+bool bridge_device_slot_get(uint8_t dev, struct bridge_device_slot *out) {
+    *out = (struct bridge_device_slot){.iid = {0x70, 0xAC, 0x08, 0xFF, 0xFE, 0x00, 0x00, dev}};
     return true;
 }
 

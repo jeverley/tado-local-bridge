@@ -204,7 +204,7 @@ An image with no server has none of these.
 
 ### The board: `board_interface.h`
 
-"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Nine of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, and any other file of a board's but `store_layout.h`.
+"The board" is the hardware and the firmware on it. Its functions start with `board_`, and an ESP32 provides them instead. Ten of them are in `board_system.h`, which it includes (jeverley, 2026-12-31): the log, random numbers, the clock, why the board started, borrowing memory, the lock, waking the loop for a protocol and SHA-256. They have nothing to do with the home, so a protocol may call them too, and `check_layers.sh` refuses it the rest, any other file of a board's but `store_layout.h`, and the operating system's own calls.
 
 | Needed by | Functions | What for |
 | :--- | ---: | :--- |
@@ -213,7 +213,8 @@ An image with no server has none of these.
 | Coordinator | 1 | Removing a device |
 | Matter | 1 | Why the board started |
 | Config page | 1 | SHA-256, for the integrations' key |
-| **Total** | **39** | |
+| The server, HomeKit | 1 | The clock |
+| **Total** | **40** | |
 
 The status page needs none of its own. The page's build, server and uptime come from `bridge_info_get()`, with the serial and the images.
 

@@ -195,6 +195,16 @@ bool bridge_zone_is_shown(size_t i);
 const struct bridge_device *bridge_device_get(uint8_t dev);
 /* Its slot is a device of the network, not one that was removed. */
 bool bridge_device_is_present(uint8_t dev);
+/* What the device list says of a slot, whether or not the device is shown. A slot is given to
+ * another device only under its other gen, so a protocol that keys something to a slot can key
+ * it to both, and the new device never takes over what was the old one's. False if the slot is
+ * empty or cannot be read. */
+struct bridge_device_slot {
+    uint8_t iid[8];  /* the device's address in the network */
+    bool    removed; /* it has left the home, and gets this slot back if it returns */
+    bool    gen;
+};
+bool bridge_device_slot_get(uint8_t dev, struct bridge_device_slot *out);
 /* How long ago the bridge last had a message of the device. False if it had none since it started:
  * then nothing is known of the time before. A device reports about every half hour and looks for
  * changes every hour, so one that is silent for longer is out of reach or has no power. */

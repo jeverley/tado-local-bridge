@@ -13,7 +13,7 @@
  * (protocols/homekit/hk_app.c) is in RAM, a pointer for each accessory shown.
  * The callbacks find the zone or device from the accessory's aid, and the
  * values, the name, the model and the serial number come from the model
- * and the ports below; nothing is copied here.
+ * and the port below; nothing is copied here.
  *
  * aid: 1 the bridge, HK_AID_HOT_WATER the hot water, HK_AID_DEVICE(slot +
  * 64 * generation) a device, HK_AID_ZONE(zone slot + 16 * generation) a
@@ -67,10 +67,11 @@ int hk_device_db_dev(const HAPAccessory *accessory);
 /* The zone slot of a zone accessory, of either generation, or -1. */
 int hk_device_db_zone(const HAPAccessory *accessory);
 
-/* Port: a serial number for a device whose tado serial is not known yet
- * (bridge_device_serial_get()), NUL ended within n; false if it has none
- * (protocols/homekit/hk_app.c: from the device list). */
-bool hk_device_db_port_serial(uint8_t dev, char *buf, size_t n);
+/* The device slots that HomeKit would show now, and their generations, a bit
+ * for each. A device that was removed is not shown; it keeps its slot, and
+ * its aid, should it pair again. */
+void hk_device_db_shown_get(uint64_t *shown, uint64_t *gens);
+
 /* Port: a zone's serial number, made from the bridge's and the zone
  * number, NUL ended within n. */
 bool hk_device_db_port_zone_serial(uint8_t zone, char *buf, size_t n);

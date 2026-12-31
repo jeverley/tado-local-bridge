@@ -18,6 +18,10 @@ void board_log_write(const char *line);
 /* Of cryptographic quality. */
 void board_random_get(uint8_t *out, size_t n);
 
+/* Milliseconds since the start. It wraps after 49 days, so compare two of them
+ * by their difference. Any task. */
+uint32_t board_ms_get(void);
+
 /* Why the board last started. */
 enum board_start {
     BOARD_START_UNKNOWN,

@@ -2,6 +2,7 @@
  * "TLS and WebSocket (#15)". */
 #include "ws.h"
 
+#include "board_system.h"
 #include "log.h"
 #include "rng.h"
 #include "server_mode.h"
@@ -17,9 +18,6 @@
 #include "mbedtls/ssl.h"
 #pragma GCC diagnostic pop
 #endif
-
-#include "FreeRTOS.h"
-#include "task.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -67,26 +65,22 @@ static uint8_t asm_op;             /* its opcode, 0 if none */
 static uint8_t tx[WS_TX_MAX];
 static size_t  tx_len;
 
-static TickType_t     t_state;
+static uint32_t       t_state;
 static struct ws_ping ping;
 static bool           server_closed;
 static char           reason[64];
 
-/* True once more than ms have passed since `since`. Reads the tick here, not
+/* True once more than ms have passed since `since`. Reads the clock here, not
  * from a copy taken earlier in the pass: handlers called during the pass
- * stamp newer ticks, and an unsigned difference against an older copy would
+ * stamp newer times, and an unsigned difference against an older copy would
  * wrap and fire every timeout at once. */
-static bool elapsed(TickType_t since, uint32_t ms) {
-    return (int32_t)(xTaskGetTickCount() - since) > (int32_t)pdMS_TO_TICKS(ms);
-}
-
-static uint32_t now_ms(void) {
-    return (uint32_t)xTaskGetTickCount() * portTICK_PERIOD_MS;
+static bool elapsed(uint32_t since, uint32_t ms) {
+    return (int32_t)(board_ms_get() - since) > (int32_t)ms;
 }
 
 static void set_state(enum ws_state s) {
     state   = s;
-    t_state = xTaskGetTickCount();
+    t_state = board_ms_get();
 }
 
 static void finish(const char *why) {
@@ -540,7 +534,7 @@ enum ws_state ws_poll(bool *busy) {
                 continue;
             }
             set_state(WS_OPEN);
-            ws_ping_start(&ping, now_ms());
+            ws_ping_start(&ping, board_ms_get());
         }
         read_frames();
     }
@@ -559,13 +553,13 @@ enum ws_state ws_poll(bool *busy) {
             }
             break;
         case WS_OPEN:
-            switch (ws_ping_due(&ping, now_ms())) {
+            switch (ws_ping_due(&ping, board_ms_get())) {
                 case WS_PING_DEAD:
                     finish("no pong from server");
                     break;
                 case WS_PING_SEND:
                     if (queue_frame(OP_PING, NULL, 0)) {
-                        ws_ping_sent(&ping, now_ms());
+                        ws_ping_sent(&ping, board_ms_get());
                         flush();
                     }
                     break;

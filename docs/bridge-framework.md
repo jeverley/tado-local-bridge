@@ -179,6 +179,7 @@ void board_device_serial_set(unsigned slot, const uint8_t iid[8], const uint8_t 
 
 /* --- Others ------------------------------------------------------------------- */
 void board_random_get(uint8_t *out, size_t n); /* cryptographic quality */
+uint32_t board_ms_get(void); /* since the start; for protocols */
 void board_sha256_get(const uint8_t *p, size_t n, uint8_t out[32]); /* for the config page */
 
 /* --- For people -------------------------------------------------------------- */

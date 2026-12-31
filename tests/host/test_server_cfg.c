@@ -3,7 +3,7 @@
  * path keeps it longer. The record itself is tested in test_server_rec.c. */
 #include "server/server_cfg.h"
 
-#include "FreeRTOS.h"
+#include "board_system.h"
 #include "log.h"
 #include "server/server_records.h"
 #include "store.h"
@@ -14,16 +14,21 @@
 /* --- Fakes ------------------------------------------------------------------ */
 static int blocks; /* on the heap now */
 static int loads;
-void      *pvPortMalloc(size_t n) {
+void      *board_memory_borrow(size_t n) {
     blocks++;
-    return malloc(n); /* so that a use after vPortFree() fails the test (ASan) */
+    return malloc(n); /* so that a use after it was given back fails the test (ASan) */
 }
-void vPortFree(void *p) {
-    blocks -= p != NULL;
+void board_memory_give_back(void *p) {
+    CHECK(p != NULL);
+    blocks--;
     free(p);
 }
 void log_printf(const char *fmt, ...) {
     (void)fmt;
+}
+void fw_panic(const char *what, const char *file, int line) {
+    printf("panic: %s at %s:%d\n", what, file, line);
+    exit(1);
 }
 static enum store_srv_result result;
 enum store_srv_result        store_srv_load(struct store_srv *out, uint32_t *seq) {
