@@ -85,6 +85,7 @@ Names are unique, so a note may name another without its folder.
 | [`read_ib01_system_areas.tcl`](boards/ib01/tools/read_ib01_system_areas.tcl) | Read-only OpenOCD script for option bytes, OTP and unique ID. Superseded by `tools/backup.sh` (install guide, step 2), which reads these areas with the full backup. |
 | [`test-bench.md`](boards/ib01/test-bench.md) | Bench setup (ST-Link, Ethernet, RTL-SDR), what Claude may do on hardware, protecting the stock network. |
 | [`memory-savings.md`](boards/ib01/memory-savings.md) | Where the firmware can use less memory, part by part: what each saving gives and costs, what was looked at and left alone, and what jeverley chose. |
+| [`server-and-matter.md`](boards/ib01/server-and-matter.md) | A server and Matter in one image, a plan of 2026-12-27, not built: whether it fits, what pays for the memory, what is missing, the steps, what is still open. |
 | [`design.md`](boards/ib01/design.md) | Firmware design proposals. Persistent storage, entropy, software stack, self-update and first flash. |
 
 ### The ESP32-S3
