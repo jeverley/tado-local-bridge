@@ -52,9 +52,9 @@ Matter does not list humidity among a thermostat's own parts, only as something 
 | `HeatDemand` | Heat is asked for. Whether the tank takes any now, only its own thermostat knows, and the bridge is not told. The standard has no value for "not known" |
 | `BoostState` | A boost goes on over the mode, which stays as it was |
 
-**Home Assistant leaves the water heater itself out for now,** because it wants a water temperature that is not empty (S1, `water_heater.py`, `discovery.py`) **[D]**. It takes an empty one from a thermostat, so this looks like an oversight, and one line there changes it. jeverley reports it there. With OpenTherm it should show once the boiler has reported a temperature **[I]**. Until then Home Assistant shows only whether a boost is on and a button that stops one, so **it cannot turn the hot water on or off** **[V host]**.
+**Home Assistant leaves the water heater itself out for now,** because it wants a water temperature that is not empty (S1, `water_heater.py`, `discovery.py`) **[D]**. It takes an empty one from a thermostat, so this looks like an oversight, and one line there changes it. jeverley reports it there ([`home-assistant-and-esphome-fixes.md`](home-assistant-and-esphome-fixes.md)). With OpenTherm it should show once the boiler has reported a temperature **[I]**. Until then Home Assistant shows only whether a boost is on and a button that stops one, so **it cannot turn the hot water on or off** **[V host]**.
 
-With that line it has the water heater, with "off", "eco" and "high demand" **[V host]**. It has nothing for the list of modes, so it cannot pick "Schedule". The hot water goes back to its schedule at the next change, after a boost, or on the config page.
+With that line it has the water heater, with "off", "eco" and "high demand" **[V host]**. It has nothing for the list of modes, so it cannot pick "Schedule". A fix for that is in the same note. The hot water goes back to its schedule at the next change, after a boost, or on the config page.
 
 ## Zones and devices that come, change and go
 
@@ -743,6 +743,20 @@ The same `protocols/matter/` folder would run there, so M1 is not wasted. `matte
 
 Away is still told to each thermostat: no state for a whole home that is empty was found. Schedules and the kinds of preset are unchanged from 1.6.1, and so are the parts for a bridge.
 
+### The water heater
+
+**Nothing in our water heater is particular to 1.7.** All of it is in the published 1.4 and 1.6.1. Compared on 1 January 2027 (S13) **[D]**:
+
+| What the bridge sends | Since | From 1.4 to 1.6.1 | 1.7 |
+| :--- | :--- | :--- | :--- |
+| The device type (`WaterHeater.xml`) | 1.4 | The same parts are required | "Thermostat Mode" and the settings of a display are new, both optional |
+| Modes with the tags Off, Manual and Timed (`Mode_WaterHeater.xml`) | 1.4 | Unchanged | The same tags. Revision 2 instead of 1 |
+| Boost and heat demand (`WaterHeaterManagement.xml`) | 1.4 | Defaults removed | Unchanged |
+| On and off, temperature, target (`Thermostat.xml`) | Before 1.4 | Defaults removed | The target's default is removed |
+| The weekly schedule (`Thermostat.xml`) | 1.4 | Least sizes of 1 added | Unchanged |
+
+**The sources disagree on the thermostat's revision in 1.4.** The data model says 8, and the official software of 1.4 says 7 (`thermostat-cluster.xml:269` at `v1.4.0.0`) **[D]**. The bridge says 7 (`mt_water.c`, `mt_zone.c`). The data model gives only an added comment as the reason for 8. Settle it before any certification.
+
 ### Sensors of a zone
 
 Zones and devices are separate here ("How the home shows in Matter"), and that is what 1.7 links: an entry of a thermostat's list can name the endpoint of a sensor.
@@ -804,3 +818,4 @@ Q1 to Q5 are of 24 December 2026, Q6 to Q8 came after M1.
 | S10 | [connectedhomeip, change 73700](https://github.com/project-chip/connectedhomeip/pull/73700) | Merged 16 October 2026 |
 | S11 | [The standard's data model, 1.7](https://github.com/project-chip/connectedhomeip/tree/master/data_model/1.7), beside `1.4`, `1.6` and `1.6.1`: `Thermostat.xml`, `Mode_Thermostat.xml`, `OperationalCredentialCluster.xml`, and the device types | `8f6d273` |
 | S12 | [Open Home Foundation roadmap, 177](https://github.com/OpenHomeFoundation/roadmap/issues/177), "Let users decide how to handle uncertified Matter devices during commissioning" | 31 December 2026 |
+| S13 | [The standard's data model](https://github.com/project-chip/connectedhomeip/tree/master/data_model), `1.4`, `1.6.1` and `1.7`: the files named in "The water heater" | `b48a0d3` |

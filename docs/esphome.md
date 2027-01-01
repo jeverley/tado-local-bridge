@@ -94,15 +94,22 @@ A list on each zone, with the zone's devices that measure. **What a change costs
 
 ### Hot water
 
-Home Assistant's list of modes for it is fixed and has no "Schedule", and it always has a target (`homeassistant/components/esphome/water_heater.py`) **[D]**. Proposed, with the same words as Home Assistant has for our Matter water heater:
+ESPHome's list of modes for it is fixed and has no "Schedule" (`esphome/components/water_heater/`) **[D]**. Proposed on 2027-01-01, not built:
 
 | In Home Assistant | The hot water |
 | :--- | :--- |
-| "Off" | Off by hand, until the schedule's next change |
-| "Eco" | On by hand, until then |
-| "High demand" | On for an hour, then as before |
-| A switch beside it, "Follow schedule" | On while it follows. Turning it on ends a change by hand, and turning it off keeps what is so now |
+| "Eco" | Follows the schedule |
+| "Performance" | On by hand, until the schedule's next change |
+| "Off" | Off by hand, until then |
+| "High demand" | On for an hour. Then off if it was off by hand, else back to the schedule, as over Matter |
+| A sensor beside it, "Hot water demand" | Whether the bridge asks for hot water now. Whether the tank takes any, only its own thermostat knows |
 | Target | Over OpenTherm it can be set. With a relay it is fixed at 55 °C, which nothing measures |
+
+- **Why "Eco" for the schedule:** other integrations of Home Assistant do so, such as Hive and Compit **[D]**. None of the fixed names means a schedule.
+- **Why the sensor:** Home Assistant counts a water heater as on in every mode but "off", so in "Eco" it is on all day. It has no attribute for what the heater does now **[D]**.
+- **"Eco" means something else over Matter.** There Home Assistant uses it for plain "on". An automation that picks it would do another thing after a change from one to the other.
+
+What could be better in Home Assistant and ESPHome: [`home-assistant-and-esphome-fixes.md`](home-assistant-and-esphome-fixes.md).
 
 ### Home and away for each zone
 
